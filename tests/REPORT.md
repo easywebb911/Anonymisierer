@@ -1,6 +1,6 @@
 # Testbericht Anonymisierer
 
-Erzeugt mit tests/run-tests.mjs in Chromium (Playwright, headless) gegen index.html (SHA-256 3bd747ff9c752d60…). Alle Testpersonen sind erfunden.
+Erzeugt mit tests/run-tests.mjs in Chromium (Playwright, headless) gegen index.html (SHA-256 02d046bd251bc2b0…). Alle Testpersonen sind erfunden.
 
 ## protokoll.txt
 - Laden: Gelesen: protokoll.txt (TXT, 22 Textabschnitte).
@@ -112,7 +112,7 @@ Erzeugt mit tests/run-tests.mjs in Chromium (Playwright, headless) gegen index.h
 ## Determinismus (Doppellauf)
 - protokoll.txt: Lauf 1 a29844c8bb3ee675 / Lauf 2 a29844c8bb3ee675; Pseudonym-Zuordnung 0e36160d38ce70ac / 0e36160d38ce70ac → identisch
 - mitarbeiter.csv: Lauf 1 e3a294273606c10a / Lauf 2 e3a294273606c10a; Pseudonym-Zuordnung 607baaa1ff5d80b4 / 607baaa1ff5d80b4 → identisch
-- protokoll.docx: Lauf 1 93b6f8c7c9a57aa1 / Lauf 2 93b6f8c7c9a57aa1; Pseudonym-Zuordnung e86fa7d93e8f4d7a / e86fa7d93e8f4d7a → identisch
+- protokoll.docx: Lauf 1 7e6750cbd126603f / Lauf 2 7e6750cbd126603f; Pseudonym-Zuordnung e86fa7d93e8f4d7a / e86fa7d93e8f4d7a → identisch
 - mitarbeiter.xlsx: Lauf 1 207b750c716d655c / Lauf 2 207b750c716d655c; Pseudonym-Zuordnung e5035a6bc2eaa5bb / e5035a6bc2eaa5bb → identisch
 - protokoll.pdf: Lauf 1 3a3977dfea99ec6d / Lauf 2 3a3977dfea99ec6d; Pseudonym-Zuordnung 074aa110b73adf3a / 074aa110b73adf3a → identisch
 
@@ -135,10 +135,10 @@ Erzeugt mit tests/run-tests.mjs in Chromium (Playwright, headless) gegen index.h
 - Nach „Merkliste löschen“: localStorage 0 Einträge
 
 ## Größe/Geschwindigkeit (Desktop-Chromium, headless)
-- TXT 1 MB: Laden+Analyse 2.5 s, Export+Schlusscheck 3.7 s, JS-Speicher ca. 78 MB – Gelesen: gross.txt (TXT, 13289 Textabschnitte).
-- TXT 5 MB: Laden+Analyse 9.4 s, Export+Schlusscheck 21.4 s, JS-Speicher ca. 202 MB – Gelesen: gross.txt (TXT, 66419 Textabschnitte).
-- TXT 10 MB: Laden+Analyse 18.1 s, Export+Schlusscheck 59.4 s, JS-Speicher ca. 527 MB – Gelesen: gross.txt (TXT, 132815 Textabschnitte).
-- XLSX mit 20 000 Zeilen × 4 Spalten (0.5 MB gepackt): Laden+Analyse 10.2 s, Export+Schlusscheck 7.1 s, JS-Speicher ca. 242 MB – Gelesen: gross.xlsx (XLSX, 60052 Textabschnitte).
+- TXT 1 MB: Laden+Analyse 2.2 s, Export+Schlusscheck 3.3 s, JS-Speicher ca. 78 MB – Gelesen: gross.txt (TXT, 13289 Textabschnitte).
+- TXT 5 MB: Laden+Analyse 7.1 s, Export+Schlusscheck 15.2 s, JS-Speicher ca. 159 MB – Gelesen: gross.txt (TXT, 66419 Textabschnitte).
+- TXT 10 MB: Laden+Analyse 13.3 s, Export+Schlusscheck 34.5 s, JS-Speicher ca. 415 MB – Gelesen: gross.txt (TXT, 132815 Textabschnitte).
+- XLSX mit 20 000 Zeilen × 4 Spalten (0.5 MB gepackt): Laden+Analyse 6.7 s, Export+Schlusscheck 4.4 s, JS-Speicher ca. 179 MB – Gelesen: gross.xlsx (XLSX, 60052 Textabschnitte).
 
 ## Netzwerkzugriffe während aller Tests
 - Anfragen gesamt: 23; davon nicht lokal (http/https/ws …): 0

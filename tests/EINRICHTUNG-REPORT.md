@@ -127,16 +127,16 @@ Einrichtungen: „Familienzentrum Sonnenblume“ (mit Abkürzung „FZS“), „
 - OK: „Astrid-Lindgren-Schule“ = ein Platzhalter; „Astrid Lindgren“ an anderer Stelle bleibt Person – Auch die Einrichtung C macht mit. Frau Vorname B Nachname B liest vor.
 
 ## Art-Wechsel: Einrichtung → Person → Einrichtung (rückbaufähig)
-- OK: „ist eine Person“: Platzhalter, Zählung und Kennung folgen; Schlüssel muss neu gespeichert werden – vorher: 2 Personen/3 Einrichtung, „Das FZS plant gemeinsam mit dem Einrichtung B ein Fest.“; nachher: 3/2, „Das FZS plant gemeinsam mit dem Vorname B Nachname B ein Fest.“, Kennung 7S7W → 3S75
-- OK: „ist eine Einrichtung“ zurück: wieder „Einrichtung A“, Zählung und Kennung folgen – „Das FZS plant gemeinsam mit dem Einrichtung B ein Fest.“, Kennung 3S75 → K48E
+- OK: „ist eine Person“: Platzhalter, Zählung und Kennung folgen; Schlüssel muss neu gespeichert werden – vorher: 2 Personen/3 Einrichtung, „Das FZS plant gemeinsam mit dem Einrichtung B ein Fest.“; nachher: 3/2, „Das FZS plant gemeinsam mit dem Vorname B Nachname B ein Fest.“, Kennung M34Z → 6D6J
+- OK: „ist eine Einrichtung“ zurück: wieder „Einrichtung A“, Zählung und Kennung folgen – „Das FZS plant gemeinsam mit dem Einrichtung B ein Fest.“, Kennung 6D6J → 7H66
 
 ## Merkliste mit Art
 - OK: Neue Merkliste mit Art wird richtig gelesen (Person und Einrichtung, Art an jedem Eintrag sichtbar) – Hollmann · Person | Familienzentrum Sonnenblume · Einrichtung
 - OK: Beim Hinzufügen Art wählbar; Datei und Browser-Speicher merken die Art – Datei: {"names":["Hollmann"],"einrichtungen":["Lindenauer Bürgerverein"]}
 
 ## Oberfläche: Legende, KI-Hinweis, Modi
-- OK: Einrichtung im Text wie jede ersetzte Stelle markiert (gleiche gelbe Fläche wie Personen, kein hochgestellter Buchstabe) – {"org":{"bg":"rgb(255, 243, 196)","fg":"rgb(23, 33, 43)","after":"none"},"per":{"bg":"rgb(255, 243, 196)","fg":"rgb(23, 33, 43)","after":"none"}}
-- OK: Kontrast Schrift/Hintergrund der Markierung mindestens 4,5:1 – 14.6:1
+- OK: Einrichtung im Text wie jede ersetzte Stelle markiert (gleiche gelbe Fläche wie Personen, kein hochgestellter Buchstabe) – {"org":{"bg":"rgb(255, 243, 196)","fg":"rgb(29, 29, 31)","after":"none"},"per":{"bg":"rgb(255, 243, 196)","fg":"rgb(29, 29, 31)","after":"none"}}
+- OK: Kontrast Schrift/Hintergrund der Markierung mindestens 4,5:1 – 15.1:1
 - OK: „Hinweis für die KI“ nennt „Einrichtung A“ (bzw. „[EINRICHTUNG]“)
 - OK: Treffer der Einrichtung in der Prüfansicht markiert (Hinweis beim Überfahren nennt den Platzhalter) – wird ersetzt durch: Einrichtung A · Einrichtung: Familienzentrum Sonnenblume · Klick = umschalten
 - OK: Modus „[NAME]“: „[EINRICHTUNG]“ – Bericht aus dem [EINRICHTUNG]
@@ -334,7 +334,7 @@ Einrichtungen: „Familienzentrum Sonnenblume“ (mit Abkürzung „FZS“), „
 - OK: endung-ueber-absaetze, txt, person: 1 Meldung(en), mit Fundort und Anleitung, Speichern gesperrt – Vorstand des Lindenauer
 | mit Endung über zwei Absätze („Lindenauer⏎Bürgervereins“) | txt | reversible | 1 (1) | Zeile 1 und Zeile 3 – im Original Einrichtung aus deiner Liste, nicht vollständig ersetzt · „…Vorstand des Lindenauer Bürgervereins tagt. …“ Der Name steht über zwei Absä | ja |
 - OK: endung-ueber-absaetze, txt, reversible: 1 Meldung(en), mit Fundort und Anleitung, Speichern gesperrt – Vorstand des Lindenauer
-| Kopfzeile und Fußzeile über zwei Absätze, Bildbeschreibung vollständig ersetzt | docx | person | 2 (2) | Kopfzeile – im OriginalEinrichtung aus deiner Liste, nicht v / Fußzeile – im OriginalEinrichtung aus deiner Liste, nicht vo | ja |
+| Kopfzeile und Fußzeile über zwei Absätze, Bildbeschreibung vollständig ersetzt | docx | person | 2 (2) | Kopfzeile – im Original Einrichtung aus deiner Liste, nicht  / Fußzeile – im Original Einrichtung aus deiner Liste, nicht v | ja |
 - OK: Kopf-/Fußzeile/Bildbeschreibung, person: Kopfzeile und Fußzeile gemeldet, Bildbeschreibung (ersetzt) nicht
 | … Treffer in der Bildbeschreibung ausgeschaltet | docx | person | 3 (3) | Kopfzeile – im Original Einrichtung aus deiner Liste, nicht  / Fußzeile – im Original Einrichtung aus deiner Liste, nicht v / Bildbeschreibung – im Original Einrichtung aus deiner Liste, | ja |
 - OK: Bildbeschreibung, person: ausgeschalteter Treffer wird mit Fundort „Bildbeschreibung“ gemeldet
@@ -381,8 +381,8 @@ Einrichtungen: „Familienzentrum Sonnenblume“ (mit Abkürzung „FZS“), „
 - übersprungen
 
 ## Doppellauf
-- OK: einrichtung.docx: zwei Läufe byte-gleich – 2198e39ca61779b2
-- OK: einrichtung.xlsx: zwei Läufe byte-gleich – f83dd1a0bc705367
+- OK: einrichtung.docx: zwei Läufe byte-gleich – 058a8af7f73d3591
+- OK: einrichtung.xlsx: zwei Läufe byte-gleich – 41e58c2f612bd109
 - OK: einrichtung.txt: zwei Läufe byte-gleich – 75e61bf617952334
 - OK: einrichtung.csv: zwei Läufe byte-gleich – 865b55dba7676553
 
