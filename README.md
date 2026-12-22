@@ -11,7 +11,7 @@ Es ist **eine einzige Datei: `index.html`**. Sie läuft komplett im Browser und 
 
 ## Bedienung in einfacher Sprache (seit Version 2.5: kompakt)
 
-Das Tool zeigt immer **nur einen Bildschirm**. Oben steht, in welchem Schritt du bist (Haken = erledigt), rechts „Offline“. Unten links ist **„← Zurück“** (nichts geht dabei verloren), unten rechts der **eine Hauptknopf** für den nächsten Schritt. Schrift und Abstände sind seit Version 2.5 kleiner: Start, Datei und Speichern passen bei 1366×768 ohne Scrollen auf den Bildschirm (Speichern bis fünf offene Punkte).
+Das Tool zeigt immer **nur einen Bildschirm**. Oben steht, in welchem Schritt du bist (Haken = erledigt), rechts „Offline“. Unten links ist **„← Zurück“** (nichts geht dabei verloren), unten rechts der **eine Hauptknopf** für den nächsten Schritt. Start, Datei und Speichern passen bei 1366×768 ohne Scrollen auf den Bildschirm (Speichern bis fünf offene Punkte).
 
 **Start: „Was möchtest du tun?“**
 - **Dokument anonymisieren:** Namen durch Platzhalter ersetzen, bevor die Datei an eine KI geht.
@@ -561,15 +561,17 @@ Die Datei muss in einem Browser geöffnet werden (z. B. über „Teilen → in S
 
 ## Version und Prüfsumme
 
-Version **2.11.2**, Stand 2026-11-25 (steht auch im Fußbereich des Tools).
+Version **2.12.0**, Stand 2026-12-22 (steht auch im Fußbereich des Tools).
 
 SHA-256 der `index.html` dieser Version:
 
 ```
-3bd747ff9c752d60c6f2925e2b3827966db3d03d8321eb3b003e7d02c6eb7631
+02d046bd251bc2b0f6630c05d456cc2154e1b8aa23667f1270113d0184957202
 ```
 
-Seit 2.9.0 ist die Datei rund 8 MB groß (vorher 3,7 MB): Sie enthält die gepackte Wortliste für „Diese Wörter bleiben stehen“.
+Seit 2.9.0 ist die Datei rund 8 MB groß (vorher 3,7 MB): Sie enthält die gepackte Wortliste für „Diese Wörter bleiben stehen“. Seit 2.12.0 kommt die eingebettete Schrift Inter dazu (rund 0,3 MB, zusammen 8,3 MB bzw. 8,75 Millionen Bytes).
+
+Seit 2.12.0 sieht das Tool anders aus (ruhiges Glas in Grau und Anthrazit, Schrift Inter). Nur das Aussehen ist neu: Texte, Abläufe, Erkennung, Platzhalter, Schlüsseldatei und Ausgabedateien sind wie in 2.11.2.
 
 Hinweis: Bei Version 2.6.1 stand hier versehentlich ein veralteter Wert (d411bf2f…). Die `index.html` von 2.6.1 hat die Prüfsumme f5b29a3d6cd1127b23a7226fbd44d155471d705c0dc961a6cf8853a983f18cc9.
 
@@ -577,9 +579,9 @@ Eine Datei kann ihre eigene Prüfsumme nicht enthalten, deshalb steht sie nur hi
 
 ## Datenschutz und Offline-Nachweis
 
-- **Content-Security-Policy** in der Datei: `default-src 'none'`, `connect-src 'none'`, `img-src blob:` (seit 2.2, nur für die Bild-Vorschauen aus dem Arbeitsspeicher; vorher `'none'`), `font-src 'none'`, `worker-src 'none'`, `form-action 'none'`. Skript und Stil sind nur über ihren SHA-256-Hash erlaubt (kein `unsafe-inline`, kein `unsafe-eval`).
+- **Content-Security-Policy** in der Datei: `default-src 'none'`, `connect-src 'none'`, `img-src blob:` (seit 2.2, nur für die Bild-Vorschauen aus dem Arbeitsspeicher; vorher `'none'`), `font-src data:` (seit 2.12.0, nur für die Schrift Inter, die in der Datei selbst steckt; `data:` löst keine Verbindung aus; vorher `'none'`), `worker-src 'none'`, `form-action 'none'`. Skript und Stil sind nur über ihren SHA-256-Hash erlaubt (kein `unsafe-inline`, kein `unsafe-eval`).
 - **Netzwerksperre im Code:** `fetch`, `XMLHttpRequest`, `WebSocket`, `EventSource`, `Worker`, `sendBeacon`, `window.open` u. a. werden beim Start unbrauchbar gemacht.
-- Keine externen Skripte, Schriften, Bilder oder Links. Alle Bibliotheken sind eingebettet.
+- Keine externen Skripte, Schriften, Bilder oder Links. Alle Bibliotheken und die Schrift Inter sind eingebettet.
 - Keine Telemetrie, kein Protokollieren von Inhalten. Browser-Speicher nur mit Schalter (Standard aus).
 - **Zur Code-Suche:** In der gebauten `index.html` kommen die Wörter `fetch(`, `XMLHttpRequest`, `new Worker` und `new Function` vor. Sie stammen **ausschließlich aus der eingebetteten Bibliothek pdf.js**, wo sie zum Nachladen von PDFs aus dem Netz dienen. Das Tool nutzt diese Wege nicht (PDF-Daten werden direkt übergeben, Worker im Haupt-Thread). Sie sind durch CSP und Netzwerksperre zusätzlich blockiert, was in den Tests zur Laufzeit geprüft wird. `http://…`-Texte in der Datei sind XML-Namensräume (z. B. `http://schemas.openxmlformats.org/…`) und Lizenzhinweise, keine Verbindungen.
 
@@ -594,6 +596,7 @@ Eine Datei kann ihre eigene Prüfsumme nicht enthalten, deshalb steht sie nur hi
 | – darin enthalten: pako, lie, setimmediate | (in JSZip gebündelt) | MIT bzw. MIT AND Zlib | Kompression, Promise-Hilfen |
 | [pdfjs-dist](https://www.npmjs.com/package/pdfjs-dist) (Legacy-Build) | 5.4.624 | Apache-2.0 | PDF-Textebene lesen (enthält core-js, MIT) |
 | pdfjs-dist `cmaps` (Adobe CMaps) | 5.4.624 | BSD-3-Clause (Adobe, siehe `node_modules/pdfjs-dist/cmaps/LICENSE`) | Schriftzuordnungen für asiatische PDFs |
+| [@fontsource-variable/inter](https://www.npmjs.com/package/@fontsource-variable/inter) | 5.3.2 | SIL OFL 1.1 (© The Inter Project Authors) | Schrift **Inter** der Oberfläche (seit 2.12.0; nur zwei Schrift-Dateien, latin und latin-ext). Lizenztext: `INTER-LIZENZ.md` |
 
 Lizenztexte der Bibliotheken bleiben im eingebetteten Code erhalten (esbuild `legalComments`).
 Bewusst **nicht** verwendet: SheetJS/`xlsx` (die npm-Version 0.18.5 ist veraltet und hat bekannte Sicherheitslücken; neuere Versionen gibt es nicht auf npm). Excel wird stattdessen direkt über JSZip und XML gelesen.
@@ -628,7 +631,7 @@ Vor jeder Fertig-Meldung prüft ein unabhängiger Zweitblick, der **Guardian** (
 npm ci                       # feste Versionen aus package-lock.json
 npm run test:all             # alle Testläufe gleichzeitig (so viele wie Rechenkerne; --jobs N), Ergebnis → tests/STAND.md
 npm run test:quick -- nachbarn massstab   # nur die genannten Testläufe (Namen siehe tests/run-all.mjs)
-npm run build                # erzeugt index.html (Namenslisten, Wortliste, CMaps, Bündel, CSP-Hashes)
+npm run build                # erzeugt index.html (Namenslisten, Wortliste, CMaps, Bündel, Schrift, CSP-Hashes)
 node tests/restwoerter-test.mjs  # „Diese Wörter bleiben stehen“ (Testlauf restwoerter) → tests/RESTWOERTER-REPORT.md
 node tests/restwoerter-messung.mjs <index.html von main>  # Listenlängen, Fehlerrate, Größe, Zeiten → tests/RESTWOERTER-MESSUNGEN.md
 node tests/make-fixtures.mjs # erfundene Testdokumente (braucht LibreOffice für PDF/DOC/XLS)

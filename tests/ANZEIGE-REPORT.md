@@ -1,9 +1,9 @@
 # Anzeige beim Prüfen (Version 2.6.1)
 
-Chromium headless gegen index.html (SHA-256 3bd747ff9c752d60…). Alle Namen in den Testdateien sind erfunden.
+Chromium headless gegen index.html (SHA-256 02d046bd251bc2b0…). Alle Namen in den Testdateien sind erfunden.
 
 ## a) Drei Zustände im Text und im Satz-Ausschnitt
-- OK: wird ersetzt: Fläche #FFF3C4, kein Rahmen – rgb(255, 243, 196), Rahmen 3px none rgb(23, 33, 43), Stärke 400
+- OK: wird ersetzt: Fläche #FFF3C4, kein Rahmen – rgb(255, 243, 196), Rahmen 3px none rgb(29, 29, 31), Stärke 400
 - OK: Frage offen, wird ersetzt: Fläche blass, 1px gestrichelt #8A4B00 – rgb(255, 243, 196), Rahmen 1px dashed rgb(138, 75, 0), Stärke 400
 - OK: Frage offen, bleibt stehen: keine Fläche, 1px gestrichelt #8A4B00 – rgba(0, 0, 0, 0), Rahmen 1px dashed rgb(138, 75, 0), Stärke 400
 - OK: aktuelle Frage: Fläche #FFD15C, 3px durchgezogen #B4530A, fett – rgb(255, 209, 92), Rahmen 3px solid rgb(180, 83, 10), Stärke 700

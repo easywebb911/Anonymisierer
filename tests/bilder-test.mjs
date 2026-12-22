@@ -96,7 +96,12 @@ log('## Content-Security-Policy');
   const csp = (html.match(/http-equiv="Content-Security-Policy" content="([^"]*)"/) || [])[1] || '';
   const img = (csp.match(/img-src [^;]*/) || [''])[0];
   check('img-src erlaubt nur blob: (lokale Vorschauen), sonst nichts', img === 'img-src blob:', img);
-  check('Alle übrigen Regeln unverändert streng (default-src, connect-src, frame-src, object-src, worker-src: none)', ["default-src 'none'", "connect-src 'none'", "frame-src 'none'", "object-src 'none'", "worker-src 'none'", "media-src 'none'", "font-src 'none'"].every((x) => csp.includes(x)) && !/unsafe-|data:|https?:/.test(csp));
+  // Version 2.12.0: einzige Ausnahme – die Schrift steckt als data: in der Datei; in allen übrigen Regeln bleibt data: verboten
+  const rules = csp.split(';').map((x) => x.trim());
+  const fonts = rules.filter((x) => /^font-src\b/.test(x));
+  const rest = rules.filter((x) => !/^font-src\b/.test(x)).join('; ');
+  check('font-src erlaubt nur data: (eingebettete Schrift), sonst nichts', fonts.length === 1 && fonts[0] === 'font-src data:', fonts.join(' | '));
+  check('Alle übrigen Regeln unverändert streng (default-src, connect-src, frame-src, object-src, worker-src: none)', ["default-src 'none'", "connect-src 'none'", "frame-src 'none'", "object-src 'none'", "worker-src 'none'", "media-src 'none'"].every((x) => rules.includes(x)) && !/unsafe-|data:|https?:/.test(rest));
 }
 log('');
 
