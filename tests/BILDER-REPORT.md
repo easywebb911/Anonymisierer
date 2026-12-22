@@ -6,6 +6,7 @@ Chromium headless, Start per file://. Testdokumente: tests/make-bilder.mjs (alle
 
 ## Content-Security-Policy
 - OK: img-src erlaubt nur blob: (lokale Vorschauen), sonst nichts – img-src blob:
+- OK: font-src erlaubt nur data: (eingebettete Schrift), sonst nichts – font-src data:
 - OK: Alle übrigen Regeln unverändert streng (default-src, connect-src, frame-src, object-src, worker-src: none)
 
 ## Ziel (a): Namen, die nur in Bildbeschreibungen stehen, sind im Export ersetzt
@@ -87,9 +88,9 @@ Ausgabedatei entpackt, ALLE Teile (XML, VML, Bilder, Verweise) nach den Testname
 - OK: bilder-excel.xlsx → .txt: Rückbau setzt die Namen in den Bildbeschreibungs-Zeilen exakt zurück – [Bildbeschreibung (Alt-Text) – Blatt „Teilnehmer“] Foto von Frau Wiebke Sandmann am Empfang | [Bildbeschreibung (Titel) – Blatt „Teilnehmer“] Porträt von Herrn Torben Kleinschmidt
 
 ## Doppellauf
-- OK: bilder-word.docx: zwei Läufe („Person A“) byte-gleich – e50e8a415f6a460b
+- OK: bilder-word.docx: zwei Läufe („Person A“) byte-gleich – 081b09e9be222607
 - OK: bilder-word.docx: zwei Läufe (rückbaufähig) inhaltlich gleich (Kennung ausgenommen)
-- OK: bilder-excel.xlsx: zwei Läufe („Person A“) byte-gleich – 2df27c43617fd90a
+- OK: bilder-excel.xlsx: zwei Läufe („Person A“) byte-gleich – 4f08e495ae5c7b00
 - OK: bilder-excel.xlsx: zwei Läufe (rückbaufähig) inhaltlich gleich (Kennung ausgenommen)
 
 ## PDF-Eingabe unverändert
@@ -100,5 +101,5 @@ Ausgabedatei entpackt, ALLE Teile (XML, VML, Bilder, Verweise) nach den Testname
 - OK: 1280 px: kein waagrechtes Scrollen, alle Kacheln im Bild – Seite 1280/1280 px, Kacheln 190–1090 px
 - OK: 1920 px: kein waagrechtes Scrollen, alle Kacheln im Bild – Seite 1920/1920 px, Kacheln 510–1410 px
 
-Prüfungen: 58 von 58 bestanden.
+Prüfungen: 59 von 59 bestanden.
 Netzwerkanfragen außer lokalen Dateien: 0.

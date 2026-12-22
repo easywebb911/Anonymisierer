@@ -281,3 +281,136 @@ td.colrep { background: var(--hit); }
 .colvals, .colrare, .colpercell { display: block; color: var(--fg); font-size: 12px; overflow-wrap: anywhere; }
 .colrare { color: var(--muted); }
 .colrareopt { margin: .3rem 0; }
+
+/* Version 2.12.0: ruhiges Glas in Grau und Anthrazit. Nur Aussehen. Kein Glas auf Dokumenttext, Markierungen, Warnungen. */
+:root {
+  --bg: #EDEDF0; --fg: #1D1D1F; --muted: #55555B; --line: rgba(0, 0, 0, .1);
+  --accent: #1D1D1F; --accent-light: #E8E8ED; --radius: 16px;
+  --dark: linear-gradient(#3A3A3D, #1D1D1F);
+  --glass: rgba(255, 255, 255, .62); --blur: blur(20px) saturate(1.5);
+  --shine: inset 0 1px 0 #FFF, 0 0 0 .5px rgba(0, 0, 0, .06);
+  --shadow: 0 12px 40px rgba(0, 0, 0, .09), 0 1px 2px rgba(0, 0, 0, .05);
+}
+body { font: 15px/1.5 "Tool Inter", "Segoe UI", system-ui, sans-serif; font-optical-sizing: auto; letter-spacing: -.006em;
+  min-height: 100vh; display: flex; flex-direction: column; }
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; background:
+  radial-gradient(60vw 46vw at 20% 0%, #FFF 0, rgba(255, 255, 255, 0) 70%),
+  radial-gradient(50vw 44vw at 96% 40%, #D3D4D9 0, rgba(211, 212, 217, 0) 72%),
+  radial-gradient(50vw 40vw at 0% 100%, #D8D9DD 0, rgba(216, 217, 221, 0) 72%), var(--bg); }
+main { flex: 1; width: 100%; padding-top: 1.1rem; }
+h1 { font-size: 30px; font-weight: 700; letter-spacing: -.018em; line-height: 1.15; margin: 0 0 .35rem; }
+.lead { font-size: 16px; margin-bottom: 1.1rem; }
+.foot { font-size: 11.5px; max-width: 900px; margin: 0 auto; padding-bottom: 14px; }
+
+/* Kopf: drei schwebende Kapseln */
+.top { display: grid; grid-template-columns: 1fr auto 1fr; width: min(1400px, calc(100% - 32px)); margin: 0 auto; padding: 14px 0 10px; min-height: 0; background: none; border: 0; }
+.top::before { content: ""; position: absolute; z-index: -1; left: -16px; right: -16px; top: 0; height: 78px; background: linear-gradient(#F1F1F4 74%, rgba(241, 241, 244, 0)); pointer-events: none; }
+.brand, .offline, .progress { height: 44px; display: flex; align-items: center; border-radius: 999px; background: var(--glass); backdrop-filter: var(--blur); box-shadow: var(--shine), 0 6px 22px rgba(0, 0, 0, .09); }
+.brand { grid-column: 1; justify-self: start; padding: 0 18px; font-weight: 600; letter-spacing: -.015em; }
+.offline { grid-column: 3; justify-self: end; padding: 0 16px; color: var(--fg); font-weight: 500; }
+.dot { background: #2E9B4E; }
+.progress { grid-column: 2; padding: 0 5px; gap: 0; flex-wrap: nowrap; }
+.progress li { height: 34px; padding: 0 16px 0 12px; border-radius: 999px; font-weight: 500; }
+.progress li + li::before { display: none; }
+.progress li.done { color: var(--fg); }
+.progress li.current { background: var(--dark); color: #FFF; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), 0 2px 8px rgba(0, 0, 0, .22); }
+.progress .step, .progress li.done .step, .progress li.current .step { width: auto; height: auto; border: 0; background: none; color: inherit; font-size: 13px; }
+
+/* Knöpfe */
+button { border-radius: 999px; border-color: transparent; font-weight: 500; background: rgba(255, 255, 255, .85); box-shadow: var(--shine), 0 1px 4px rgba(0, 0, 0, .12); }
+button.primary { min-height: 44px; padding: .3rem 1.35rem; border-color: transparent; background: var(--dark); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), 0 6px 18px rgba(0, 0, 0, .2); }
+button.secondary { min-height: 40px; border-color: transparent; background: rgba(255, 255, 255, .85); }
+button.small { min-height: 36px; }
+button.back { min-height: 44px; padding: .3rem 1.2rem; background: var(--glass); }
+button.dangerbtn { border-color: var(--keyline); }
+button.markbtn { background: var(--manual-line); }
+button.markbtn.orgbtn { background: var(--org-line); }
+button.textlink, .menubtn, .chip .x, .restword, .restkeep { background: none; box-shadow: none; }
+.restword, .restkeep { border-radius: 4px; }
+.tabs button[aria-selected=true] { background: var(--dark); color: #FFF; border-color: transparent; }
+
+/* Start */
+#scr-start { max-width: 860px; padding-top: 6vh; text-align: center; }
+#scr-start h1 { font-size: 44px; letter-spacing: -.022em; }
+#scr-start .lead { font-size: 19px; margin-bottom: 2.2rem; }
+.bigcards { gap: 1.25rem; margin: 0 0 2rem; }
+.bigcard, .bigcard.primary, .bigcard.outline { min-height: 210px; padding: 1.6rem 1.7rem 1.5rem; border-radius: 28px; font-weight: 400; }
+.bigcard.primary { background: linear-gradient(160deg, #444448, #1D1D1F 75%); border: 1px solid #3F3F43; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 18px 44px rgba(0, 0, 0, .22); }
+.bigcard.outline { background: var(--glass); border: 1px solid #FFF; backdrop-filter: var(--blur); box-shadow: var(--shine), var(--shadow); }
+.bigcard svg { width: 38px; height: 38px; margin-bottom: auto; }
+.bigcard-title { font-size: 21px; font-weight: 600; letter-spacing: -.018em; }
+.bigcard-text { font-size: 15px; line-height: 1.42; color: var(--muted); }
+.bigcard.primary .bigcard-text { color: #D6D6DB; }
+.howto { justify-content: center; gap: .5rem 2rem; }
+.howto li { font-weight: 500; }
+.num { background: #FFF; color: var(--fg); font-weight: 600; box-shadow: var(--shine); }
+
+/* Flächen */
+.panel, .qcard { background: var(--glass); border: 1px solid #FFF; border-radius: 22px; backdrop-filter: var(--blur); box-shadow: var(--shine), var(--shadow); }
+.panel { padding: 1rem 1.2rem; }
+.choicecard, .drop, .points, .infolist, #entities { border-radius: 18px; }
+.choicecard { padding: .8rem 1rem; }
+.choicecard:has(input:checked), .choicecard.checked { background: #FFF; }
+.drop { padding: 1.3rem; }
+.drop.over { background: #FFF; }
+textarea, input:not([type=checkbox]):not([type=radio]), select { border-radius: 10px; }
+.notice, .danger, .ackrow { border-radius: 12px; }
+.imgtile, .markbar { border-radius: 16px; }
+label.check.ackrow { padding: .5rem .85rem; }
+.drop button.secondary, .points button.secondary, .infolist button.secondary, #docview button.secondary, .markbar button.secondary, .qcard .qnav { background: #F2F2F5; }
+.navbar { border-top: 0; margin-top: 1.1rem; }
+
+/* Speichern: kompakt, damit fünf offene Punkte bei 1366×768 ohne Rollen passen (bedienung-test) */
+#scr-a3 { font-size: 14px; line-height: 1.42; }
+#scr-a3 h1 { font-size: 26px; margin-bottom: .1rem; }
+#scr-a3 .lead { font-size: 14px; margin-bottom: .4rem; }
+#scr-a3 .points { margin: .3rem 0; }
+#scr-a3 .points > li { padding: .25rem .85rem; }
+#scr-a3 .points .plist { margin-top: .1rem; }
+#scr-a3 .points small { line-height: 1.35; }
+#scr-a3 .ackrow { margin: .3rem 0; padding: .35rem .85rem; }
+#scr-a3 .saveline { margin-top: .35rem; }
+#scr-a3 .after, #scr-a3 .otherways { margin: .2rem 0 0; }
+#scr-a3 .status { margin: 0; }
+#scr-a3 .navbar { margin-top: .2rem; padding: .1rem 0; }
+
+/* Prüfen */
+.cols { grid-template-columns: minmax(0, 1fr) 300px; gap: 1.6rem; }
+.docview { border-color: transparent; border-radius: 22px; padding: 1.5rem 1.9rem; line-height: 1.6; box-shadow: 0 0 0 .5px rgba(0, 0, 0, .07), var(--shadow); }
+.unit { padding: .2rem 0; }
+.side { top: 5rem; max-height: calc(100vh - 5.5rem); margin: 0 -14px; padding: 0 14px 24px; }
+.qcard { padding: 1rem 1.1rem; border-radius: 26px; }
+.qctx { background: #FFF; border-radius: 14px; padding: .6rem .8rem; margin: .6rem 0; }
+.qask { font-size: 17px; font-weight: 600; letter-spacing: -.012em; }
+.qnav { border-radius: 50%; border-color: transparent; }
+
+@media (max-width: 900px) {
+  .cols { grid-template-columns: minmax(0, 1fr); }
+  .side { max-height: none; margin: 0; padding: 0; }
+}
+@media (max-width: 700px) {
+  .brand, .offline { padding: 0 12px; }
+  .progress li { padding: 0 8px; }
+  #scr-start { padding-top: 1rem; }
+  #scr-start h1 { font-size: 32px; }
+  h1 { font-size: 24px; }
+  .bigcard, .bigcard.primary, .bigcard.outline { min-height: 150px; }
+  .docview { padding: 1rem; }
+}
+@media (max-width: 480px) {
+  .top:has(.progress:not([hidden])) .brand { display: none; }
+}
+
+/* Version 2.12.0, Nachbesserung nach dem Ansehen aller Ansichten */
+/* Kontrast mindestens 4,5:1: Meldungen direkt auf dem Verlauf bekommen eine helle Fläche; ausgeschaltete Einträge der Liste */
+#export-status:not(:empty), #kihint-status:not(:empty), #rb-status:not(:empty), #key-status.ok { width: fit-content; align-self: flex-start; margin-left: -.5rem; padding: 0 .5rem; border-radius: 8px; background: rgba(255, 255, 255, .7); }
+.entity.muted { opacity: .9; }
+/* „Bilder ansehen“ rollt die Liste unter die Kopfzeile, nicht dahinter */
+#imgbox { scroll-margin-top: 80px; }
+@media (max-width: 900px) {
+  .side { overflow: visible; }
+}
+@media (max-width: 480px) {
+  #name-add { flex-wrap: wrap; }
+  #name-add input { flex: 1 1 100%; }
+}

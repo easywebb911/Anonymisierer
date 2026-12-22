@@ -46,14 +46,24 @@ let js = res.outputFiles[0].text;
 // "</script" darf im Skript nicht vorkommen (würde das HTML-Element beenden)
 js = js.replace(/<\/(script)/gi, '<\\/$1');
 if (/<!--/.test(js) && /<script/i.test(js)) js = js.replace(/<script/gi, '\\x3Cscript');
-const css = fs.readFileSync(path.join(root, 'src/ui/styles.css'), 'utf8');
+
+// 4) Schrift Inter (Version 2.12.0): zwei woff2-Dateien aus node_modules, base64-eingebettet. Die Seite lädt nichts nach;
+//    font-src data: erlaubt nur diese eingebetteten Daten. Lizenz: INTER-LIZENZ.md
+const FONTS = [
+  ['inter-latin-opsz-normal.woff2', 'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD'],
+  ['inter-latin-ext-opsz-normal.woff2', 'U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF'],
+];
+const fontDir = path.join(root, 'node_modules/@fontsource-variable/inter/files');
+const fontCss = '/* Schrift Inter: Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter). SIL Open Font License 1.1 */\n'
+  + FONTS.map(([f, range]) => `@font-face { font-family: "Tool Inter"; font-weight: 100 900; font-style: normal; src: url(data:font/woff2;base64,${fs.readFileSync(path.join(fontDir, f)).toString('base64')}) format("woff2"); unicode-range: ${range}; }\n`).join('');
+const css = fontCss + fs.readFileSync(path.join(root, 'src/ui/styles.css'), 'utf8');
 
 const sha = (s) => "'sha256-" + crypto.createHash('sha256').update(s, 'utf8').digest('base64') + "'";
 const csp = [
   "default-src 'none'",
   `script-src ${sha(js)}`,
   `style-src ${sha(css)}`,
-  "img-src blob:", "font-src 'none'", "connect-src 'none'", "media-src 'none'", "object-src 'none'",
+  "img-src blob:", "font-src data:", "connect-src 'none'", "media-src 'none'", "object-src 'none'",
   "frame-src 'none'", "worker-src 'none'", "manifest-src 'none'", "form-action 'none'", "base-uri 'none'",
 ].join('; ');
 
