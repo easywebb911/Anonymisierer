@@ -561,12 +561,12 @@ Die Datei muss in einem Browser geöffnet werden (z. B. über „Teilen → in S
 
 ## Version und Prüfsumme
 
-Version **2.12.0**, Stand 2026-12-22 (steht auch im Fußbereich des Tools).
+Version **2.12.1**, Stand 2026-12-22 (steht auch im Fußbereich des Tools).
 
 SHA-256 der `index.html` dieser Version:
 
 ```
-02d046bd251bc2b0f6630c05d456cc2154e1b8aa23667f1270113d0184957202
+90ae355b525bf2b7663eb11389629ae8792f4dc3fb7be642abae29d90c428b8d
 ```
 
 Seit 2.9.0 ist die Datei rund 8 MB groß (vorher 3,7 MB): Sie enthält die gepackte Wortliste für „Diese Wörter bleiben stehen“. Seit 2.12.0 kommt die eingebettete Schrift Inter dazu (rund 0,3 MB, zusammen 8,3 MB bzw. 8,75 Millionen Bytes).

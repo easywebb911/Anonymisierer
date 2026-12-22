@@ -49,6 +49,8 @@ const KI_HINT_COLS = {
 };
 // Version 2.11.1: Zusatz im Modus „rückbaufähig“, wenn eine heikle Spalte eigene Nummern je Zelle hat
 const KI_HINT_PERCELL = ' In manchen Spalten hat jede Zelle eine eigene Nummer; verschiedene Nummern sagen dort nichts darüber, ob die Inhalte gleich oder verschieden sind.';
+// Version 2.12.1: letzter Satz in allen Modi, die KI als zweite Kontrolle
+const KI_HINT_CHECK = ' Wenn du im Text noch echte Namen von Personen oder Einrichtungen, Adressen oder Kontaktdaten siehst, die nicht durch Platzhalter ersetzt sind, nenne sie mir zuerst.';
 
 function h(tag, attrs, ...kids) {
   const el = document.createElement(tag);
@@ -2086,7 +2088,7 @@ async function copyKiHint() {
   // Version 2.10.0: Zusatz nur, wenn ganze Tabellenzellen ersetzt sind (sonst genau der bisherige Satz)
   const cols = app.result && app.result.hits.some((x) => x.on && x.colHit);
   const perCell = mode === 'reversible' && app.result && app.result.hits.some((x) => x.on && x.perCell);
-  const text = KI_HINT[mode] + (cols ? KI_HINT_COLS[mode] : '') + (perCell ? KI_HINT_PERCELL : '');
+  const text = KI_HINT[mode] + (cols ? KI_HINT_COLS[mode] : '') + (perCell ? KI_HINT_PERCELL : '') + KI_HINT_CHECK;
   const ok = await copyText(text);
   const st = $('#kihint-status');
   const ta = $('#kihint-text');
