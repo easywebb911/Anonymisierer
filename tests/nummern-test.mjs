@@ -9,7 +9,8 @@
 // 5. Zwei Läufe ergeben dieselbe Ausgabe
 // Anzeige: „eigene Nummer je Zelle“ in der Spalten-Übersicht (nur rückbaufähig), Satz im Hinweis für die KI
 // Nur gezählt: leere Zellen je heikler Spalte
-// Aufruf: node tests/nummern-test.mjs <index.html von main (2.11.0)>
+// Version 2.12.1: Hinweis für die KI endet in allen Modi mit dem Satz zur zweiten Kontrolle (Gegenprobe gegen 2.12.0)
+// Aufruf: node tests/nummern-test.mjs <index.html der Version 2.11.0> <index.html der Version 2.12.0>
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -24,6 +25,8 @@ const NEW = path.join(root, 'index.html');
 const OLD = path.resolve(process.argv[2] || path.join(here, 'out-alt', 'index-2.11.0.html'));
 if (!fs.existsSync(OLD)) { console.error('Bitte Pfad zur index.html von main (2.11.0) angeben.'); process.exit(2); }
 if (!process.env.ANON_FIXTURES_FERTIG) await makeAll();
+const OLD_KI = path.resolve(process.argv[3] || path.join(here, 'out-alt', 'index-2.12.0.html'));
+if (!fs.existsSync(OLD_KI)) { console.error('Bitte Pfad zur index.html der Version 2.12.0 angeben.'); process.exit(2); }
 // Feste Testdateien aus 2.11.0 (Ausgabe und Schlüsseldatei); fehlen sie, werden sie einmal mit 2.11.0 erzeugt
 const FXN = path.join(here, 'fixtures-nummern');
 const outDir = path.join(here, 'out-nummern');
@@ -382,6 +385,45 @@ log('## Anzeige');
     const has = /In manchen Spalten hat jede Zelle eine eigene Nummer/.test(t || '');
     check(`Hinweis für die KI, Modus ${mode}: Satz zu eigenen Nummern ${mode === 'reversible' ? 'vorhanden' : 'fehlt'}; kein „null“/„undefined“`, has === (mode === 'reversible') && !/null|undefined/.test(t || 'null'), (t || '').slice(-200));
     await o.ctx.close();
+  }
+}
+
+// ---------- Version 2.12.1: letzter Satz im Hinweis für die KI ----------
+log('');
+log('## Hinweis für die KI: letzter Satz „KI als zweite Kontrolle“ (Version 2.12.1)');
+{
+  const LAST = ' Wenn du im Text noch echte Namen von Personen oder Einrichtungen, Adressen oder Kontaktdaten siehst, die nicht durch Platzhalter ersetzt sind, nenne sie mir zuerst.';
+  // kopierter Text und Ersatzfeld (Kopieren gesperrt), beide über den echten Knopf
+  const hint = async (file, mode, html, unsure) => {
+    const o = await openFile(file, mode, { html, unsure });
+    await goTo(o.page, 'a3');
+    await o.page.evaluate(() => { window.__clip = null; navigator.clipboard.writeText = async (t) => { window.__clip = t; }; });
+    await o.page.click('#btn-kihint');
+    await o.page.waitForFunction(() => window.__clip);
+    const clip = await o.page.evaluate(() => window.__clip);
+    await o.page.evaluate(() => { navigator.clipboard.writeText = async () => { throw new Error('gesperrt'); }; document.execCommand = () => false; });
+    await o.page.click('#btn-kihint');
+    await o.page.waitForSelector('#kihint-text:not([hidden])');
+    const field = await o.page.inputValue('#kihint-text');
+    await o.ctx.close();
+    return { clip, field };
+  };
+  const COLS = ' Ganze Tabellenzellen stehen als ';
+  const PER = ' In manchen Spalten hat jede Zelle eine eigene Nummer';
+  for (const [name, file, cols, per] of [['ohne Zusatz (protokoll.txt)', path.join(here, 'fixtures', 'protokoll.txt'), false, false],
+    ['mit Tabellen-Zusatz (komma.csv)', path.join(FXW, 'komma.csv'), true, false],
+    ['mit Tabellen- und Nummern-Zusatz (stammdaten.csv)', path.join(FXW, 'stammdaten.csv'), true, true]]) {
+    for (const mode of ['reversible', 'person', 'name']) {
+      const old = (await hint(file, mode, OLD_KI, true)).clip;
+      const zusatz = old.includes(COLS) === cols && old.includes(PER) === (per && mode === 'reversible');
+      check(`${name}, Modus ${mode}: Gegenprobe – 2.12.0 hat den Satz nicht, Zusätze wie erwartet`, zusatz && !old.includes(LAST.trim()));
+      for (const unsure of [true, false]) {
+        const { clip, field } = await hint(file, mode, NEW, unsure);
+        check(`${name}, Modus ${mode}, „Unsichere Treffer“ ${unsure ? 'an' : 'aus'}: Text von 2.12.0 plus Schlusssatz (genau einmal, ganz am Ende); Ersatzfeld gleich; kein „null“/„undefined“`,
+          clip === old + LAST && clip.endsWith(LAST) && clip.split(LAST).length === 2 && field === clip && !/null|undefined/.test(clip));
+        if (unsure) log(`  - Kopierter Text: ${clip}`);
+      }
+    }
   }
 }
 

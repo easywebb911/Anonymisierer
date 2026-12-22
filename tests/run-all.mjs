@@ -41,6 +41,7 @@ const OLD = {
   '2.11.0': ['a9f6b1696e08a9ba8ee7f76a08cfaac9426ee7a0', '89e519fd9cf15896'],
   '2.11.1': ['0aec7e6cafdff096c0ef871c1cd4e543aa4979b7', 'e6da1f81267284a3'],
   '2.11.2': ['1067f95511469652147efe988ec81d0d0c7c8a93', '3bd747ff9c752d60'],
+  '2.12.0': ['ded4f8fc08f1322d063175edbb088798b00f9df4', '02d046bd251bc2b0'],
 };
 const SRC_234 = '479aa0af98ff3d82723c6cc7e9715a4cafa5f349'; // src/ von Version 2.3.4 (wortliste-test)
 const alt = (v) => path.join(ALT, `index-${v}.html`);
@@ -65,13 +66,13 @@ const TESTS = [
   ['pfade', 'pfade-test.mjs', [alt('2.4.0')]],
   ['bedienung', 'bedienung-test.mjs', [alt('2.4.1')]],
   ['anzeige', 'anzeige-test.mjs', []],
-  ['regression', 'regression.mjs', [alt('2.11.2')]], // Version 2.12.0: Regression gegen main (2.11.2)
+  ['regression', 'regression.mjs', [alt('2.12.0')]], // Version 2.12.1: Regression gegen main (2.12.0)
   ['bildrauschen', 'bildrauschen-test.mjs', [alt('2.11.1')]], // Version 2.11.2: Häkchen und Bilder, Zufallstreffer in Bilddaten
   ['traeger', 'traeger-test.mjs', [alt('2.7.0')]],
   ['massstab', 'massstab-test.mjs', [alt('2.7.0'), alt('2.8.0')]],
   ['nachbarn', 'nachbarn-test.mjs', [alt('2.7.0'), alt('2.8.0')]],
   ['restwoerter', 'restwoerter-test.mjs', []],
-  ['nummern', 'nummern-test.mjs', [alt('2.11.0')]], // Version 2.11.1: heikle Spalten, eigene Nummer je Zelle
+  ['nummern', 'nummern-test.mjs', [alt('2.11.0'), alt('2.12.0')]], // Version 2.11.1: heikle Spalten, eigene Nummer je Zelle; 2.12.1: Schlusssatz im Hinweis für die KI
   ['spaltenwahl', 'spaltenwahl-test.mjs', [alt('2.10.0')]], // Version 2.10.0/2.11.0: Spalten behandeln (Gegenprobe gegen main 2.10.0)
 ];
 // Längste zuerst (aus der Messung), damit die Gesamtzeit nicht vom Letzten abhängt
