@@ -1,6 +1,6 @@
 # Anzeige beim Prüfen (Version 2.6.1)
 
-Chromium headless gegen index.html (SHA-256 5b2a03c57f127a32…). Alle Namen in den Testdateien sind erfunden.
+Chromium headless gegen index.html (SHA-256 e13030c3626c0c0c…). Alle Namen in den Testdateien sind erfunden.
 
 ## a) Drei Zustände im Text und im Satz-Ausschnitt
 - OK: wird ersetzt: Fläche #FFF3C4, kein Rahmen – rgb(255, 243, 196), Rahmen 3px none rgb(29, 29, 31), Stärke 400

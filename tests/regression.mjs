@@ -182,7 +182,7 @@ let v210Changed = 0;
 let v2111Changed = 0;
 let gndChanged = 0;
 // Seit Version 2.11.1: Vergleich mit 2.11.x und 2.12.x streng (siehe unten)
-const STRICT = /^index-2\.1[123]\.\d+\.html$/.test(path.basename(oldHtml));
+const STRICT = /^index-2\.1[1-9]\.\d+\.html$/.test(path.basename(oldHtml));
 // Version 2.6.0 (Namensspalten, Anrede am Zeilenende, „von“): Diese Dokumente dürfen sich ändern, alle übrigen nicht
 const CHANGED_260 = {
   'a2-risiko.txt': 'Anrede am Zeilenende: „Liebe Frau⏎Vielen Dank …“ und „Gesprächspartner: Herr⏎Schulleitung“ jetzt ersetzt (unsicher, an); Buchstaben danach verschoben.',

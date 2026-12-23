@@ -459,7 +459,7 @@ log('');
   };
   const list = async (page) => ((await restQ(page)) || { words: [] }).words.map((w) => w.word);
   const outText = (page) => page.evaluate(async () => (await window.__anon.buildOutput('txt')).text.replace(/^\ufeff/, '').replace(/\r/g, '').trimEnd());
-  const SOLL3 = { liste: ['Binder', 'Rosenberg', 'Brunnhuber'], notiz: ['Hirschfeld', 'Kühne', 'Wunderlich', 'Hartung', 'Yevhen'] };
+  const SOLL3 = { liste: ['Binder', 'Rosenberg', 'Hummel', 'Brunnhuber'], notiz: ['Hirschfeld', 'Storch', 'Kühne', 'Wunderlich', 'Hartung', 'Lechner', 'Yevhen'] };
   for (const unsureOff of [false, true]) {
     const sw = unsureOff ? ' (Unsichere Treffer aus)' : '';
     for (const [sec, soll] of Object.entries(SOLL3)) {

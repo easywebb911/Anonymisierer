@@ -254,7 +254,7 @@ Schlüsseldatei (Excel): Format-Version 3, 1607 Platzhalter (Name 369, Datum 55,
 - OK: g-p5.xlsx, reversible: Überschriften Nachname, Vorname bleiben stehen
 - OK: g-p5.xlsx, reversible: Rückbau ergibt das Original – passend
 - OK: g-p1.csv, person: nirgends schwächer als main
-- g-p1.csv, Person A: Zeile 1 gleich: main „Person A;Person B;Raum 12;Termin 3“ / jetzt „Person A;Person B;Raum 12;Termin 3“; Zeile 2: main „Brandauer;Hilde;Raum 14;Termin 4“ / jetzt „Person C;Hilde;Raum 14;Termin 4“; Zeile 3: main „Liebknecht;Ottmar;Raum 15;Termin 5“ / jetzt „Liebknecht;Person D;Raum 15;Termin 5“
+- g-p1.csv, Person A: Zeile 1 gleich: main „Person A;Person B;Raum 12;Termin 3“ / jetzt „Person A;Person B;Raum 12;Termin 3“; Zeile 2: main „Brandauer;Hilde;Raum 14;Termin 4“ / jetzt „Person C;Person D;Raum 14;Termin 4“; Zeile 3: main „Liebknecht;Ottmar;Raum 15;Termin 5“ / jetzt „Liebknecht;Person E;Raum 15;Termin 5“
 - OK: g-p1.csv, person, „Unsichere Treffer“ aus: nirgends schwächer als main
 - OK: g-p1.csv, reversible: nirgends schwächer als main
 - OK: g-p1.csv, reversible: Rückbau ergibt das Original – passend

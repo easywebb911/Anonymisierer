@@ -4,14 +4,14 @@
 
 | „Unsichere Treffer“ | Modus | Treffer der Zusatzliste 2.13.0 | jetzt | Sammelfrage 2.13.0 (Wörter) | jetzt |
 |---|---|---|---|---|---|
-| an | person | 196 | 112 | 265 | 285 |
-| an | reversible | 196 | 112 | 265 | 285 |
-| aus | person | 196 | 112 | 307 | 327 |
-| aus | reversible | 196 | 112 | 307 | 327 |
+| an | person | 196 | 116 | 265 | 286 |
+| an | reversible | 196 | 116 | 265 | 286 |
+| aus | person | 196 | 116 | 307 | 328 |
+| aus | reversible | 196 | 116 | 307 | 328 |
 
 Nicht mehr ersetzt (an, „Person A“), mit Einstufung: Kirchberg (Sammelfrage) 64, Hartung (Sammelfrage) 8, Liebknecht (Sammelfrage) 3, HARTUNG (Sammelfrage) 2, Hartungs (Sammelfrage) 2, Homburg (weglassen) 2, Kranich (weglassen) 2, Durban (Sammelfrage) 1
 
-Neu in der Sammelfrage (Zahl = Texte): Kirchberg 10, Hartung 4, Liebknecht 3, Hartungs 2, Durban 1
+Neu in der Sammelfrage (Zahl = Texte): Kirchberg 10, Hartung 4, Liebknecht 3, Hartungs 2, Durban 1, Reuter 1
 
 - OK: Alle Testtexte (149 Durchgänge): jeder Unterschied begründet
 - OK: Alle Testtexte (149 Durchgänge): kein Wort fällt aus der Sammelfrage
@@ -49,14 +49,14 @@ Neu in der Sammelfrage (Zahl = Texte): Bamberg 1
 
 | „Unsichere Treffer“ | Modus | Treffer der Zusatzliste 2.13.0 | jetzt | Sammelfrage 2.13.0 (Wörter) | jetzt |
 |---|---|---|---|---|---|
-| an | person | 24 | 17 | 1 | 8 |
-| an | reversible | 24 | 17 | 1 | 8 |
-| aus | person | 24 | 17 | 1 | 8 |
-| aus | reversible | 24 | 17 | 1 | 8 |
+| an | person | 24 | 17 | 1 | 11 |
+| an | reversible | 24 | 17 | 1 | 11 |
+| aus | person | 24 | 17 | 1 | 11 |
+| aus | reversible | 24 | 17 | 1 | 11 |
 
 Nicht mehr ersetzt (an, „Person A“), mit Einstufung: Binder (Sammelfrage) 1, Brunnhuber (Sammelfrage) 1, Hartung (Sammelfrage) 1, Hirschfeld (Sammelfrage) 1, Kühne (Sammelfrage) 1, Rosenberg (Sammelfrage) 1, Wunderlich (Sammelfrage) 1
 
-Neu in der Sammelfrage (Zahl = Texte): Binder 1, Brunnhuber 1, Hartung 1, Hirschfeld 1, Kühne 1, Rosenberg 1, Wunderlich 1
+Neu in der Sammelfrage (Zahl = Texte): Binder 1, Brunnhuber 1, Hartung 1, Hirschfeld 1, Hummel 1, Kühne 1, Lechner 1, Rosenberg 1, Storch 1, Wunderlich 1
 
 - OK: Korpus 3, Abschnitte liste und notiz: jeder Unterschied begründet
 - OK: Korpus 3, Abschnitte liste und notiz: kein Wort fällt aus der Sammelfrage
