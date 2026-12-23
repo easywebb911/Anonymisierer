@@ -569,7 +569,7 @@ Version **2.13.0**, Stand 2026-12-23 (steht auch im Fußbereich des Tools).
 SHA-256 der `index.html` dieser Version:
 
 ```
-b9d769e431c749d7f06e4157ee463cb97d8192e42a3a1f53db5e13036684b428
+e4d495b33bc679526e0da0b2ae5e3799ab972ae8452b620b5c8c06f51831abff
 ```
 
 Seit 2.9.0 ist die Datei rund 8 MB groß (vorher 3,7 MB): Sie enthält die gepackte Wortliste für „Diese Wörter bleiben stehen“. Seit 2.12.0 kommt die eingebettete Schrift Inter dazu (rund 0,3 MB, zusammen 8,3 MB bzw. 8,75 Millionen Bytes), seit 2.13.0 die Zusatzliste Namen (rund 0,3 MB, zusammen 8,6 MB bzw. 9,05 Millionen Bytes).

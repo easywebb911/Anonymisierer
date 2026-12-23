@@ -357,18 +357,24 @@ function gndRule(units, unitToks, covered, tokHit, hits, exceptions, overrides, 
 }
 
 // Hinweis „Hier könnte eine Einrichtung stehen“ (Bezeichnung in Anführungszeichen ohne Merkmal): Ersetzt der neue Schritt nur
-// einen Teil davon, bleibt der Hinweis (Feld blocked: die Oberfläche lässt ihn dann nicht wegen der ersetzten Stelle weg).
-// Ersetzt schon eine andere Regel etwas darin, bleibt es wie bisher.
-function keepWeak(weak, units, unitToks, unitStarts, covered, hits, overrides) {
+// einen Teil davon, bleibt der Hinweis, solange noch ein Wort der Stelle lesbar ist (Feld blocked: die Oberfläche lässt ihn
+// dann nicht wegen der ersetzten Stelle weg). Ersetzt eine andere Regel etwas darin, bleibt es wie bisher. blocked wird bei
+// jedem Lesen neu bestimmt: Antworten und Klicks schalten Treffer um (h.on), ohne neu zu rechnen.
+function keepWeak(weak, unitToks, unitStarts, hits) {
   return weak.map((w) => {
     if (w.blocked) return w;
     const a = unitStarts[w.unit] + w.s;
     const b = unitStarts[w.unit] + w.e;
     const inside = hits.filter((h) => h.s < b && h.e > a);
     if (!inside.some((h) => h.origin === 'gnd')) return w;
-    const isOn = (h) => { const ov = overrides[(h.type === 'org' ? 'o' : '') + h.s + ':' + h.e]; return ov === undefined ? !h.defaultOff : ov; };
-    if (inside.some((h) => h.origin !== 'gnd' && isOn(h))) return w;
-    return unitToks[w.unit].some((tk, k) => tk.word && tk.s >= a && tk.e <= b && !covered[w.unit][k]) ? { ...w, blocked: true } : w;
+    const words = unitToks[w.unit].filter((tk) => tk.word && tk.s >= a && tk.e <= b);
+    return {
+      ...w,
+      get blocked() {
+        const on = inside.filter((h) => h.on);
+        return on.length > 0 && on.every((h) => h.origin === 'gnd') && words.some((tk) => !on.some((h) => h.s < tk.e && h.e > tk.s));
+      },
+    };
   });
 }
 
@@ -765,7 +771,7 @@ export function analyze(units, state, extra = {}) {
   // (st.gnd === false nur für den Nachweis in regression.mjs und spaltenwahl-test.mjs: ohne diesen Schritt wie 2.12.1)
   if (!extra.noAutoOrgs && st.gnd !== false) {
     gndRule(units, unitToks, covered, tokHit, hits, exceptions, st.overrides || {}, resolve, kept);
-    auto.weak = keepWeak(auto.weak, units, unitToks, unitStarts, covered, hits, st.overrides || {});
+    auto.weak = keepWeak(auto.weak, unitToks, unitStarts, hits);
   }
 
   // Version 2.10.0: Spalten mit Behandlung „ganz ersetzen“ (nach allen Regeln und der Übertragung)

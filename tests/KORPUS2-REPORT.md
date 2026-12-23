@@ -98,6 +98,10 @@
 - OK: Ausnahme gilt nicht für den Namen an anderer Stelle („Unsichere Treffer“ an)
 - OK: Hinweis auf mögliche Einrichtung bleibt: 1 („Unsichere Treffer“ an)
 - OK: Hinweis auf mögliche Einrichtung bleibt: 2 („Unsichere Treffer“ an)
+- OK: Hinweis bei „Winter Mühlbach“, Frage „Nein“: wie 2.12.1 („Unsichere Treffer“ an)
+- OK: Hinweis bei „Winter Mühlbach“, Frage „Ja“: wie 2.12.1 („Unsichere Treffer“ an)
+- OK: Hinweis bei „Kirchberg Koch“, Frage „Nein“: wie 2.12.1 („Unsichere Treffer“ an)
+- OK: Hinweis bei „Kirchberg Koch“, Frage „Ja“: wie 2.12.1 („Unsichere Treffer“ an)
 - OK: Abwählen einer Stelle gilt nur dort („Unsichere Treffer“ an)
 - OK: Zusammenführen wirkt („Unsichere Treffer“ an)
 - OK: 2.12.1 findet eine Einrichtung in „Grundschule am Mühlbach“ („Unsichere Treffer“ aus)
@@ -133,6 +137,10 @@
 - OK: Ausnahme gilt nicht für den Namen an anderer Stelle („Unsichere Treffer“ aus)
 - OK: Hinweis auf mögliche Einrichtung bleibt: 1 („Unsichere Treffer“ aus)
 - OK: Hinweis auf mögliche Einrichtung bleibt: 2 („Unsichere Treffer“ aus)
+- OK: Hinweis bei „Winter Mühlbach“, Frage „Nein“: wie 2.12.1 („Unsichere Treffer“ aus)
+- OK: Hinweis bei „Winter Mühlbach“, Frage „Ja“: wie 2.12.1 („Unsichere Treffer“ aus)
+- OK: Hinweis bei „Kirchberg Koch“, Frage „Nein“: wie 2.12.1 („Unsichere Treffer“ aus)
+- OK: Hinweis bei „Kirchberg Koch“, Frage „Ja“: wie 2.12.1 („Unsichere Treffer“ aus)
 - OK: Abwählen einer Stelle gilt nur dort („Unsichere Treffer“ aus)
 - OK: Zusammenführen wirkt („Unsichere Treffer“ aus)
 
@@ -145,4 +153,4 @@
 - OK: Schlüssel aus 2.12.1 → 2.13.0: 12 Texte exakt wie das Original (98 Platzhalter, „Unsichere Treffer“ aus)
 - OK: Schlüssel aus 2.13.0 → 2.12.1: 12 Texte exakt wie das Original (111 Platzhalter, „Unsichere Treffer“ aus)
 
-**Ergebnis: bestanden** (89/89)
+**Ergebnis: bestanden** (97/97)

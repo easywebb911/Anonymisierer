@@ -147,6 +147,11 @@ for (const on of [true, false]) {
     const n = render(neu, t, state(neu.d, on));
     check(`Hinweis auf mögliche Einrichtung bleibt: ${want} (${sw})`, a === want && hints(n.r) === want && n.r.hits.some((h) => h.origin === 'gnd'), `${a} / ${hints(n.r)}`);
   }
+  // dasselbe mit einem mehrdeutigen Wort daneben (Guardian-Lauf 2, Fund 1): „Nein“ schaltet dessen Treffer aus, ohne neu zu rechnen
+  for (const t of ['Heute gehen wir in den „Winter Mühlbach“ und essen dort.', 'Heute gehen wir in den „Kirchberg Koch“ und essen dort.']) for (const val of [false, true]) {
+    const [a, n] = [alt, neu].map((v) => { const { r } = render(v, t, state(v.d, on)); for (const h of r.hits) if (/^(Winter|Koch)$/.test(r.fullText.slice(h.s, h.e))) h.on = val; return hints(r); });
+    check(`Hinweis bei ${t.match(/„.*“/)[0]}, Frage ${val ? '„Ja“' : '„Nein“'}: wie 2.12.1 (${sw})`, n === a && a === (val ? 0 : 1), `${a} / ${n}`);
+  }
   const off = state(neu.d, on); off.overrides['0:10'] = false;
   check(`Abwählen einer Stelle gilt nur dort (${sw})`, /^Thielemann und Person /.test(render(neu, 'Thielemann und Thielemann', off).text), render(neu, 'Thielemann und Thielemann', off).text);
   const mg = state(neu.d, on); mg.merges = { 'S|thielemann': 'S|gesine' };
