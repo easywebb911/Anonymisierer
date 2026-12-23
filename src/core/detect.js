@@ -341,11 +341,25 @@ const prevWord = (toks, k, gap) => { const pv = toks[k - 1]; return pv && pv.wor
 // Hirschfeld“); groß geschriebenes „Ihr…“ ist meist der Gruß („Ihre Rosenberg“)
 const NOT_ARTICLE = new Set(['an']);
 const articleBefore = (toks, k, gap) => { const pv = prevWord(toks, k, gap); if (!pv) return false; const f = fold(pv.t); return lex.DETERMINERS.has(f) && !NOT_ARTICLE.has(f) && !/^Ihr/.test(pv.t); };
+// Version 2.15.0: Amtswörter, die zugleich sehr häufige Nachnamen sind (GND: Richter 6.527 Datensätze; die übrigen Amtswörter
+// der Namensliste liegen unter 600: Schüler, Bruder, Liebe, Vater, Kunde)
+const TITLE_NAMES = new Set(['richter']);
+// Teil eines Doppelnamens: 'name' (eindeutig), 'ask' (mehrdeutig oder nur Sammelfrage) oder null (kein Name, zu kurz, klein,
+// Ausnahme, Funktionswort oder Abkürzung in einem sonst normal geschriebenen Wort: „ACE-Hemmer“)
+function doubleKind(p, tk, exceptions) {
+  const f = fold(p.t);
+  if (p.t.length < 3 || !/^\p{Lu}/u.test(p.t) || exceptions.has(f) || lex.isStopWord(p.t)) return null;
+  if (shortCaps(p) && tk.t !== tk.t.toUpperCase()) return null;
+  if (!lex.inLists(f) && !lex.inGnd(f) && !lex.inGndAsk(f)) return null;
+  return lex.isAmbiguous(f) || lex.inGndAsk(f) ? 'ask' : 'name';
+}
 const PLACE_PREP = new Set(['in', 'nach', 'aus', 'uber', 'bis', 'ab']); // Ortswörter, nur für die Sammelfrage
 // Liefert die Stellen für die Sammelfrage: Wörter aus GND_ASK (Wort oder Ort und zugleich häufiger Name) und seit 2.13.2 auch
 // Wörter vor einem Straßenwort (C2) und Herkunftswörter (C3), die ohne Artikel, Begleiter oder Präposition davor stehen bleiben
-function gndRule(units, unitToks, unitStarts, covered, tokHit, hits, exceptions, overrides, resolve, kept) {
+function gndRule(units, unitToks, unitStarts, covered, tokHit, hits, exceptions, overrides, resolve, kept, manual) {
   const askSpans = [];
+  // vom Nutzer als Name markierte einzelne Wörter („Name“ in der Sammelfrage, „Eigene Namen“)
+  const marked = new Set((manual || []).map((x) => fold(String(x).trim().normalize('NFC'))));
   // Einrichtung vom Nutzer ausgeschaltet („Nein“ oder abgewählt) oder gefunden, aber nicht ersetzt („Unsichere Treffer“
   // aus, die Frage dazu gibt es weiterhin): Ihre Wörter bleiben stehen wie in 2.12.1, nie wird nur ein Teil ersetzt
   const refused = hits.filter((h) => h.type === 'org' && h.released).map((h) => [h.s, h.e]);
@@ -360,21 +374,55 @@ function gndRule(units, unitToks, unitStarts, covered, tokHit, hits, exceptions,
     toks.forEach((tk, k) => {
       if (!tk.word || !tk.cap || covered[ui][k]) return;
       if (shortCaps(tk)) return;
+      if (refused.some(([a, b]) => tk.s < b && tk.e > a)) return;
+      const person = (key, suffix = '') => {
+        const own = 'S|' + key;
+        const h = { s: tk.s, e: tk.e, type: 'person', cert: 'sicher', origin: 'gnd', unit: ui, suffix, origEntity: own, entity: resolve(own), comps: [{ type: 'W', s: tk.s, e: tk.e, key }] };
+        hits.push(h); covered[ui][k] = true; tokHit[ui][k] = h;
+      };
+      const pvW = prevWord(toks, k, gap);
+      // Version 2.15.0: „Ben“ allein (großgeschrieben, kein Namensteil wie in „Ali Ben Salah“, das deckt schon eine frühere Regel)
+      if ((tk.t === 'Ben' || tk.t === 'Bens') && !exceptions.has('ben') && !exceptions.has(fold(tk.t))) { person('ben', tk.t === 'Bens' ? 's' : ''); return; }
+      // Version 2.15.0: Doppelname mit Bindestrich aus genau zwei Namen („Zeller-Hofbauer“ ersetzen; ist ein Teil mehrdeutig oder
+      // nur ein Wort der Sammelfrage, beide Teile für die Sammelfrage merken: „Kühne-Binder“). Steht das ganze Wort schon in der
+      // Zusatzliste („Anna-Barbara“) oder passt die Regel nicht, geht es weiter wie bisher.
+      if (/[-‐‑]/.test(tk.t) && !exceptions.has(fold(tk.t)) && !gndKey(tk.t)) {
+        const parts = []; let off = 0;
+        for (const p of tk.t.split(/[-‐‑]/)) { parts.push({ t: p, s: tk.s + off, e: tk.s + off + p.length }); off += p.length + 1; }
+        const kinds = parts.length === 2 ? parts.map((p) => doubleKind(p, tk, exceptions)) : [null];
+        if (kinds.every(Boolean) && parts.some((p) => lex.inGnd(fold(p.t)) || lex.inGndAsk(fold(p.t)))) {
+          // hat der Nutzer einen Teil als Name markiert, wird das ganze Wort ersetzt (sonst bliebe sein „Name“ ohne Wirkung)
+          if (kinds.every((x) => x === 'name') || parts.some((p) => marked.has(fold(p.t)))) person(fold(tk.t));
+          else for (const p of parts) askSpans.push({ s: p.s, e: p.e, key: fold(p.t) });
+          return;
+        }
+      }
+      // Version 2.15.0: Amtswort, das auch ein häufiger Nachname ist („Heute fehlt Richter.“): ohne Artikel davor und ohne
+      // Namen danach für die Sammelfrage merken
+      if (TITLE_NAMES.has(fold(tk.t)) && !exceptions.has(fold(tk.t))) {
+        const nx0 = nextWord(toks, k, gap);
+        if (!(nx0 && nx0.cap) && !articleBefore(toks, k, gap) && !(pvW && PLACE_PREP.has(fold(pvW.t)))) askSpans.push({ s: tk.s, e: tk.e, key: fold(tk.t) });
+        return;
+      }
       let g = gndKey(tk.t);
       let ask = false;
       if (!g) { g = gndKey(tk.t, lex.inGndAsk); ask = !!g; }
       if (!g) return;
       if (lex.isStopWord(tk.t) || lex.PARTICLES.has(tk.t.toLowerCase()) || isCalendarWord(toks, k)) return;
-      if ([fold(tk.t), g.key].some((x) => exceptions.has(x) || lex.isTitle(x) || lex.inLists(x) || lex.isAmbiguous(x))) return;
-      if (refused.some(([a, b]) => tk.s < b && tk.e > a)) return;
+      // mehrdeutige Wörter der Sammelfrage-Liste (Storch, Hummel) werden gezeigt, wenn die bisherigen Listen sie nicht kennen
+      if ([fold(tk.t), g.key].some((x) => exceptions.has(x) || lex.isTitle(x) || lex.inLists(x) || (lex.isAmbiguous(x) && !ask))) return;
       // C2 Straßenwort, C3 Herkunftswort vor einem großgeschriebenen Wort (nie im Genitiv: „Zellers Mutter“)
       const nx = nextWord(toks, k, gap);
       const street = streetNext(toks, k, gap);
       const herkunft = !ask && !g.suffix && nx && nx.cap && lex.isGndHerkunft(g.key);
       if (street || herkunft) {
-        if (nounContext(toks, k, true)) return; // „im Nürnberger Zoo“, „an der Kirchberger Straße“
-        // vor einem Vornamen („Zeller Anna“) ersetzen wie ohne Regel, sonst für die Sammelfrage merken
-        if (street || !(lex.isFirst(fold(nx.t)) && !lex.isAmbiguous(fold(nx.t)))) { askSpans.push({ s: tk.s, e: tk.e, key: g.key }); return; }
+        // Version 2.15.0: zuerst der Vorname danach („Termin mit Zeller Anna“ ersetzen wie ohne Regel); still nur, wenn Artikel,
+        // Begleiter oder Präposition DIREKT davor steht („im Nürnberger Zoo“), sonst für die Sammelfrage merken
+        const firstNext = !street && lex.isFirst(fold(nx.t)) && !lex.isAmbiguous(fold(nx.t));
+        if (!firstNext) {
+          if (pvW && !/^Ihr/.test(pvW.t) && (lex.DETERMINERS.has(fold(pvW.t)) || lex.PREPOSITIONS.has(fold(pvW.t)))) return;
+          askSpans.push({ s: tk.s, e: tk.e, key: g.key }); return;
+        }
       }
       if (ask) {
         const pv = prevWord(toks, k, gap);
@@ -382,12 +430,7 @@ function gndRule(units, unitToks, unitStarts, covered, tokHit, hits, exceptions,
         askSpans.push({ s: tk.s, e: tk.e, key: g.key });
         return;
       }
-      const own = 'S|' + g.key;
-      const h = { s: tk.s, e: tk.e, type: 'person', cert: 'sicher', origin: 'gnd', unit: ui, suffix: g.suffix, origEntity: own, entity: resolve(own),
-        comps: [{ type: 'W', s: tk.s, e: tk.e, key: g.key }] };
-      hits.push(h);
-      covered[ui][k] = true;
-      tokHit[ui][k] = h;
+      person(g.key, g.suffix);
     });
   });
   return askSpans;
@@ -808,7 +851,7 @@ export function analyze(units, state, extra = {}) {
   // (st.gnd === false nur für den Nachweis in regression.mjs und spaltenwahl-test.mjs: ohne diesen Schritt wie 2.12.1)
   let gndAsk = [];
   if (!extra.noAutoOrgs && st.gnd !== false) {
-    gndAsk = gndRule(units, unitToks, unitStarts, covered, tokHit, hits, exceptions, st.overrides || {}, resolve, kept);
+    gndAsk = gndRule(units, unitToks, unitStarts, covered, tokHit, hits, exceptions, st.overrides || {}, resolve, kept, st.manualTerms);
     auto.weak = keepWeak(auto.weak, unitToks, unitStarts, hits);
   }
 

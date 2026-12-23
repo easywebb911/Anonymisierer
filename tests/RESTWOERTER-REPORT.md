@@ -137,8 +137,8 @@ Geprüfte Datei: index.html. Nur Chromium, Firefox prüft Easy. Alle Namen erfun
 
 ## 7. Zusatzliste: Wörter, die auch Namen sind
 
-- OK: Korpus 3 „liste“: Sammelfrage = Binder, Rosenberg, Brunnhuber – Binder, Rosenberg, Brunnhuber
-- OK: Korpus 3 „notiz“: Sammelfrage = Hirschfeld, Kühne, Wunderlich, Hartung, Yevhen – Hirschfeld, Kühne, Wunderlich, Hartung, Yevhen
+- OK: Korpus 3 „liste“: Sammelfrage = Binder, Rosenberg, Hummel, Brunnhuber – Binder, Rosenberg, Hummel, Brunnhuber
+- OK: Korpus 3 „notiz“: Sammelfrage = Hirschfeld, Storch, Kühne, Wunderlich, Hartung, Lechner, Yevhen – Hirschfeld, Storch, Kühne, Wunderlich, Hartung, Lechner, Yevhen
 - OK: Binder, Binders und Rosenberg in der Liste, vorher nichts ersetzt – Binder, Binders, Rosenberg
 - OK: „Name“ bei Binder: überall ersetzt, auch hinter dem Artikel; Rosenberg bleibt in der Liste –  Rückfrage an Name A wegen der Aufsicht. Der Name A kommt heute, Name As Zettel fehlt. Anwesend: Rosenberg, Name A 
 - OK: „Name“ bei Binder: Rückbau exakt – passend
@@ -159,8 +159,8 @@ Heute ist Person C weg.
 - OK: Ausnahme „Tannhofen“: Kirchberg nicht in der Liste, alles bleibt stehen
 - OK: Ausnahme „Kirchberg“: Kirchberg nicht in der Liste, alles bleibt stehen – Tannhofen
 - OK: „Winter Mühlbach“ nach „Nein“: Warnpunkt bleibt – Heute gehen wir in den „Winter Person B“ und essen dort.
-- OK: Korpus 3 „liste“ (Unsichere Treffer aus): Sammelfrage = Binder, Rosenberg, Brunnhuber – Binder, Rosenberg, Brunnhuber
-- OK: Korpus 3 „notiz“ (Unsichere Treffer aus): Sammelfrage = Hirschfeld, Kühne, Wunderlich, Hartung, Yevhen – Hirschfeld, Kühne, Wunderlich, Hartung, Yevhen
+- OK: Korpus 3 „liste“ (Unsichere Treffer aus): Sammelfrage = Binder, Rosenberg, Hummel, Brunnhuber – Binder, Rosenberg, Hummel, Brunnhuber
+- OK: Korpus 3 „notiz“ (Unsichere Treffer aus): Sammelfrage = Hirschfeld, Storch, Kühne, Wunderlich, Hartung, Lechner, Yevhen – Hirschfeld, Storch, Kühne, Wunderlich, Hartung, Lechner, Yevhen
 - OK: Binder, Binders und Rosenberg in der Liste (Unsichere Treffer aus), vorher nichts ersetzt – Binder, Binders, Rosenberg
 - OK: „Name“ bei Binder (Unsichere Treffer aus): überall ersetzt, auch hinter dem Artikel; Rosenberg bleibt in der Liste –  Rückfrage an Name A wegen der Aufsicht. Der Name A kommt heute, Name As Zettel fehlt. Anwesend: Rosenberg, Name A 
 - OK: „Name“ bei Binder (Unsichere Treffer aus): Rückbau exakt – passend

@@ -1,0 +1,101 @@
+{
+  "an": {
+    "2.14.0": {
+      "namenswoerter": 52,
+      "ersetzt": 6,
+      "sammelfrage": 1,
+      "still": 45,
+      "fehltreffer": 4,
+      "andere_in_sammelfrage": 6
+    },
+    "jetzt": {
+      "namenswoerter": 52,
+      "ersetzt": 27,
+      "sammelfrage": 25,
+      "still": 0,
+      "fehltreffer": 4,
+      "andere_in_sammelfrage": 19
+    }
+  },
+  "aus": {
+    "2.14.0": {
+      "namenswoerter": 52,
+      "ersetzt": 6,
+      "sammelfrage": 1,
+      "still": 45,
+      "fehltreffer": 0,
+      "andere_in_sammelfrage": 6
+    },
+    "jetzt": {
+      "namenswoerter": 52,
+      "ersetzt": 27,
+      "sammelfrage": 25,
+      "still": 0,
+      "fehltreffer": 0,
+      "andere_in_sammelfrage": 19
+    }
+  },
+  "grenze": [
+    "Fröhlich",
+    "Kurz",
+    "Link",
+    "Kiefer",
+    "Adler",
+    "Sturm",
+    "Reich",
+    "Wild",
+    "Held",
+    "Glaser",
+    "Baum",
+    "Freund",
+    "Rauch",
+    "Herbst",
+    "Reiner"
+  ],
+  "alltag_an": {
+    "fehltreffer": [
+      "Ben",
+      "Butcher",
+      "Böttcher"
+    ],
+    "neu": [
+      "Kellner",
+      "Carpenter",
+      "Singer",
+      "Storch",
+      "Specht",
+      "Hummel",
+      "Rabe",
+      "Römer",
+      "Bernstein",
+      "Holland",
+      "Springer",
+      "Körner",
+      "Richter",
+      "Nickel"
+    ]
+  },
+  "alltag_aus": {
+    "fehltreffer": [
+      "Ben",
+      "Butcher",
+      "Böttcher"
+    ],
+    "neu": [
+      "Kellner",
+      "Carpenter",
+      "Singer",
+      "Storch",
+      "Specht",
+      "Hummel",
+      "Rabe",
+      "Römer",
+      "Bernstein",
+      "Holland",
+      "Springer",
+      "Körner",
+      "Richter",
+      "Nickel"
+    ]
+  }
+}

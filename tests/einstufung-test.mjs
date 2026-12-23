@@ -45,6 +45,8 @@ function why(h, full) {
 const docs = await testDocs();
 const k3 = Object.entries(SECTIONS).map(([sec, t]) => [`korpus3/${sec}`, t.replace(/[⟦⟧]/g, '').split('\n').map((text) => ({ text }))]);
 const known = (w, f) => neu.rw.isKnown(dict, w, f);
+// Version 2.15.0 (häufige Namen zurückholen): genau diese Wörter sind zusätzlich ersetzt
+const NEU_215 = new Set(['korpus2/konferenz|Ben', 'fixtures-spaltenwahl/g-p1.csv|Hilde', 'fixtures-spaltenwahl/g-p1.csv (als Zeilen)|Hilde', 'fixtures-spaltenwahl/g-p5.csv (als Zeilen)|Hilde']);
 function compare(list, title) {
   const gone = new Map(); const bad = []; const rows = []; const newWords = new Map(); const lost = [];
   for (const on of [true, false]) for (const mode of ['person', 'reversible']) {
@@ -58,7 +60,7 @@ function compare(list, title) {
       const ag = a.hits.filter((h) => h.origin === 'gnd'); const ng = n.hits.filter((h) => h.origin === 'gnd');
       n0 += ag.length; n1 += ng.length;
       const has = new Set(ng.map(sig)); const had = new Set(ag.map(sig));
-      for (const h of ng) if (!had.has(sig(h))) bad.push(`${name}: neu ersetzt „${n.fullText.slice(h.s, h.e)}“`);
+      for (const h of ng) if (!had.has(sig(h)) && !(NEU_215.has(`${name}|${n.fullText.slice(h.s, h.e)}`))) bad.push(`${name}: neu ersetzt „${n.fullText.slice(h.s, h.e)}“`);
       for (const h of ag) {
         if (has.has(sig(h))) continue;
         const w = a.fullText.slice(h.s, h.e); const y = why(h, a.fullText);

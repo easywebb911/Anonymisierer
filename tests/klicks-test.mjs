@@ -1,10 +1,11 @@
-// Version 2.14.0 „Namensliste statt vieler Einzelfragen“: Klicks zählen und Gleichheit mit 2.13.2 nachweisen.
+// Namensliste (seit Version 2.14.0) und Klicks: Klicks zählen, Gleichheit mit der Vorversion nachweisen (seit 2.15.0 gegen 2.14.0).
 // 1) 61 Abschnitte (tests/korpus…korpus4) und 8 Dateien in der Oberfläche beider Versionen, der Nutzer entscheidet immer
 //    richtig (⟦…⟧ = Name), „Unsichere Treffer ersetzen“ an und aus. Pflicht je Dokument: gleiche Stellen, gleiche Antworten,
-//    gleiche Ausgabe- und Schlüsseldatei, nie mehr Klicks.
+//    gleiche Ausgabe- und Schlüsseldatei, nie mehr Klicks für Namensfragen. Ausnahme seit 2.15.0: die Dokumente in ERLAUBT, dort
+//    sind genau die genannten Wörter zusätzlich ersetzt oder in der Sammelfrage, kein Wort weniger. Korpus 5 einzeln.
 // 2) Reihenfolge und Rücknahme der Antworten wie bei Einzelfragen in derselben Reihenfolge.
 // 3) Bedienung der Liste.
-// Aufruf: node tests/klicks-test.mjs <index-2.13.2.html>   (Ergebnis: tests/KLICKS-REPORT.md)
+// Aufruf: node tests/klicks-test.mjs <index-2.14.0.html>   (Ergebnis: tests/KLICKS-REPORT.md)
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -20,7 +21,7 @@ try { pw = require('playwright'); } catch { pw = require('/opt/node22/lib/node_m
 const here = path.dirname(fileURLToPath(import.meta.url));
 const NEW = path.join(here, '..', 'index.html');
 const OLD = process.argv[2];
-if (!OLD || !fs.existsSync(OLD)) { console.error('Aufruf: node tests/klicks-test.mjs <index-2.13.2.html>'); process.exit(2); }
+if (!OLD || !fs.existsSync(OLD)) { console.error('Aufruf: node tests/klicks-test.mjs <index-2.14.0.html>'); process.exit(2); }
 const outDir = path.join(here, 'out-klicks');
 fs.rmSync(outDir, { recursive: true, force: true });
 fs.mkdirSync(outDir, { recursive: true });
@@ -94,7 +95,7 @@ async function outputs(page) {
 
 // ---------- 1. Dokumente ----------
 const docs = [];
-for (const n of ['', '2', '3', '4']) {
+for (const n of ['', '2', '3', '4', '5']) {
   const { SECTIONS } = await import(`./korpus${n}/korpus${n}-quelle.mjs`);
   for (const [id, src] of Object.entries(SECTIONS)) {
     // ⟦…⟧ entfernen und die Spannen merken
@@ -107,7 +108,7 @@ for (const n of ['', '2', '3', '4']) {
     docs.push({ group: `korpus${n}`, name: `${n || '1'}-${id}`, file: textFile(`${n || '1'}-${id}.txt`, text), truth: { spans, text } });
   }
 }
-const nText = docs.length;
+const nText = docs.filter((d) => d.group !== 'korpus5').length;
 {
   const fx = (d, f) => path.join(here, d, f);
   const parts = [...new Set(Object.values(PERSONS).flatMap((p) => (p.name || '').split(/[\s-]+/)).filter((w) => w.length > 1 && !/^(von|Al)$/.test(w)))];
@@ -143,7 +144,7 @@ const setTruth = (page, truth) => page.evaluate((t) => {
 }, truth);
 // Alle Fragen richtig beantworten, jeden Klick zählen: {name: Klicks für Namensfragen, alle, fragen, listen}
 async function answerRight(page) {
-  const c = { name: 0, alle: 0, fragen: 0, listen: 0, zeilen: 0 };
+  const c = { name: 0, alle: 0, sammel: 0, woerter: null, fragen: 0, listen: 0, zeilen: 0 };
   for (let i = 0; i < 400; i++) {
     const rows = await page.$('#q-batch') ? await page.$$eval('#batch-list .batchrow', (l) => l.map((x) => ({ id: x.dataset.id, on: x.querySelector('input').checked, want: window.__soll(x.dataset.id) }))) : null;
     if (rows) {
@@ -165,6 +166,8 @@ async function answerRight(page) {
     const cur = await page.evaluate(() => { const A = window.__anon; const r = A.shownQuestion(); const q = r.idx >= 0 ? A.questions().find((x) => x.id === r.ids[r.idx]) : null; return q && !A.answerOf(q) ? { kind: q.kind, yes: q.kind === 'rest' ? window.__restNames() : window.__soll(q.id) } : null; });
     if (!cur) return c;
     if (cur.kind === 'rest') {
+      c.sammel++;
+      if (!c.woerter) c.woerter = await page.evaluate(() => window.__anon.questions().find((x) => x.kind === 'rest').words.map((w) => w.word));
       if (cur.yes.length) await page.click(`#rest-list li[data-key=${JSON.stringify(cur.yes[0])}] button[data-act="name"]`); else await page.click('#q-no');
     } else {
       await page.click(cur.yes ? '#q-yes' : '#q-no');
@@ -172,7 +175,7 @@ async function answerRight(page) {
     }
     c.alle++;
   }
-  throw new Error('Fragen nehmen kein Ende');
+  throw new Error('Fragen nehmen kein Ende: ' + JSON.stringify(await page.evaluate(() => [window.__restNames(), window.__anon.app.state.manualTerms, window.__anon.questions().map((q) => q.id)])));
 }
 async function answerShownBy(page, rows) { const m = new Map(rows.map((r) => [r.id, r.want])); await answerShown(page, (id) => m.get(id)); }
 async function play(html, d, unsure) {
@@ -180,24 +183,37 @@ async function play(html, d, unsure) {
   await setTruth(page, d.truth);
   const c = await answerRight(page);
   const st = await state(page);
+  const ersetzt = await page.evaluate(() => { const r = window.__anon.app.result; const on = r.hits.filter((h) => h.on); return [...r.fullText.matchAll(/[\p{L}\p{M}]+/gu)].filter((m) => on.some((h) => h.s < m.index + m[0].length && h.e > m.index)).map((m) => `${m.index}:${m[0]}`); });
   const ans = new Map(await page.evaluate(() => [...window.__anon.app.answers]));
   const order = JSON.parse(st.log).map(([id]) => [id, ans.get(id)]);
   const out = await outputs(page);
   await ctx.close();
-  return { klicks: c, st, order, out };
+  return { klicks: c, st, order, out, ersetzt };
 }
-log('# Klicks beim Prüfen und gleiches Ergebnis (Version 2.14.0 gegen 2.13.2)');
+log('# Klicks beim Prüfen und gleiches Ergebnis (Version 2.15.0 gegen 2.14.0)');
 log('');
-log(`Oberfläche in Chromium, Modus „Person A“, je Dokument von vorn; der Nutzer entscheidet immer richtig. ${nText} Abschnitte aus tests/korpus, korpus2, korpus3, korpus4 als TXT und ${docs.length - nText} Dateien. In der Liste wird der billigere Weg gezählt („Alle anhaken“ oder einzeln) plus „Übernehmen“. Alle Namen sind erfunden.`);
+log(`Oberfläche in Chromium, Modus „Person A“, je Dokument von vorn; der Nutzer entscheidet immer richtig. ${nText} Abschnitte aus tests/korpus, korpus2, korpus3, korpus4 als TXT und ${docs.filter((d) => d.group === 'Dateien').length} Dateien, dazu korpus5 einzeln. In der Liste wird der billigere Weg gezählt („Alle anhaken“ oder einzeln) plus „Übernehmen“. Alle Namen sind erfunden.`);
 log('');
+// Erlaubte Unterschiede zu 2.14.0 (Version 2.15.0, häufige Namen zurückholen): Dokument -> zusätzlich ersetzt / in der Sammelfrage
+const ERLAUBT = {
+  '2-notiz': 'ersetzt Reuter; Sammelfrage Reuter', // in der Sammelfrage gezeigt, dort „Name“ gewählt
+  '2-konferenz': 'ersetzt Ben; Sammelfrage –',
+  '3-liste': 'ersetzt Hummel; Sammelfrage Hummel',
+  '3-notiz': 'ersetzt Storch, Lechner; Sammelfrage Storch, Lechner',
+};
 const jobs = [true, false].flatMap((unsure) => docs.map((d) => ({ d, unsure })));
 const res = await parallel(jobs, 4, async ({ d, unsure }) => {
   // (PDF: wird vor jedem Testlauf neu gedruckt und trägt die Uhrzeit, deshalb ohne Prüfsumme)
   const key = `${path.basename(d.file)}|${/\.pdf$/.test(d.file) ? 'pdf' : fileSha(d.file).slice(0, 16)}|${unsure ? 'an' : 'aus'}|${shaOf(JSON.stringify(d.truth)).slice(0, 12)}`;
-  const alt = await cached('klicks', OLD, key, async () => { const r = await play(OLD, d, unsure); return { klicks: r.klicks, stellen: shaOf(r.st.stellen), umschaltungen: shaOf(r.st.umschaltungen), listen: r.st.listen, antworten: shaOf(r.st.antworten), nAntworten: r.order.length, out: r.out }; });
+  const alt = await cached('klicks', OLD, key, async () => { const r = await play(OLD, d, unsure); return { klicks: r.klicks, stellen: shaOf(r.st.stellen), umschaltungen: shaOf(r.st.umschaltungen), listen: r.st.listen, antworten: shaOf(r.st.antworten), nAntworten: r.order.length, out: r.out, ersetzt: r.ersetzt }; });
   const r = await play(NEW, d, unsure);
-  const neu = { klicks: r.klicks, stellen: shaOf(r.st.stellen), umschaltungen: shaOf(r.st.umschaltungen), listen: r.st.listen, antworten: shaOf(r.st.antworten), nAntworten: r.order.length, out: r.out };
-  return { d, unsure, alt, neu, diff: [...diffOf(alt, neu, ['stellen', 'umschaltungen', 'listen', 'antworten', 'nAntworten']), ...diffOf(alt.out, neu.out)], order: r.order };
+  const neu = { klicks: r.klicks, stellen: shaOf(r.st.stellen), umschaltungen: shaOf(r.st.umschaltungen), listen: r.st.listen, antworten: shaOf(r.st.antworten), nAntworten: r.order.length, out: r.out, ersetzt: r.ersetzt };
+  const da = new Set(alt.ersetzt); const dn = new Set(neu.ersetzt);
+  const w0 = alt.klicks.woerter || []; const w1 = neu.klicks.woerter || [];
+  const plus = { ersetzt: neu.ersetzt.filter((x) => !da.has(x)).map((x) => x.replace(/^\d+:/, '')), sammel: w1.filter((x) => !w0.includes(x)) };
+  const weg = [...alt.ersetzt.filter((x) => !dn.has(x)).map((x) => x.replace(/^\d+:/, '')), ...w0.filter((x) => !w1.includes(x) && !neu.ersetzt.some((y) => y.replace(/^\d+:/, '') === x))];
+  if (process.env.ANON_REF) { flush(); console.error(`${d.name} ${unsure ? 'an' : 'aus'} ${Math.round(process.uptime())} s`); }
+  return { d, unsure, alt, neu, plus, weg, diff: [...diffOf(alt, neu, ['stellen', 'umschaltungen', 'listen', 'antworten', 'nAntworten']), ...diffOf(alt.out, neu.out)], order: r.order };
 });
 flush(); // Referenz schon jetzt sichern
 const median = (l) => { const s = [...l].sort((a, b) => a - b); return s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2; };
@@ -209,23 +225,32 @@ for (const unsure of [true, false]) {
   log('');
   log('Je Zelle: Median / Höchstwert / Summe der Klicks je Dokument.');
   log('');
-  log('| Gruppe | Dokumente | Namensfragen vorher | Namensfragen nachher | alle Klicks vorher | alle Klicks nachher | Dokumente mit Liste |');
-  log('|---|---|---|---|---|---|---|');
-  for (const [name, g] of [['korpus', R.filter((r) => r.d.group === 'korpus')], ['korpus2', R.filter((r) => r.d.group === 'korpus2')], ['korpus3', R.filter((r) => r.d.group === 'korpus3')], ['korpus4', R.filter((r) => r.d.group === 'korpus4')], [`**alle ${nText} Texte**`, R.filter((r) => r.d.group !== 'Dateien')], ['**8 Dateien**', R.filter((r) => r.d.group === 'Dateien')]]) {
-    log(`| ${name} | ${g.length} | ${three(g.map((r) => r.alt.klicks.name))} | ${three(g.map((r) => r.neu.klicks.name))} | ${three(g.map((r) => r.alt.klicks.alle))} | ${three(g.map((r) => r.neu.klicks.alle))} | ${g.filter((r) => r.neu.klicks.listen).length} |`);
+  log('| Gruppe | Dokumente | Namensfragen vorher | Namensfragen nachher | alle Klicks vorher | alle Klicks nachher | Sammelfrage: Klicks vorher | nachher | Wörter vorher | nachher | Dokumente mit Liste |');
+  log('|---|---|---|---|---|---|---|---|---|---|---|');
+  for (const [name, g] of [['korpus', R.filter((r) => r.d.group === 'korpus')], ['korpus2', R.filter((r) => r.d.group === 'korpus2')], ['korpus3', R.filter((r) => r.d.group === 'korpus3')], ['korpus4', R.filter((r) => r.d.group === 'korpus4')], [`**alle ${nText} Texte**`, R.filter((r) => !/Dateien|korpus5/.test(r.d.group))], ['**8 Dateien**', R.filter((r) => r.d.group === 'Dateien')], ['korpus5', R.filter((r) => r.d.group === 'korpus5')]]) {
+    log(`| ${name} | ${g.length} | ${three(g.map((r) => r.alt.klicks.name))} | ${three(g.map((r) => r.neu.klicks.name))} | ${three(g.map((r) => r.alt.klicks.alle))} | ${three(g.map((r) => r.neu.klicks.alle))} | ${three(g.map((r) => r.alt.klicks.sammel))} | ${three(g.map((r) => r.neu.klicks.sammel))} | ${three(g.map((r) => (r.alt.klicks.woerter || []).length))} | ${three(g.map((r) => (r.neu.klicks.woerter || []).length))} | ${g.filter((r) => r.neu.klicks.listen).length} |`);
   }
   log('');
   log('| Datei | Namensfragen: Klicks vorher | nachher | alle Klicks vorher | nachher |');
   log('|---|---|---|---|---|');
   for (const r of R.filter((x) => x.d.group === 'Dateien')) log(`| ${r.d.name} | ${r.alt.klicks.name} | ${r.neu.klicks.name} | ${r.alt.klicks.alle} | ${r.neu.klicks.alle} |`);
   log('');
+  log('| Korpus 5 | Namensfragen vorher | nachher | Sammelfrage: Klicks vorher | nachher | Wörter vorher | nachher |');
+  log('|---|---|---|---|---|---|---|');
+  for (const r of R.filter((x) => x.d.group === 'korpus5')) log(`| ${r.d.name} | ${r.alt.klicks.name} | ${r.neu.klicks.name} | ${r.alt.klicks.sammel} | ${r.neu.klicks.sammel} | ${(r.alt.klicks.woerter || []).length} | ${(r.neu.klicks.woerter || []).length} |`);
+  log('');
   log('Fünf Dokumente mit den meisten Klicks für Namensfragen nachher: ' + [...R].sort((a, b) => b.neu.klicks.name - a.neu.klicks.name || b.alt.klicks.name - a.alt.klicks.name).slice(0, 5).map((r) => `${r.d.name} ${r.alt.klicks.name} → ${r.neu.klicks.name}`).join('; '));
   log('');
   const an = unsure ? 'an' : 'aus';
-  const d = R.filter((r) => r.diff.length);
-  check(`${an}: ${R.length} Dokumente – gleiche Stellen, gleiche Umschaltungen, gleiche Antworten, gleiche Listen, Ausgabe („Person A“ und rückbaufähig) und Schlüsseldatei gleich`, !d.length && R.every((r) => /entit|person|eintr|platzhalter/i.test(r.neu.out.felder)), d.slice(0, 5).map((r) => `${r.d.name}: ${r.diff.join(', ')}`).join('; ') || `${sum(R.map((r) => r.neu.nAntworten))} Antworten verglichen; Schlüsseldatei ohne Kennung, Version, Zeit`);
-  const m = R.filter((r) => r.neu.klicks.name > r.alt.klicks.name || r.neu.klicks.alle > r.alt.klicks.alle);
-  check(`${an}: kein Dokument braucht mehr Klicks als vorher`, !m.length, m.map((r) => `${r.d.name} ${r.alt.klicks.name} → ${r.neu.klicks.name}`).join('; '));
+  const plusOf = (r) => `ersetzt ${r.plus.ersetzt.join(', ') || '–'}; Sammelfrage ${r.plus.sammel.join(', ') || '–'}`;
+  const F = R.filter((r) => r.d.group !== 'korpus5'); // korpus5 enthält absichtlich neue Namen, nur zählen
+  const d = F.filter((r) => r.diff.length && !ERLAUBT[r.d.name]);
+  check(`${an}: ${F.length - Object.keys(ERLAUBT).length} Dokumente – gleiche Stellen, gleiche Umschaltungen, gleiche Antworten, gleiche Listen, Ausgabe („Person A“ und rückbaufähig) und Schlüsseldatei gleich`, !d.length && R.every((r) => /entit|person|eintr|platzhalter/i.test(r.neu.out.felder)), d.slice(0, 5).map((r) => `${r.d.name}: ${r.diff.join(', ')} (${plusOf(r)})`).join('; ') || `${sum(F.map((r) => r.neu.nAntworten))} Antworten verglichen; Schlüsseldatei mit ${R[0].neu.out.felder}`);
+  for (const [name, want] of Object.entries(ERLAUBT)) { const r = F.find((x) => x.d.name === name); check(`${an}: ${name} – erlaubter Unterschied: ${want}`, !!r && plusOf(r) === want, r ? plusOf(r) : 'fehlt'); }
+  const w = R.filter((r) => r.weg.length);
+  check(`${an}: kein Wort weniger ersetzt oder in der Sammelfrage als in der Vorversion (auch korpus5)`, !w.length, w.map((r) => `${r.d.name}: ${r.weg.join(', ')}`).join('; '));
+  const m = F.filter((r) => r.neu.klicks.name > r.alt.klicks.name || (r.neu.klicks.alle > r.alt.klicks.alle && !ERLAUBT[r.d.name]));
+  check(`${an}: kein Dokument braucht mehr Klicks für Namensfragen als vorher; mehr Klicks insgesamt nur die ${Object.keys(ERLAUBT).length} Dokumente mit erlaubtem Unterschied (Sammelfrage)`, !m.length, m.map((r) => `${r.d.name} ${r.alt.klicks.name} → ${r.neu.klicks.name}`).join('; '));
   log('');
 }
 
@@ -234,7 +259,7 @@ log('## 2. Reihenfolge der Antworten und Rücknahme wie bei Einzelfragen in dies
 log('');
 {
   const list = res.filter((r) => r.neu.klicks.listen);
-  // Antworten einzeln geben (2.13.2): genau die Reihenfolge, in der die neue Version sie gespeichert hat
+  // Antworten einzeln geben (2.14.0): genau die Reihenfolge, in der die neue Version sie gespeichert hat
   const single = (page, steps) => page.evaluate((s) => { const A = window.__anon; for (const [id, v] of s) { const q = A.questions().find((x) => x.id === id); if (!q) throw new Error('Frage fehlt: ' + id + ' statt ' + A.questions().map((x) => x.id).join(' ') + ' Listen ' + JSON.stringify([A.app.state.manualTerms, [...A.app.answers]])); A.answer(q, v === 'ja'); } }, steps);
   const flipOf = (order) => order.filter(([id]) => /^[ph]:/.test(id)).filter((x, i) => i % 2 === 0);
   const rows = await parallel(list, 4, async (r) => {
@@ -258,7 +283,8 @@ log('');
     await viaList(m1);
     const n2 = await state(n.page);
     await n.ctx.close();
-    const o = await open(OLD, r.d.file, { unsure: r.unsure });
+    // Dokumente mit erlaubtem Unterschied: Einzelfragen in der neuen Version selbst (sonst andere Treffer)
+    const o = await open(r.diff.length ? NEW : OLD, r.d.file, { unsure: r.unsure });
     // Sammelfrage „Name“ ist keine gespeicherte Antwort, sie nimmt Wörter in die Liste auf: vor „Kein Name dabei“ nachziehen
     await single(o.page, steps.filter(([id]) => !/^r:/.test(id)));
     const extra = JSON.parse(n1.listen)[0];
@@ -282,7 +308,7 @@ log('');
     await o.ctx.close();
     return { name: `${r.d.name} (${r.unsure ? 'an' : 'aus'})`, d1: diffOf(n1, o1), d2: diffOf(n2, o2), flips: flip.length, steps: steps.length };
   });
-  check(`${rows.length} Dokumente mit Liste: Reihenfolge (seq) und gemerkte Wirkung jeder Antwort gleich wie einzeln in 2.13.2`, rows.every((r) => !r.d1.length), rows.filter((r) => r.d1.length).map((r) => `${r.name}: ${r.d1.join(', ')}`).join('; ') || `${sum(rows.map((r) => r.steps))} Antworten, dazu Umschaltungen und Listen gleich`);
+  check(`${rows.length} Dokumente mit Liste: Reihenfolge (seq) und gemerkte Wirkung jeder Antwort gleich wie einzeln in 2.14.0`, rows.every((r) => !r.d1.length), rows.filter((r) => r.d1.length).map((r) => `${r.name}: ${r.d1.join(', ')}`).join('; ') || `${sum(rows.map((r) => r.steps))} Antworten, dazu Umschaltungen und Listen gleich`);
   check(`… und nach dem Umdrehen jeder zweiten Antwort über die Liste gleich wie „Antwort ändern“ der Einzelfragen`, rows.every((r) => !r.d2.length), rows.filter((r) => r.d2.length).map((r) => `${r.name}: ${r.d2.join(', ')}`).join('; ') || `${sum(rows.map((r) => r.flips))} geänderte Antworten`);
   log('');
 }
@@ -337,7 +363,7 @@ const parts = [
     await ctx.close();
   },
   async (check) => {
-    // Antwort ändern über die Liste = „Antwort ändern“ der Einzelfragen in 2.13.2; danach zurück = Zustand vorher
+    // Antwort ändern über die Liste = „Antwort ändern“ der Einzelfragen in 2.14.0; danach zurück = Zustand vorher
     for (const unsure of [true, false]) {
       const f = textFile(`aendern-${unsure}.txt`, TA);
       const n = await open(NEW, f, { unsure });
@@ -359,7 +385,7 @@ const parts = [
       const n3 = await state(n.page);
       await n.ctx.close();
       const o = await open(OLD, f, { unsure });
-      check(`Antwort ändern (${unsure ? 'an' : 'aus'}): gleicher Start wie 2.13.2`, !diffOf(start, await state(o.page)).length);
+      check(`Antwort ändern (${unsure ? 'an' : 'aus'}): gleicher Start wie 2.14.0`, !diffOf(start, await state(o.page)).length);
       await oldAnswer(o.page, s1);
       const d1 = diffOf(n1, await state(o.page), ['stellen', 'antworten']);
       await oldAnswer(o.page, s2);
@@ -505,7 +531,7 @@ const parts = [
       await oldAnswer(o.page, ids.map((id) => [id, /^h:|rose/.test(id)]));
       await oldAnswer(o.page, [['p:S|rose', false]]);
       const d = diffOf(await state(n.page), await state(o.page), ['stellen', 'antworten']);
-      check('… nur das Wort weggenommen und übernommen: wie „Antwort ändern“ der Einzelfrage in 2.13.2', !d.length, d.join(', '));
+      check('… nur das Wort weggenommen und übernommen: wie „Antwort ändern“ der Einzelfrage in 2.14.0', !d.length, d.join(', '));
       await n.ctx.close(); await o.ctx.close();
     }
   },
@@ -588,7 +614,7 @@ const parts = [
         const off = await info(g.page);
         check('… „Alle Haken entfernen“ nimmt auch diese weg; Knopftext zählt richtig', b0 === `Übernehmen: ${n} Namen, ${r.length - n} kein Name` && off.every((x) => !x.on) && off.filter((x) => x.own).length === n && (await g.page.textContent('#q-batch')) === 'Kein Name dabei', b0);
         await g.ctx.close();
-        // gleiche Entscheidungen in 2.13.2: gleiches Ergebnis
+        // gleiche Entscheidungen in 2.14.0: gleiches Ergebnis
         const res3 = [];
         for (const html of [NEW, OLD]) {
           const p = await newPage(html);
@@ -601,7 +627,7 @@ const parts = [
           res3.push({ st: await state(p.page), dec: html === NEW ? await p.page.evaluate(() => [...window.__anon.app.answerLog].sort((a, b) => a[1].seq - b[1].seq).map(([id]) => [id, window.__anon.app.answers.get(id) === 'ja'])) : null });
           await p.ctx.close();
         }
-        check('… vorgewählte Haken übernommen: Stellen, Antworten, Reihenfolge und Merkzettel wie Einzelfragen in 2.13.2', !diffOf(res3[0].st, res3[1].st).length, diffOf(res3[0].st, res3[1].st).join(', '));
+        check('… vorgewählte Haken übernommen: Stellen, Antworten, Reihenfolge und Merkzettel wie Einzelfragen in 2.14.0', !diffOf(res3[0].st, res3[1].st).length, diffOf(res3[0].st, res3[1].st).join(', '));
       }
     }
     if (teil === 3) for (const unsure of [true, false]) {
@@ -790,7 +816,7 @@ async function textOf(p) {
   return out.join('\n');
 }
 const diffLine = (a, b) => { if (a === b) return ''; const x = a.split('\n'); const y = b.split('\n'); const i = x.findIndex((l, k) => l !== y[k]); return `Abweichung in Zeile ${i + 1}: „${x[i]}“ / „${y[i]}“; `; };
-const cross = await parallel([['fixtures', 'protokoll.txt'], ['fixtures', 'protokoll.docx'], ['fixtures', 'mitarbeiter.xlsx'], ['fixtures-anzeige', 'mehrblatt.xlsx']].flatMap(([d, f]) => [[d, f, NEW, OLD, '2.14.0 → 2.13.2'], [d, f, OLD, NEW, '2.13.2 → 2.14.0']]), 4, async ([d, f, from, to, label], i) => {
+const cross = await parallel([['fixtures', 'protokoll.txt'], ['fixtures', 'protokoll.docx'], ['fixtures', 'mitarbeiter.xlsx'], ['fixtures-anzeige', 'mehrblatt.xlsx']].flatMap(([d, f]) => [[d, f, NEW, OLD, '2.15.0 → 2.14.0'], [d, f, OLD, NEW, '2.14.0 → 2.15.0']]), 4, async ([d, f, from, to, label], i) => {
   const src = path.join(here, d, f);
   const ext = f.split('.').pop();
   const a = await open(from, src, { mode: 'reversible' });

@@ -131,7 +131,7 @@ const gndL = new Map();
 for (const n of readGnd('src/data/gnd-vornamen.txt')) add(gndF, n, 'gnd');
 for (const n of readGnd('src/data/gnd-nachnamen.txt')) add(gndL, n, 'gnd');
 const gndNew = [...new Set([...gndF.keys(), ...gndL.keys()])].filter((k) => !first.has(k) && !last.has(k)).sort();
-const gndUse = gndNew.filter((k) => !common.has(k));
+let gndUse = gndNew.filter((k) => !common.has(k));
 // Version 2.13.1: Einteilung der Zusatzliste mit der deutschen Wortliste (nur beim Bau)
 const readCnt = (file, into) => { for (const l of fs.readFileSync(path.join(root, file), 'utf8').split('\n')) { const [n, c] = l.split('\t'); if (!n) continue; const t = new Map(); add(t, n, 'gnd'); for (const k of t.keys()) into.set(k, Math.max(into.get(k) || 0, Number(c))); } };
 const cntF = new Map(); const cntL = new Map();
@@ -140,7 +140,8 @@ const dictWords = createRequire(import.meta.url)('all-the-german-words');
 const lowSet = new Set(); const capSet = new Set(); const allForms = new Map();
 for (const w of dictWords) { const l = w.normalize('NFC').toLowerCase(); (w[0] !== w[0].toLowerCase() ? capSet : lowSet).add(l); const k = fold(w); let e = allForms.get(k); if (!e) allForms.set(k, e = new Set()); e.add(l); }
 const formsOf = (k) => { const r = new Set(allForms.get(k) || []); const k2 = k.replace(/ae/g, 'a').replace(/oe/g, 'o').replace(/ue/g, 'u'); if (k2 !== k) for (const f of allForms.get(k2) || []) if (/[äöü]/.test(f)) r.add(f); return [...r]; };
-const wanted = new Set(); for (const k of gndUse) for (const f of formsOf(k)) wanted.add(f);
+const gndCommon = gndNew.filter((k) => common.has(k));
+const wanted = new Set(); for (const k of [...gndUse, ...gndCommon]) for (const f of formsOf(k)) wanted.add(f);
 const FUGE = ['', 's', 'es', 'n', 'en', 'e', 'er'];
 const isWord = (x) => x.length >= 3 && (lowSet.has(x) || capSet.has(x));
 const comp = new Map();
@@ -161,6 +162,22 @@ const klasse = (k) => {
 };
 const kl = new Map(gndUse.map((k) => [k, klasse(k)]));
 // abgeleitet von einem großgeschriebenen Wort der Wortliste (Nürnberg -> Nürnberger): vor einem großgeschriebenen Wort Eigenschaftswort, nicht Name
+// Version 2.15.0: Namen, die der Filter „häufige Wörter“ gestrichen hat, mit Einstufung zurückholen (nur ab 100 Datensätzen)
+const compOf = (k) => Math.max(0, ...formsOf(k).map((f) => comp.get(f) || 0));
+const klCommon = (k) => {
+  const v = gndF.has(k) ? (cntF.get(k) || 0) : 0; const n = Math.max(cntF.get(k) || 0, cntL.get(k) || 0);
+  if (n < 100) return 'aus';
+  const forms = formsOf(k); const low = forms.some((f) => lowSet.has(f)); const er = forms.some((f) => capSet.has(f + 'er') || capSet.has(f + 'erin'));
+  const c = compOf(k); const base = klasse(k);
+  // häufiger Vorname, als Wort kaum belegt: ersetzen (Ulrike, Jochen, Carsten); sonst nur fragen
+  if (base === 'auto') return v >= 100 && k.length >= 4 && (c <= 2 || n >= 1000) ? 'auto' : 'frage';
+  // großgeschriebenes Wort, als Name deutlich häufiger als in Zusammensetzungen (Bergmann, Gärtner, Kellner): fragen
+  if (base === 'frage') return !low && !er && n >= 250 && n / Math.max(c, 1) >= 9 ? 'frage' : 'aus';
+  return 'aus';
+};
+for (const k of gndCommon) kl.set(k, klCommon(k));
+gndUse.push(...gndCommon.filter((k) => kl.get(k) !== 'aus'));
+gndUse.sort();
 const GH = gndUse.filter((k) => kl.get(k) === 'auto' && formsOf(k).some((f) => f.endsWith('er') && f.length >= 6 && capSet.has(f.slice(0, -2)) && !lowSet.has(f.slice(0, -2))));
 const GF = gndUse.filter((k) => kl.get(k) === 'auto' && gndF.has(k));
 const GL = gndUse.filter((k) => kl.get(k) === 'auto' && !gndF.has(k));
