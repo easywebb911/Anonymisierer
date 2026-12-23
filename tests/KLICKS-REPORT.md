@@ -111,6 +111,46 @@ Fünf Dokumente mit den meisten Klicks für Namensfragen nachher: 1-kurse2 10 �
 - OK: Fenster 1093×520: nach dem Rollen der rechten Spalte ist der Knopf frei; mit Tab bis zur letzten Zeile und N übernommen – am Anfang gesperrt, 3 Antworten
 - OK: Fenster 911×512: nach dem Rollen der rechten Spalte ist der Knopf frei; mit Tab bis zur letzten Zeile und N übernommen – am Anfang gesperrt, 3 Antworten
 - OK: Fenster 1366×500: nach dem Rollen der rechten Spalte ist der Knopf frei; mit Tab bis zur letzten Zeile und N übernommen – am Anfang gesperrt, 3 Antworten
+- OK: Eigener Name „Winter“, vor dem Laden eingetragen (an): steht oben, Haken an, „aus deiner Liste“; kein anderer Haken – [x] Winter bringt Kuchen mit. · [ ] Bauer kommt morgen. · [ ] Fuchs schreibt das Protokoll.
+- OK: … „Übernehmen“ ohne weiteren Klick ersetzt das Wort – Bauer kommt morgen. Fuchs schreibt das Protokoll. Person C bringt Kuchen mit.
+- OK: … Haken entfernt und übernommen: das Wort bleibt stehen – Bauer kommt morgen. Fuchs schreibt das Protokoll. Winter bringt Kuchen mit.
+- OK: Eigener Name „Winter“, nach dem Laden über die Einstellungen (an): steht oben, Haken an, „aus deiner Liste“; kein anderer Haken – [x] Winter bringt Kuchen mit. · [ ] Bauer kommt morgen. · [ ] Fuchs schreibt das Protokoll.
+- OK: … „Übernehmen“ ohne weiteren Klick ersetzt das Wort – Bauer kommt morgen. Fuchs schreibt das Protokoll. Person C bringt Kuchen mit.
+- OK: … Haken entfernt und übernommen: das Wort bleibt stehen – Bauer kommt morgen. Fuchs schreibt das Protokoll. Winter bringt Kuchen mit.
+- OK: Eigener Name „Winter“, über „für nächstes Mal merken“ (an): steht oben, Haken an, „aus deiner Liste“; kein anderer Haken – [x] Winter bringt Kuchen mit. · [ ] Bauer kommt morgen. · [ ] Fuchs schreibt das Protokoll.
+- OK: … „Übernehmen“ ohne weiteren Klick ersetzt das Wort – Bauer kommt morgen. Fuchs schreibt das Protokoll. Person C bringt Kuchen mit.
+- OK: … Haken entfernt und übernommen: das Wort bleibt stehen – Bauer kommt morgen. Fuchs schreibt das Protokoll. Winter bringt Kuchen mit.
+- OK: Eigener Name „Winter“, vor dem Laden eingetragen (aus): steht oben, Haken an, „aus deiner Liste“; kein anderer Haken – [x] Winter bringt Kuchen mit. · [ ] Bauer kommt morgen. · [ ] Fuchs schreibt das Protokoll.
+- OK: … „Übernehmen“ ohne weiteren Klick ersetzt das Wort – Bauer kommt morgen. Fuchs schreibt das Protokoll. Person C bringt Kuchen mit.
+- OK: … Haken entfernt und übernommen: das Wort bleibt stehen – Bauer kommt morgen. Fuchs schreibt das Protokoll. Winter bringt Kuchen mit.
+- OK: Eigener Name „Winter“, nach dem Laden über die Einstellungen (aus): steht oben, Haken an, „aus deiner Liste“; kein anderer Haken – [x] Winter bringt Kuchen mit. · [ ] Bauer kommt morgen. · [ ] Fuchs schreibt das Protokoll.
+- OK: … „Übernehmen“ ohne weiteren Klick ersetzt das Wort – Bauer kommt morgen. Fuchs schreibt das Protokoll. Person C bringt Kuchen mit.
+- OK: … Haken entfernt und übernommen: das Wort bleibt stehen – Bauer kommt morgen. Fuchs schreibt das Protokoll. Winter bringt Kuchen mit.
+- OK: Eigener Name „Winter“, über „für nächstes Mal merken“ (aus): steht oben, Haken an, „aus deiner Liste“; kein anderer Haken – [x] Winter bringt Kuchen mit. · [ ] Bauer kommt morgen. · [ ] Fuchs schreibt das Protokoll.
+- OK: … „Übernehmen“ ohne weiteren Klick ersetzt das Wort – Bauer kommt morgen. Fuchs schreibt das Protokoll. Person C bringt Kuchen mit.
+- OK: … Haken entfernt und übernommen: das Wort bleibt stehen – Bauer kommt morgen. Fuchs schreibt das Protokoll. Winter bringt Kuchen mit.
+- OK: Eigene Namen (an): auch nach einem Artikel, mit Genitiv-s, in anderer Schreibung und als Teil von „Anna Koch“ oben und angehakt; alle anderen ohne Haken – [x] Winter bringt Kuchen mit. · [x] Der Winter hat angerufen. · [x] Winters Kuchen war gut. · [x] Koch hilft. · [ ] Bauer kommt morgen. · [ ] Rose kommt. · [ ] Die Rose blüht.
+- OK: … „Alle Haken entfernen“ nimmt auch diese weg; Knopftext zählt richtig – Übernehmen: 4 Namen, 3 kein Name
+- OK: … vorgewählte Haken übernommen: Stellen, Antworten, Reihenfolge und Merkzettel wie Einzelfragen in 2.13.2
+- OK: Eigene Namen (aus): auch nach einem Artikel, mit Genitiv-s, in anderer Schreibung und als Teil von „Anna Koch“ oben und angehakt; alle anderen ohne Haken – [x] Winter bringt Kuchen mit. · [x] Der Winter hat angerufen. · [x] Winters Kuchen war gut. · [x] Koch hilft. · [ ] Bauer kommt morgen. · [ ] Rose kommt. · [ ] Die Rose blüht.
+- OK: … „Alle Haken entfernen“ nimmt auch diese weg; Knopftext zählt richtig – Übernehmen: 4 Namen, 3 kein Name
+- OK: … vorgewählte Haken übernommen: Stellen, Antworten, Reihenfolge und Merkzettel wie Einzelfragen in 2.13.2
+- OK: Eigener Name wieder entfernt (an): kein Haken, kein Zusatz
+- OK: Unter drei Fragen mit eigenem Namen (an): Einzelfragen wie bisher
+- OK: Eigener Name wieder entfernt (aus): kein Haken, kein Zusatz
+- OK: Unter drei Fragen mit eigenem Namen (aus): Einzelfragen wie bisher
+- OK: Eingetragen „Engels“, im Text „Engel“ (an): kein Haken, kein Zusatz – [ ] Bauer kommt morgen. · [ ] Fuchs schreibt das Protokoll. · [ ] Wolf fehlt heute. · [ ] Engel kommt auch.
+- OK: „Winter“ eingetragen, Zeile zeigt „Rose“ aus „Rose Winter“ (an): oben, Haken an, „Gilt auch für „Winter““; übernommen wird beides ersetzt – Rose kommt spät.aus deiner ListeGilt auch für „Winter“. Gilt für 2 Stellen. → Frau Person A ist neu. Person A kommt spät. Person A hilft. Bauer geht. Fuchs schreibt.
+- OK: „Winter“ als Einrichtung eingetragen (an): kein Haken, kein Zusatz – Bauer kommt morgen. · Fuchs schreibt das Protokoll. · Wolf fehlt heute.
+- OK: Eigener Name „Rose“, alle Haken entfernt und übernommen (an): alles bleibt stehen – Bauer kommt morgen. Fuchs schreibt das Protokoll. Die Rosen blühen. Rose ruft an.
+- OK: Vorgewählter Haken nicht übernommen (an): eigener Punkt beim Speichern – 3 Fragen sind noch offen. Ohne Antwort bleibt jede Stelle so, wie sie im Moment ist. Beantworten | Ein Haken ist in der Namensliste noch nicht übernommen. Ohne „Übernehmen“ hat das keine Wirkung. Ansehen
+- OK: Selbst geänderter Haken bleibt nach Änderung der Liste (an): weg bleibt weg, an bleibt an – [{"text":"Im Winter ist es kalt.","on":true,"own":true},{"text":"Im Winter ist es kalt.","on":false,"own":true},{"text":"Im Winter ist es kalt.","on":true,"own":false}]
+- OK: Eingetragen „Engels“, im Text „Engel“ (aus): kein Haken, kein Zusatz – [ ] Bauer kommt morgen. · [ ] Fuchs schreibt das Protokoll. · [ ] Wolf fehlt heute. · [ ] Engel kommt auch.
+- OK: „Winter“ eingetragen, Zeile zeigt „Rose“ aus „Rose Winter“ (aus): oben, Haken an, „Gilt auch für „Winter““; übernommen wird beides ersetzt – Rose kommt spät.aus deiner ListeGilt auch für „Winter“. Gilt für 2 Stellen. → Frau Person A ist neu. Person A kommt spät. Person A hilft. Bauer geht. Fuchs schreibt.
+- OK: „Winter“ als Einrichtung eingetragen (aus): kein Haken, kein Zusatz – Bauer kommt morgen. · Fuchs schreibt das Protokoll. · Wolf fehlt heute.
+- OK: Eigener Name „Rose“, alle Haken entfernt und übernommen (aus): alles bleibt stehen – Bauer kommt morgen. Fuchs schreibt das Protokoll. Die Rosen blühen. Rose ruft an.
+- OK: Vorgewählter Haken nicht übernommen (aus): eigener Punkt beim Speichern – In dieser Datei wird nichts ersetzt. Bitte prüfe Schulname, Firma, Webadresse und Konto und markiere sie von Hand. Prüfen | 3 Fragen sind noch offen. Ohne Antwort bleibt jede Stelle so, wie sie im Moment ist. Beantworten | Ein Haken ist in der Namensliste noch nicht übernommen. Ohne „Übernehmen“ hat das keine Wirkung. Ansehen
+- OK: Selbst geänderter Haken bleibt nach Änderung der Liste (aus): weg bleibt weg, an bleibt an – [{"text":"Im Winter ist es kalt.","on":true,"own":true},{"text":"Im Winter ist es kalt.","on":false,"own":true},{"text":"Im Winter ist es kalt.","on":true,"own":false}]
 - OK: Excel: Klick auf eine Zeile wechselt zum Blatt der Stelle und zeigt sie – 3 Zeilen, Blätter 1, 2, 3
 - OK: Speichern mit halb beantworteter Liste: „2 Fragen sind noch offen.“ – In dieser Datei wird nichts ersetzt. Bitte prüfe Schulname, Firma, Webadresse und Konto und markiere sie von Hand. Prüfen | 2 Fragen sind noch offen. Ohne Antwort bleibt jede Stelle so, wie sie im Moment ist. Beantworten
 - OK: … „Beantworten“ führt zur Liste
@@ -146,4 +186,4 @@ Fünf Dokumente mit den meisten Klicks für Namensfragen nachher: 1-kurse2 10 �
 
 Referenzen alter Versionen (tests/referenz/): gespeichert verwendet – 138 aus der Datei, 0 frisch gerechnet.
 
-**Prüfungen: 76 von 76 bestanden.**
+**Prüfungen: 116 von 116 bestanden.**

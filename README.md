@@ -46,7 +46,8 @@ Das Tool zeigt immer **nur einen Bildschirm**. Oben steht, in welchem Schritt du
   - **Einstellung geändert** (auf „Datei“, z. B. „Unsichere Treffer standardmäßig ersetzen“ oder ein Kontakt-Schalter): Alle Antworten und Umschaltungen werden verworfen, der Stand ist wie frisch berechnet. Die Listen bleiben. Die Karte sagt einmal: „Du hast eine Einstellung geändert. Die Fragen sind wieder offen.“
   - **Liste geändert** („Eigene Namen“, Einrichtungen, Ausnahmen): Antworten bleiben gültig. Entfernst du einen Namen, der durch „Ja“ bei einer Frage zu den Dateiangaben in die Liste kam, gilt diese Antwort als „Nein“. Fällt eine Frage durch die Änderung weg, wird ihre Antwort verworfen.
   - **Frage zum Wort**: „Ist „Winter“ ein Name?“ für unsichere Wörter ohne klaren Zusammenhang. **„Ja, Name“ schaltet nur die Stellen an, die nicht im Sachkontext stehen.** „Nein“ schaltet alle unsicheren Stellen des Worts aus.
-  - **Namensliste (seit 2.14.0):** Gibt es drei oder mehr Fragen zu Wörtern und Stellen, stehen sie zusammen in einer Liste „Welche dieser Wörter sind Namen?“, je Zeile ein Haken und der Satz. Du hakst nur die Namen an („Alle n anhaken“ hilft, wenn fast alles Namen sind); alles andere bleibt stehen, und ein Klick auf einen Satz zeigt die Stelle im Text. Zeilen direkt nach „der“, „die“, „im“ … stehen weiter unten, weil dort fast nie ein Name gemeint ist, und kein Haken ist vorgewählt. „Übernehmen“ (Taste N) geht erst, wenn du das Ende der Liste gesehen hast, und wirkt genau wie „Ja, Name“ oder „Nein“ bei jeder einzelnen Frage. Entschiedene Zeilen bleiben unter „Schon entschieden“ änderbar.
+  - **Namensliste (seit 2.14.0):** Gibt es drei oder mehr Fragen zu Wörtern und Stellen, stehen sie zusammen in einer Liste „Welche dieser Wörter sind Namen?“, je Zeile ein Haken und der Satz. Du hakst nur die Namen an („Alle n anhaken“ hilft, wenn fast alles Namen sind); alles andere bleibt stehen, und ein Klick auf einen Satz zeigt die Stelle im Text. Zeilen direkt nach „der“, „die“, „im“ … stehen weiter unten, weil dort fast nie ein Name gemeint ist, und kein Haken ist vorgewählt (Ausnahme: eigene Namen, siehe unten). „Übernehmen“ (Taste N) geht erst, wenn du das Ende der Liste gesehen hast, und wirkt genau wie „Ja, Name“ oder „Nein“ bei jeder einzelnen Frage. Entschiedene Zeilen bleiben unter „Schon entschieden“ änderbar.
+    - Wörter aus deiner Liste „Eigene Namen“ stehen ganz oben mit dem Zusatz „aus deiner Liste“ und sind schon angehakt; du kannst den Haken wegnehmen.
     - Gemessen (Testlauf klicks, 61 erfundene Texte, Nutzer entscheidet immer richtig): Klicks für Namensfragen **136 → 47**, höchstens **12 → 3** je Text; 17 Texte bekommen die Liste. In 8 Dateien (Word, PDF, Excel, CSV) **38 → 8**, höchstens **15 → 2**. Kein Dokument braucht mehr Klicks als vorher; Stellen, Antworten, Ausgabe und Schlüsseldatei sind gleich.
   - **Frage je Stelle** (seit 2.5) bei Wörtern, die auch gewöhnliche Wörter sind (Liste „mehrdeutig“, z. B. Winter, Rose), wenn die Person im Dokument sicher erkannt oder bestätigt ist:
     - direkt nach Artikel oder Präposition („im Winter“, „die Rosen“): bleibt wie bisher aus;
@@ -422,7 +423,7 @@ gescannte PDFs ohne Textebene („PDF enthält keinen Text, evtl. gescannt“), 
 ## Grenzen (bitte lesen)
 
 **Seit Version 2.14.0 (Namensliste):**
-- In einer langen Liste kann man einen Namen leichter überlesen als bei Einzelfragen. Dagegen: Satz je Zeile, Stelle im Text markiert, Übernehmen erst nach dem Ende der Liste, kein vorgewählter Haken.
+- In einer langen Liste kann man einen Namen leichter überlesen als bei Einzelfragen. Dagegen: Satz je Zeile, Stelle im Text markiert, Übernehmen erst nach dem Ende der Liste, kein vorgewählter Haken außer bei Wörtern aus deiner Liste „Eigene Namen“.
 - Wer „Kein Name dabei“ übernimmt, hat alle Zeilen mit „Nein“ beantwortet; die Stellen bleiben stehen wie bei „Nein“ in der Einzelfrage.
 - Unter drei Fragen bleibt es bei Einzelfragen.
 
@@ -595,7 +596,7 @@ Version **2.14.0**, Stand 2026-12-23 (steht auch im Fußbereich des Tools).
 SHA-256 der `index.html` dieser Version:
 
 ```
-cd6a5bc88e3c336985082799f0a6e35050e3e7253c11c14c30d3a23106a0cb03
+5b2a03c57f127a32587c4fde05b3ffd69b3f1f609a037d73186e9d13c93eb187
 ```
 
 Seit 2.9.0 ist die Datei rund 8 MB groß (vorher 3,7 MB): Sie enthält die gepackte Wortliste für „Diese Wörter bleiben stehen“. Seit 2.12.0 kommt die eingebettete Schrift Inter dazu (rund 0,3 MB, zusammen 8,3 MB bzw. 8,75 Millionen Bytes), seit 2.13.0 die Zusatzliste Namen (rund 0,3 MB, zusammen 8,6 MB bzw. 9,05 Millionen Bytes).

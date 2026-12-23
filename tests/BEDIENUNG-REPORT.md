@@ -24,7 +24,7 @@ Testdokumente: tests/make-bedienung.mjs -> tests/fixtures-bedienung/ (alles erfu
 - OK: bedienung.docx: „Nein“ je Stelle: „im Winter“ und „Rosen“ bleiben unverändert
 - OK: bedienung.docx: ohne Antwort und nach „Ja“ bei Wort-Fragen bleibt „Rosen“ wie heute ersetzt (Entscheidung Variante a)
 - OK: bedienung.docx: keine Frage und keine Markierung für „Montag“ und „Do 13:30“
-- OK: bedienung.docx: GROSS-Form „WITTEKINDHORNS“ des übernommenen Namens wird je Stelle gefragt; Fragekarte zeigt „Bleibt im Moment stehen.“ – Frage 1 von 3←→Welche dieser Wörter sind Namen?Hake nur die Namen an. Alles andere bleibt stehen. Klick auf einen Satz zeigt die Stelle.Alle 3 anhakenSie bringt Rosen mit.WITTEKINDHORNS Neffe hilft be
+- OK: bedienung.docx: GROSS-Form „WITTEKINDHORNS“ des übernommenen Namens wird je Stelle gefragt; Fragekarte zeigt „Bleibt im Moment stehen.“ – Frage 1 von 3←→Welche dieser Wörter sind Namen?Hake nur die Namen an. Alles andere bleibt stehen. Klick auf einen Satz zeigt die Stelle.Alle 3 anhakenWITTEKINDHORNS Neffe hilft beim Aufbau.aus deiner 
 
 ### bedienung.xlsx
 
@@ -47,18 +47,18 @@ Testdokumente: tests/make-bedienung.mjs -> tests/fixtures-bedienung/ (alles erfu
 - OK: bedienung.xlsx: „Nein“ je Stelle: „im Winter“ und „Rosen“ bleiben unverändert
 - OK: bedienung.xlsx: ohne Antwort und nach „Ja“ bei Wort-Fragen bleibt „Rosen“ wie heute ersetzt (Entscheidung Variante a)
 - OK: bedienung.xlsx: keine Frage und keine Markierung für „Montag“ und „Do 13:30“
-- OK: bedienung.xlsx: GROSS-Form „WITTEKINDHORNS“ des übernommenen Namens wird je Stelle gefragt; Fragekarte zeigt „Bleibt im Moment stehen.“ – Frage 1 von 3←→Welche dieser Wörter sind Namen?Hake nur die Namen an. Alles andere bleibt stehen. Klick auf einen Satz zeigt die Stelle.Alle 3 anhakenSie bringt Rosen mit.WITTEKINDHORNS Neffe hilft be
+- OK: bedienung.xlsx: GROSS-Form „WITTEKINDHORNS“ des übernommenen Namens wird je Stelle gefragt; Fragekarte zeigt „Bleibt im Moment stehen.“ – Frage 1 von 3←→Welche dieser Wörter sind Namen?Hake nur die Namen an. Alles andere bleibt stehen. Klick auf einen Satz zeigt die Stelle.Alle 3 anhakenWITTEKINDHORNS Neffe hilft beim Aufbau.aus deiner 
 
 ### bedienung.txt
 
 | | vorher (2.4.1) | nachher |
 |---|---|---|
 | Fragen | 5 | 6 (2 zum Wort, 3 je Stelle, 0 Dateiangaben) |
-| Zeilen auf dem Speichern-Bildschirm (ohne Antwort) | 4 | 2 |
+| Zeilen auf dem Speichern-Bildschirm (ohne Antwort) | 4 | 3 |
 | Häkchen auf dem Speichern-Bildschirm (ohne Antwort) | 2 | 1 |
 | Höhe des Speichern-Bildschirms bei 1366×768 | 1476 px | 768 px |
 
-- Zeilen nachher: „5 Fragen sind noch offen. Ohne Antwort bleibt jede Stelle so, wie sie im Moment ist. Beantworten“ · „2 Wörter sind noch nicht geprüft. Ist ein Name dabei? Ansehen“
+- Zeilen nachher: „5 Fragen sind noch offen. Ohne Antwort bleibt jede Stelle so, wie sie im Moment ist. Beantworten“ · „Ein Haken ist in der Namensliste noch nicht übernommen. Ohne „Übernehmen“ hat das keine Wirkung. Ansehen“ · „2 Wörter sind noch nicht geprüft. Ist ein Name dabei? Ansehen“
 - Text ohne Antwort, vorher: Im Winter gehen wir rodeln, sagt Person B. ⏎ Montag ⏎ Do 13:30 Elterncafé ⏎ WITTEKINDHORNS Neffe hilft beim Aufbau. ⏎ Im Formular stehen die Felder Person A und Person G B.
 - Text ohne Antwort, nachher: Im Winter gehen wir rodeln, sagt Person B. ⏎ Montag ⏎ Do 13:30 Elterncafé ⏎ WITTEKINDHORNS Neffe hilft beim Aufbau. ⏎ Im Formular stehen die Felder Person A und Person G B.
 - Text nach „Ja“ bei allen Fragen, vorher: Do 13:30 Elterncafé ⏎ WITTEKINDHORNS Neffe hilft beim Aufbau. ⏎ Im Formular stehen die Person F Person A und Person G B.
@@ -70,7 +70,7 @@ Testdokumente: tests/make-bedienung.mjs -> tests/fixtures-bedienung/ (alles erfu
 - OK: bedienung.txt: „Nein“ je Stelle: „im Winter“ und „Rosen“ bleiben unverändert
 - OK: bedienung.txt: ohne Antwort und nach „Ja“ bei Wort-Fragen bleibt „Rosen“ wie heute ersetzt (Entscheidung Variante a)
 - OK: bedienung.txt: keine Frage und keine Markierung für „Montag“ und „Do 13:30“
-- OK: bedienung.txt: GROSS-Form „WITTEKINDHORNS“ des übernommenen Namens wird je Stelle gefragt; Fragekarte zeigt „Bleibt im Moment stehen.“ – Frage 1 von 2←→Welche dieser Wörter sind Namen?Hake nur die Namen an. Alles andere bleibt stehen. Klick auf einen Satz zeigt die Stelle.Alle 3 anhakenSie bringt Rosen mit.WITTEKINDHORNS Neffe hilft be
+- OK: bedienung.txt: GROSS-Form „WITTEKINDHORNS“ des übernommenen Namens wird je Stelle gefragt; Fragekarte zeigt „Bleibt im Moment stehen.“ – Frage 1 von 2←→Welche dieser Wörter sind Namen?Hake nur die Namen an. Alles andere bleibt stehen. Klick auf einen Satz zeigt die Stelle.Alle 3 anhakenWITTEKINDHORNS Neffe hilft beim Aufbau.aus deiner 
 
 ## 2. Beweis D.5: jede stehen gebliebene Stelle eines bestätigten Namens genau einmal
 

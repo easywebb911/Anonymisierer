@@ -6,7 +6,7 @@ import JSZip from 'jszip';
 import {
   analyze, defaultState, replacementsByUnit, applyReplacements, leakForms, findLeaks, makeGenericReplacer,
   metaLeakForms, makeNameTest, orgLeakPhrases, orgTermTokens, orgCoverageLeaks, columnPlan, columnKeyOf, COL_KIND_LABEL,
-  isPerCellColumn,
+  isPerCellColumn, tokenize,
 } from '../core/detect.js';
 import { fold } from '../core/fold.js';
 import { DETERMINERS } from '../core/lexicon.js';
@@ -851,20 +851,55 @@ function afterArticle(it) {
   const m = /([\p{L}\p{M}]+)[ \u00a0]$/u.exec(app.result.fullText.slice(Math.max(0, x.s - 40), x.s));
   return !!m && DETERMINERS.has(fold(m[1])) && fold(m[1]) !== 'an' && !/^Ihr/.test(m[1]);
 }
-function batchState(it) { return app.batchPick.has(it.id) ? app.batchPick.get(it.id) : app.answers.get(it.id) === 'ja'; }
-// Zeilen der Liste: offene, offene direkt nach einem Artikel, schon entschiedene
+// Steht das Wort der Zeile in „Eigene Namen“ (Personen)? Gefaltet verglichen, auch mit Genitiv-s. Bei einem Eintrag aus
+// mehreren Wörtern („Anna Koch“) zählt auch ein Teil („Koch“), wenn die Erkennung ihn dieser Person zuordnet.
+// Gilt eine Zeile für mehrere Stellen („Rose kommt“, „Winter hilft“ bei „Rose Winter“), genügt es, wenn eine davon in der
+// Liste steht: Sonst bliebe der eigene Name mit „Kein Name dabei“ stehen.
+const ownCache = { sig: null, terms: [], hits: new WeakMap() };
+const isOwnName = (it) => !!ownHit(it);
+function ownHit(it) {
+  const sig = app.state.manualTerms.join('\n');
+  if (ownCache.sig !== sig) {
+    ownCache.sig = sig;
+    ownCache.hits = new WeakMap();
+    ownCache.terms = app.state.manualTerms.map((t) => tokenize(t.normalize('NFC')).filter((x) => x.word).map((x) => fold(x.t))).filter((l) => l.length);
+  }
+  if (!ownCache.terms.length) return null;
+  const list = it.kind === 'word' ? [it.first, ...it.hits] : [it.hit];
+  return list.find((x) => {
+    if (!ownCache.hits.has(x)) ownCache.hits.set(x, ownTest(it.en, x));
+    return ownCache.hits.get(x);
+  }) || null;
+}
+function ownTest(en, x) {
+  const comps = (x.comps || []).filter((c) => c.type === 'W').map((c) => c.key);
+  const words = [...comps, ...tokenize(hitText(x).normalize('NFC')).filter((t) => t.word).map((t) => fold(t.t))];
+  // Nur Eintrag + s („Koch“ -> „Kochs“). Umgekehrt („Engels“ -> „Engel“) nur, wenn die Erkennung es dieser Person zuordnet.
+  const same = (w, p) => w === p || (w.startsWith(p) && /^['’]?s$/.test(w.slice(p.length)));
+  return ownCache.terms.some((parts) => parts.every((p) => words.some((w) => same(w, p)))
+    || (en.manual && comps.length > 0 && comps.every((c) => parts.some((p) => same(c, p) || same(p, c)))));
+}
+// Haken ohne Zutun des Nutzers: bei einer beantworteten Frage ihre Antwort, sonst nur bei Wörtern aus „Eigene Namen“ an
+function batchBase(it) { const a = app.answers.get(it.id); return a ? a === 'ja' : isOwnName(it); }
+function batchState(it) { return app.batchPick.has(it.id) ? app.batchPick.get(it.id) : batchBase(it); }
+// Zeilen der Liste: offene (zuerst Wörter aus „Eigene Namen“, auch nach einem Artikel), offene direkt nach einem Artikel,
+// schon entschiedene
 function batchGroups(items) {
   const open = items.filter((it) => !app.answers.get(it.id));
-  return { likely: open.filter((it) => !afterArticle(it)), art: open.filter(afterArticle), done: items.filter((it) => app.answers.get(it.id)) };
+  const own = open.filter(isOwnName);
+  const rest = open.filter((it) => !own.includes(it));
+  return { likely: [...own, ...rest.filter((it) => !afterArticle(it))], art: rest.filter(afterArticle), done: items.filter((it) => app.answers.get(it.id)) };
 }
 // Immer eine Zeile gewählt (ihre Stellen sind im Text kräftig markiert): zuerst die erste offene
 function batchSelected(items) {
   const g = batchGroups(items);
   return items.find((it) => it.id === app.batchSel) || g.likely[0] || g.art[0] || g.done[0];
 }
-// Haken, die noch nicht übernommen sind (gegenüber der gespeicherten Antwort geändert)
+// Haken, die noch nicht übernommen sind (gegenüber der gespeicherten Antwort geändert); vorgewählte zählen mit, sobald es
+// die Liste gibt (unter drei Fragen ist kein Haken zu sehen)
 function batchPending() {
-  return questions().filter((q) => isNameQ(q) && app.batchPick.has(q.id) && app.batchPick.get(q.id) !== (app.answers.get(q.id) === 'ja'));
+  const qs = questions().filter(isNameQ);
+  return qs.filter((q) => (qs.length >= BATCH_MIN || app.batchPick.has(q.id)) && batchState(q) !== (app.answers.get(q.id) === 'ja'));
 }
 function batchReset() {
   app.batchPick = new Map();
@@ -895,7 +930,7 @@ function answerQuiet(q, yes) {
 // Jede Zeile in der Reihenfolge der Fragen beantworten, wie ein Klick auf „Ja, Name“ oder „Nein“
 function batchApply() {
   // Entscheidungen VOR der ersten Antwort festhalten: Antworten verändern die Fragen und den Stand der Haken
-  const rows = questions().filter(isNameQ).map((q) => ({ id: q.id, yes: batchState(q), key: q.kind === 'place' ? q.hit.key : null }));
+  const rows = questions().filter(isNameQ).map((q) => ({ id: q.id, yes: batchState(q), own: isOwnName(q), key: q.kind === 'place' ? q.hit.key : null }));
   const shown = new Set(rows.map((x) => x.id));
   const find = (id) => questions().find((x) => x.id === id);
   app.qNote = false;
@@ -918,6 +953,11 @@ function batchApply() {
     const lost = new Set(rows.filter((x) => x.yes && x.key && !ids.has(x.id)).map((x) => x.key));
     const off = app.result.hits.filter((x) => lost.has(x.key) && !x.on);
     if (off.length) setHits(off, true);
+    // Eigener Name, Stelle und Wort ohne Haken („Die Rosen“): Die Erkennung ersetzt solche Stellen von selbst, und mit „Nein“
+    // zum Wort kommt ihr „Nein“ nicht mehr an. Ohne Haken bleibt sie stehen; von Hand umgeschaltete Stellen bleiben, wie sie sind.
+    const no = new Set(rows.filter((x) => !x.yes && x.own && x.key && !ids.has(x.id)).map((x) => x.key));
+    const on = app.result.hits.filter((x) => no.has(x.key) && x.on && !(x.key in app.state.overrides));
+    if (on.length) setHits(on, false);
   } finally { app.batchBusy = false; }
   const seen = app.batchSeen;
   batchReset();
@@ -966,12 +1006,14 @@ function renderBatch(box, q, idx, total, note) {
     ctx.addEventListener('click', () => batchShow(it));
     // dieselben Hinweise wie bei der Einzelfrage
     const notes = [];
+    const own = ownHit(it);
+    if (own && own !== batchHit(it)) notes.push(`Gilt auch für „${hitText(own)}“.`);
     if (it.kind === 'word' && it.hits.length > 1) notes.push(`Gilt für ${it.hits.length} Stellen.`);
     const sk = it.kind === 'word' && it.hits.length ? it.neinHits.length - it.hits.length : it.kind === 'word' && it.neinHits.length > 1 ? it.neinHits.length : 0;
     if (it.kind === 'place' && it.hit.capsManual && !it.hit.on) notes.push('Bleibt im Moment stehen.');
     if (sk > 0 && !app.answers.get(it.id)) notes.push(`${sk === 1 ? 'Eine Stelle' : sk + ' Stellen'} wie „im Winter“ oder „die Rosen“ ${sk === 1 ? 'wird' : 'werden'} danach einzeln gefragt.`);
     return h('li', { class: 'batchrow' + (it === sel ? ' sel' : '') + (cb.checked ? ' on' : ''), 'data-id': it.id }, h('label', { class: 'batchpick', title: 'Name' }, cb),
-      h('div', {}, ctx, notes.length ? h('small', { class: 'batchnote' }, notes.join(' ')) : null));
+      h('div', {}, ctx, own ? h('small', { class: 'batchnote batchown' }, 'aus deiner Liste') : null, notes.length ? h('small', { class: 'batchnote' }, notes.join(' ')) : null));
   };
   const kids = [qHead(`Frage ${idx + 1} von ${total}`, idx > 0, !likely.length && !art.length), note,
     h('p', { class: 'qask' }, 'Welche dieser Wörter sind Namen?'),

@@ -530,6 +530,154 @@ const parts = [
       check(`Fenster ${viewport.width}×${viewport.height}: nach dem Rollen der rechten Spalte ist der Knopf frei; mit Tab bis zur letzten Zeile und N übernommen`, g.end && !g.off && n === 3, `am Anfang ${l0 ? 'gesperrt' : 'frei (Liste ganz zu sehen)'}, ${n} Antworten`);
     }
   },
+  // in vier Teilen gleichzeitig
+  ...[0, 1, 2, 3].map((teil) => async (check) => {
+    // Wort aus „Eigene Namen“ (Guardian-Lauf 2, Hinweis 1): vorgewählt, oben, „aus deiner Liste“
+    const tx = 'Bauer kommt morgen.\nFuchs schreibt das Protokoll.\nWinter bringt Kuchen mit.\n';
+    const info = (page) => page.$$eval('#batch-list .batchrow', (l) => l.map((x) => ({ text: x.querySelector('.batchctx').textContent, on: x.querySelector('input').checked, own: !!x.querySelector('.batchown') && x.querySelector('.batchown').textContent === 'aus deiner Liste' && x.querySelector('.batchown').offsetParent !== null })));
+    const outOf = (page) => page.evaluate(async () => (await window.__anon.buildOutput('txt')).text.replace(/\r?\n/g, ' ').trim());
+    const addOwn = async (page, name, kind = 'person') => { if (await page.isHidden('#advanced')) await page.click('#tgl-adv'); await page.fill('#name-input', name); await page.selectOption('#name-kind', kind); await page.click('#name-add button[type=submit]'); };
+    // Datei mit Eintrag öffnen: a) vor dem Laden, b) nach dem Laden über „Zurück“, c) „für nächstes Mal merken“ in der Liste der Personen
+    const start = async (way, text, names, { unsure = true, before = null } = {}) => {
+      const g = await newPage();
+      await startAnon(g.page, 'person');
+      if (!unsure) { await g.page.click('#tgl-adv'); await g.page.uncheck('#opt-unsureOn'); }
+      if (way === 'a') for (const n of names) await addOwn(g.page, n);
+      await loadIn(g.page, textFile(`eigen-${way}-${unsure}-${shaOf(text + names).slice(0, 6)}.txt`, text));
+      if (before) await before(g.page);
+      if (way === 'b') { await goTo(g.page, 'a1'); for (const n of names) await addOwn(g.page, n); await goTo(g.page, 'a2'); }
+      if (way === 'c') {
+        await g.page.click('#tgl-entities');
+        await g.page.locator('#entities > .entity', { has: g.page.locator('.ename strong', { hasText: new RegExp(`^${names[0]}$`) }) }).locator('.menubtn').click();
+        await g.page.click('.emenu button:text-is("für nächstes Mal merken")');
+      }
+      return g;
+    };
+    const WAY = { a: 'vor dem Laden eingetragen', b: 'nach dem Laden über die Einstellungen', c: 'über „für nächstes Mal merken“' };
+    if (teil < 2) for (const way of ['a', 'b', 'c']) {
+      const unsure = teil === 0;
+      const name = `Eigener Name „Winter“, ${WAY[way]} (${unsure ? 'an' : 'aus'})`;
+      // Personen ohne eingeschaltete Stelle stehen weiter in „Liste zeigen“; bei b war „Winter“ vorher angehakt, nicht übernommen (Fall des Guardian)
+      const opt = { unsure, before: way === 'b' ? (page) => tick(page, 'Winter') : null };
+      const g = await start(way, tx, ['Winter'], opt);
+      const r = await info(g.page);
+      check(`${name}: steht oben, Haken an, „aus deiner Liste“; kein anderer Haken`, r.length === 3 && /^Winter/.test(r[0].text) && r[0].on && r[0].own && r.slice(1).every((x) => !x.on && !x.own) && (await g.page.textContent('#q-batch')) === 'Übernehmen: 1 Name, 2 kein Name', r.map((x) => `${x.on ? '[x]' : '[ ]'} ${x.text}`).join(' · '));
+      await g.page.click('#q-batch');
+      const t1 = await outOf(g.page);
+      check('… „Übernehmen“ ohne weiteren Klick ersetzt das Wort', !/Winter/.test(t1) && /Bauer/.test(t1) && /Fuchs/.test(t1), t1);
+      await g.ctx.close();
+      const k = await start(way, tx, ['Winter'], opt);
+      await tick(k.page, 'Winter', false);
+      const label = await k.page.textContent('#q-batch');
+      await k.page.click('#q-batch');
+      const t2 = await outOf(k.page);
+      check('… Haken entfernt und übernommen: das Wort bleibt stehen', label === 'Kein Name dabei' && /Winter bringt/.test(t2), t2);
+      await k.ctx.close();
+    }
+    if (teil === 2) {
+      // nach einem Artikel, mit Genitiv-s, andere Schreibung, Teil eines Eintrags aus zwei Wörtern
+      const t = 'Bauer kommt morgen.\nDer Winter hat angerufen.\nWinters Kuchen war gut.\nWinter bringt Kuchen mit.\nKoch hilft.\nDie Rose blüht.\nRose kommt.\nFrau Rose ist da.\n';
+      for (const unsure of [true, false]) {
+        const g = await start('a', t, ['WINTER', 'Anna Koch'], { unsure });
+        const r = await info(g.page);
+        const own = r.filter((x) => x.own);
+        const n = own.length;
+        check(`Eigene Namen (${unsure ? 'an' : 'aus'}): auch nach einem Artikel, mit Genitiv-s, in anderer Schreibung und als Teil von „Anna Koch“ oben und angehakt; alle anderen ohne Haken`, n === 4 && r.slice(0, n).every((x) => x.own && x.on) && r.slice(n).every((x) => !x.on) && r.slice(0, n).some((x) => /^Der Winter/.test(x.text)) && r.slice(0, n).some((x) => /^Winters/.test(x.text)) && r.slice(0, n).some((x) => /^Koch/.test(x.text)) && r.slice(n).some((x) => /^Die Rose/.test(x.text)), r.map((x) => `${x.on ? '[x]' : '[ ]'} ${x.text}`).join(' · '));
+        const b0 = await g.page.textContent('#q-batch');
+        await g.page.click('#batch-all'); await g.page.click('#batch-all');
+        const off = await info(g.page);
+        check('… „Alle Haken entfernen“ nimmt auch diese weg; Knopftext zählt richtig', b0 === `Übernehmen: ${n} Namen, ${r.length - n} kein Name` && off.every((x) => !x.on) && off.filter((x) => x.own).length === n && (await g.page.textContent('#q-batch')) === 'Kein Name dabei', b0);
+        await g.ctx.close();
+        // gleiche Entscheidungen in 2.13.2: gleiches Ergebnis
+        const res3 = [];
+        for (const html of [NEW, OLD]) {
+          const p = await newPage(html);
+          await startAnon(p.page, 'person');
+          if (!unsure) { await p.page.click('#tgl-adv'); await p.page.uncheck('#opt-unsureOn'); }
+          for (const x of ['WINTER', 'Anna Koch']) await addOwn(p.page, x);
+          await loadIn(p.page, textFile(`eigen-gleich-${unsure}.txt`, t));
+          await goTo(p.page, 'a2');
+          if (html === NEW) { await batchToEnd(p.page); await p.page.click('#q-batch'); } else await oldAnswer(p.page, res3[0].dec);
+          res3.push({ st: await state(p.page), dec: html === NEW ? await p.page.evaluate(() => [...window.__anon.app.answerLog].sort((a, b) => a[1].seq - b[1].seq).map(([id]) => [id, window.__anon.app.answers.get(id) === 'ja'])) : null });
+          await p.ctx.close();
+        }
+        check('… vorgewählte Haken übernommen: Stellen, Antworten, Reihenfolge und Merkzettel wie Einzelfragen in 2.13.2', !diffOf(res3[0].st, res3[1].st).length, diffOf(res3[0].st, res3[1].st).join(', '));
+      }
+    }
+    if (teil === 3) for (const unsure of [true, false]) {
+      const u = unsure ? 'an' : 'aus';
+      // Nur Eintrag + s, nicht umgekehrt
+      const e = await start('a', 'Bauer kommt morgen.\nFuchs schreibt das Protokoll.\nWolf fehlt heute.\nEngel kommt auch.\n', ['Engels'], { unsure });
+      const er = await info(e.page);
+      check(`Eingetragen „Engels“, im Text „Engel“ (${u}): kein Haken, kein Zusatz`, er.length === 4 && er.every((x) => !x.on && !x.own), er.map((x) => `${x.on ? '[x]' : '[ ]'} ${x.text}`).join(' · '));
+      await e.ctx.close();
+      // Die Zeile zeigt ein anderes Wort derselben Person, gilt aber auch für den eigenen Namen
+      const vt = 'Frau Rose Winter ist neu.\nRose kommt spät.\nWinter hilft.\nBauer geht.\nFuchs schreibt.\n';
+      const v = await start('a', vt, ['Winter'], { unsure });
+      const vr = await info(v.page);
+      const vn = await v.page.textContent('#batch-list .batchrow');
+      await v.page.click('#q-batch');
+      const vo = await outOf(v.page);
+      check(`„Winter“ eingetragen, Zeile zeigt „Rose“ aus „Rose Winter“ (${u}): oben, Haken an, „Gilt auch für „Winter““; übernommen wird beides ersetzt`, vr[0].on && vr[0].own && vr.slice(1).every((x) => !x.on && !x.own) && /Gilt auch für „Winter“\./.test(vn) && !/Winter|Rose/.test(vo) && /Bauer geht\. Fuchs schreibt/.test(vo), `${vn} → ${vo}`);
+      await v.ctx.close();
+      // Einrichtung ist keine Person
+      const o = await newPage();
+      await startAnon(o.page, 'person');
+      if (!unsure) { await o.page.click('#tgl-adv'); await o.page.uncheck('#opt-unsureOn'); }
+      await addOwn(o.page, 'Winter', 'org');
+      await loadIn(o.page, textFile(`eigen-einrichtung-${u}.txt`, 'Bauer kommt morgen.\nFuchs schreibt das Protokoll.\nWinter bringt Kuchen mit.\nWolf fehlt heute.\n'));
+      await goTo(o.page, 'a2');
+      const or = await info(o.page);
+      check(`„Winter“ als Einrichtung eingetragen (${u}): kein Haken, kein Zusatz`, or.length === 3 && or.every((x) => !x.on && !x.own), or.map((x) => x.text).join(' · '));
+      await o.ctx.close();
+      // Alle Haken weg: keine Stelle wird ersetzt, auch keine, die die Erkennung von selbst ersetzt („Die Rosen“)
+      const rt = 'Bauer kommt morgen.\nFuchs schreibt das Protokoll.\nDie Rosen blühen.\nRose ruft an.\n';
+      const k = await start('a', rt, ['Rose'], { unsure });
+      if ((await k.page.textContent('#batch-all')) !== 'Alle Haken entfernen') await k.page.click('#batch-all');
+      await k.page.click('#batch-all');
+      const kl = await k.page.textContent('#q-batch');
+      await batchToEnd(k.page); await k.page.click('#q-batch');
+      const kt = await outOf(k.page);
+      check(`Eigener Name „Rose“, alle Haken entfernt und übernommen (${u}): alles bleibt stehen`, kl === 'Kein Name dabei' && kt === rt.replace(/\n/g, ' ').trim(), kt);
+      await k.ctx.close();
+      // vorgewählt, nicht übernommen: eigener Punkt beim Speichern
+      const s = await start('a', tx, ['Winter'], { unsure });
+      await goTo(s.page, 'a3'); await waitCheck(s.page);
+      const sp = await savePoints(s.page);
+      check(`Vorgewählter Haken nicht übernommen (${u}): eigener Punkt beim Speichern`, sp.some((x) => /^Ein Haken ist in der Namensliste noch nicht übernommen/.test(x)), sp.join(' | '));
+      await s.ctx.close();
+      // selbst weggenommen bleibt weg; selbst angehakt bleibt an, wenn der Eintrag entfernt wird
+      const wt = 'Bauer kommt morgen.\nFuchs schreibt das Protokoll.\nFrau Winter ruft an.\nIm Winter ist es kalt.\nWolf geht.\n';
+      const im = async (page) => (await info(page)).find((x) => /^Im Winter/.test(x.text));
+      const setIm = (page, on) => page.locator('#batch-list .batchrow').filter({ hasText: 'Im Winter ist' }).locator('input').setChecked(on);
+      const w = await start('a', wt, ['Winter'], { unsure });
+      const w0 = await im(w.page);
+      await setIm(w.page, false);
+      await goTo(w.page, 'a1'); await addOwn(w.page, 'Seidel'); await goTo(w.page, 'a2');
+      const w1 = await im(w.page);
+      await setIm(w.page, true);
+      await goTo(w.page, 'a1');
+      await w.page.locator('#names-chips .chip', { hasText: 'Winter' }).locator('button.x').click();
+      await goTo(w.page, 'a2');
+      const w2 = await im(w.page);
+      check(`Selbst geänderter Haken bleibt nach Änderung der Liste (${u}): weg bleibt weg, an bleibt an`, !!w0 && w0.on && w0.own && !!w1 && !w1.on && w1.own && !!w2 && w2.on && !w2.own, JSON.stringify([w0, w1, w2]));
+      await w.ctx.close();
+    }
+    if (teil === 2) for (const unsure of [true, false]) {
+      // aus der Liste entfernt -> kein Haken; unter drei Fragen Einzelfrage wie bisher
+      const g = await start('a', tx, ['Winter'], { unsure });
+      await goTo(g.page, 'a1');
+      if (await g.page.isHidden('#advanced')) await g.page.click('#tgl-adv');
+      await g.page.click('#names-chips button.x');
+      await goTo(g.page, 'a2');
+      const r = await info(g.page);
+      check(`Eigener Name wieder entfernt (${unsure ? 'an' : 'aus'}): kein Haken, kein Zusatz`, r.length === 3 && r.every((x) => !x.on && !x.own));
+      await g.ctx.close();
+      const z = await start('a', 'Bauer kommt morgen.\nWinter bringt Kuchen mit.\n', ['Winter'], { unsure });
+      check(`Unter drei Fragen mit eigenem Namen (${unsure ? 'an' : 'aus'}): Einzelfragen wie bisher`, !(await z.page.$('#batch-list')) && !!(await z.page.$('#q-yes')));
+      await z.ctx.close();
+    }
+  }),
   async (check) => {
     // Excel mit mehreren Blättern
     const g = await newPage();
