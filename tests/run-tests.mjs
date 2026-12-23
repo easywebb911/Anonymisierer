@@ -359,6 +359,7 @@ log('');
   await loadFixture(page, 'protokoll.txt');
   await page.evaluate(() => window.__anon.addManual('Uchendu'));
   const before = await page.evaluate(() => ({ ls: localStorage.length, ss: sessionStorage.length, cookies: document.cookie.length }));
+  await goTo(page, 'a1'); // Version 2.14.0: nach dem Laden zeigt das Tool schon „Prüfen“
   await page.click('#tgl-adv'); // Merkliste liegt unter „Erweitert“
   page.once('dialog', (d) => d.accept());
   await page.check('#persist');

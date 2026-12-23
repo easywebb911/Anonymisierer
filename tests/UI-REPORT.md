@@ -8,7 +8,7 @@ Chromium headless, Start per file://. Alle Namen in den Testdateien sind erfunde
 - OK: … mit Antwort und Datei aktiv
 - OK: Alle 12 Fragen mit Taste J beantwortet – Keine Frage offen
 - OK: „2 Datei speichern“ ist vor dem Schlüssel gesperrt
-- OK: Datei gespeichert – Gespeichert: anonymisiert_8537.docx – Schlusscheck ohne Fund.
+- OK: Datei gespeichert – Gespeichert: anonymisiert_Y7P6.docx – Schlusscheck ohne Fund.
 - Details nach dem Speichern:  ·  ·  ·  ·  · ; offene Punkte: 1
 - OK: In jedem Schritt genau ein Bildschirm und genau ein Hauptknopf – Start: Bildschirm start, Hauptknopf „Dokument anonymisieren
         Namen durch Platzhalter ersetzen, bevor die Datei an eine KI geht.“ → Datei (leer): Bildschirm a1, Hauptknopf „Weiter zum Prüfen“ → Datei (geladen): Bildschirm a1, Hauptknopf „Weiter zum Prüfen“ → Prüfen: Bildschirm a2, Hauptknopf „Weiter zum Speichern“ → Speichern (vor dem Schlüssel): Bildschirm a3, Hauptknopf „1 Schlüssel speichern“ → Speichern (nach dem Schlüssel): Bildschirm a3, Hauptknopf „2 Datei speichern“ → Gespeichert: Bildschirm a3, Hauptknopf „Nächstes Dokument“
@@ -61,7 +61,7 @@ Chromium headless, Start per file://. Alle Namen in den Testdateien sind erfunde
 - OK: Von Hand markierter Name wird überall ersetzt (auch „Uchendus“, „UCHENDU“) – 4 Vorkommen im Original, 0 im Ergebnis
 
 ## Zurück und Weiter ohne Verlust
-- OK: Antwort, Datei, Markierungen und Antworten bleiben über Zurück/Weiter erhalten – reversible, protokoll.txt, markiert: Uchendu, 1 Antwort(en)
+- OK: Antwort, Datei, Markierungen und Antworten bleiben über Zurück/Weiter erhalten – reversible, protokoll.txt, markiert: Uchendu, 13 Antwort(en)
 
 ## Breiten 390, 1280, 1366, 1920 px
 - OK: 390 px: kein waagrechtes Scrollen – start ok, datei ok, pruefen ok, speichern ok, rueckbau ok

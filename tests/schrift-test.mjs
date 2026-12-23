@@ -66,6 +66,7 @@ for (const unsure of [true, false]) {
   await startAnon(page, 'reversible');
   if (!unsure) { await page.click('#tgl-adv'); await page.uncheck('#opt-unsureOn'); }
   await pasteText(page);
+  await goTo(page, 'a1'); // Version 2.14.0: nach dem Einfügen zeigt das Tool schon „Prüfen“
   await step(page, 'Datei', 'a1');
   await goTo(page, 'a2');
   await step(page, 'Prüfen', 'a2');

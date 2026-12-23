@@ -414,3 +414,16 @@ label.check.ackrow { padding: .5rem .85rem; }
   #name-add { flex-wrap: wrap; }
   #name-add input { flex: 1 1 100%; }
 }
+
+/* Version 2.14.0: Namensliste in der Fragekarte */
+.batchlist { list-style: none; margin: .5rem 0; padding: 0; max-height: max(9rem, calc(100vh - 520px)); overflow: auto; }
+.batchrow { display: grid; grid-template-columns: auto 1fr; gap: .5rem; align-items: start; padding: .3rem .2rem; border-top: 1px solid var(--line); }
+.batchrow:first-child { border-top: none; }
+.batchrow.sel .batchctx { outline: 2px solid var(--accent); }
+.batchrow.on .batchctx { background: var(--accent-light); }
+.batchpick { display: flex; align-items: center; gap: .3rem; min-height: 36px; font-weight: 600; white-space: nowrap; }
+.batchpick input { width: 20px; height: 20px; }
+.qcard .batchctx { margin: 0; padding: .35rem .6rem; font-size: 14px; cursor: pointer; }
+.batchsep { padding: .5rem .2rem .2rem; font-size: 12.5px; font-weight: 600; color: var(--muted); border-top: 1px solid var(--line); }
+.batchnote { display: block; padding: .15rem .6rem 0; color: var(--muted); }
+.batchown { font-weight: 600; }

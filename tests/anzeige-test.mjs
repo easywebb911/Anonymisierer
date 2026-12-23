@@ -9,7 +9,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import JSZip from 'jszip';
 import { makeAll as makeAnzeige, FXA } from './make-anzeige.mjs';
-import { startAnon, loadIn, goTo, rbConfirm, columnsAsBefore, COLUMNS_AS_BEFORE_JS } from './ui-helpers.mjs';
+import { startAnon, loadIn, goTo, rbConfirm, columnsAsBefore, COLUMNS_AS_BEFORE_JS, answerShown } from './ui-helpers.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..');
@@ -69,7 +69,10 @@ const cardState = (page) => page.evaluate(() => {
   const A = window.__anon;
   const s = A.shownQuestion();
   const qs = A.questions();
-  const q = s.idx >= 0 ? qs[s.idx] : null;
+  // Version 2.14.0: Die Namensliste zeigt mehrere Fragen auf einmal; „gezeigt“ ist die gewählte Zeile
+  const row = document.querySelector('#batch-list .batchrow.sel');
+  const id = s.idx < 0 ? null : s.ids[s.idx] === 'b:namen' ? row && row.dataset.id : s.ids[s.idx];
+  const q = id ? qs.find((x) => x.id === id) : null;
   // Version 2.9.0: Sammelfrage ohne Treffer (wie Dateiangaben); ihre Wörter werden erst nach einem Klick markiert
   const exp = !q || q.kind === 'meta' || q.kind === 'rest' ? [] : q.kind === 'place' ? [q.hit.id] : (q.hits.length ? q.hits : q.neinHits).map((x) => x.id);
   const first = !q || q.kind === 'meta' || q.kind === 'rest' ? null : q.kind === 'place' ? q.hit : q.first;
@@ -146,17 +149,19 @@ for (const [dir, f] of FILES_B) {
   const ids = await page.evaluate(() => window.__anon.questions().map((q) => q.id));
   // b) jede Frage einmal zeigen
   for (const id of ids) {
-    await page.evaluate((x) => window.__anon.showQ(x), id);
+    // Version 2.14.0: steht die Frage in der Namensliste, dort auf ihren Satz klicken
+    const inList = await page.evaluate((x) => { const A = window.__anon; const l = A.shownQuestion().ids; A.showQ(l.includes(x) ? x : 'b:namen'); return !l.includes(x); }, id);
+    if (inList) await page.click(`#batch-list .batchrow[data-id=${JSON.stringify(id)}] .batchctx`);
     await page.waitForTimeout(30);
     const s = await cardState(page);
     nQ++;
-    const good = s.cur === s.exp && s.curOk && (s.kind !== 'meta' || s.cur === 0);
+    const good = s.id === id && s.cur === s.exp && s.curOk && (s.kind !== 'meta' || s.cur === 0);
     if (good) bOk++; else bad.push(`${id}: ${s.cur} kräftig statt ${s.exp}`);
   }
   // c) Fragenwechsel wie ein Nutzer: von vorn, mit J/N durch alle Fragen; danach mit → noch einmal
-  await page.evaluate(() => { window.__anon.app.qShown = null; window.__anon.showQ(null); });
+  await page.evaluate(() => { window.__anon.app.qShown = null; window.__anon.app.batchSel = null; window.__anon.showQ(null); });
   await page.waitForTimeout(100);
-  await page.evaluate(() => { const h1 = document.querySelector('#scr-a2 h1'); h1.focus(); });
+  await page.evaluate(() => { const h1 = document.querySelector('#scr-a2 h1'); h1.focus({ preventScroll: true }); }); // Version 2.14.0: der Klick auf eine Zeile der Liste hat den Fokus geholt; Zurücksetzen ohne Rollen
   const steps = [];
   for (let i = 0; i < 60; i++) {
     const s = await cardState(page);
@@ -165,7 +170,7 @@ for (const [dir, f] of FILES_B) {
     if (s.kind !== 'meta' && s.kind !== 'rest') { cN++; if (s.vis && s.tabOk !== false) cOk++; else bad.push(`${s.count}: Stelle nicht sichtbar (Reiter ${s.tabOk})`); }
     if (s.focus === 'H1#') focusOk++;
     steps.push(s.count);
-    await page.keyboard.press(i % 2 ? 'n' : 'j');
+    if (await page.$('#q-batch')) await answerShown(page, () => i % 2 === 0, { key: true }); else await page.keyboard.press(i % 2 ? 'n' : 'j'); // Version 2.14.0: Liste mit Taste N übernehmen
     await page.waitForTimeout(60);
   }
   // ohne gezeigte Frage („Alle Fragen beantwortet“): nichts kräftig
@@ -200,7 +205,8 @@ for (const r of tableB) log(`| ${r[0]} | ${r[1]} | ${r[2]}/${r[1]} | ${r[3] ? 'j
 // Gleit-Bewegung (ohne „weniger Bewegung“): Stelle nach dem Rollen sichtbar
 {
   const { page, ctx } = await openUI(path.join(FXA, 'lang.txt'), 'person', { reduce: false });
-  await page.keyboard.press('j');
+  // Version 2.14.0: ab drei Namensfragen die Liste; nächste Stelle = Klick auf den Satz der letzten Zeile
+  if (await page.$('#q-batch')) await page.click('#batch-list .batchrow:last-child .batchctx'); else await page.keyboard.press('j');
   await page.waitForTimeout(1500);
   const s = await cardState(page);
   check('c', 'mit Gleit-Bewegung: Stelle nach dem Rollen sichtbar (lang.txt)', s.vis === true, s.count);
@@ -214,7 +220,8 @@ for (const r of tableB) log(`| ${r[0]} | ${r[1]} | ${r[2]}/${r[1]} | ${r[3] ? 'j
   await page.click('#docview', { position: { x: 5, y: 5 } }).catch(() => {});
   await page.evaluate(() => window.__anon.goQuestion(0));
   const tab1 = await page.evaluate(() => window.__anon.app.sheetTab);
-  await page.keyboard.press('j');
+  // Version 2.14.0: ab drei Namensfragen die Liste; Klick auf den Satz der ersten Zeile (Stelle auf dem ersten Blatt)
+  if (await page.$('#q-batch')) await page.click('#batch-list .batchrow .batchctx'); else await page.keyboard.press('j');
   await page.waitForTimeout(60);
   const s = await cardState(page);
   check('c', `Excel: eigener Reiterwechsel bleibt (Blatt ${tab0} → ${tab1}); nächste Frage wechselt zum Blatt ihrer Stelle`, tab1 === 1 && s.tabOk === true);
@@ -233,7 +240,7 @@ log('## d) Zähler, Vorige/Nächste Frage, Pfeiltasten');
   check('d', 'Frage 1 ohne Antwort: „Nächste Frage“ ausgegraut', await page.$eval('#q-next', (b) => b.disabled && b.getAttribute('aria-label') === 'Nächste Frage'));
   const forward = [];
   // Version 2.9.0: die Sammelfrage (letzte Frage) hat nur „Kein Name dabei“ (Taste N)
-  for (let i = 0; i < 30 && !(await page.$('#q-again')); i++) { forward.push(await count()); await page.keyboard.press((await page.$('#rest-list')) ? 'n' : 'j'); await page.waitForTimeout(40); }
+  for (let i = 0; i < 30 && !(await page.$('#q-again')); i++) { forward.push(await count()); if (await page.$('#q-batch')) { await answerShown(page, true, { key: true }); continue; } await page.keyboard.press((await page.$('#rest-list')) ? 'n' : 'j'); await page.waitForTimeout(40); }
   log(`  - Beim Beantworten gezeigt: ${forward.join(' → ')}`);
   check('d', '„Alle Fragen beantwortet“ hat „Vorige Frage“ (aktiv)', await page.$eval('#q-prev', (b) => !b.disabled));
   await page.keyboard.press('ArrowLeft');
@@ -547,10 +554,10 @@ const bad = (t) => { const m = t.match(BAD); return m ? `„…${t.slice(Math.ma
   const { page, ctx } = await openUI(path.join(FS, 'protokoll.txt'), 'person');
   const states = [];
   states.push(['Frage offen (Frage 1)', await cardText(page)]);
-  await page.click('#q-yes');
+  await answerShown(page, true);
   await page.keyboard.press('ArrowLeft');
   states.push(['Frage beantwortet (zurück zur Frage 1)', await cardText(page)]);
-  for (let i = 0; i < 60 && await page.$('#q-no'); i++) await page.click('#q-no');
+  for (let i = 0; i < 60 && await page.$('#q-no, #q-batch') && !(await page.$('#q-again')); i++) await answerShown(page, false);
   states.push(['Alle Fragen beantwortet', await cardText(page)]);
   // Einstellung ändern -> Hinweis „Du hast eine Einstellung geändert …“
   await page.click('#scr-a2 [data-back]');
@@ -559,7 +566,7 @@ const bad = (t) => { const m = t.match(BAD); return m ? `„…${t.slice(Math.ma
   await goTo(page, 'a2');
   const withNote = await cardText(page);
   states.push(['mit Einstellungs-Hinweis (Frage offen)', withNote]);
-  for (let i = 0; i < 60 && await page.$('#q-no'); i++) await page.click('#q-no');
+  for (let i = 0; i < 60 && await page.$('#q-no, #q-batch') && !(await page.$('#q-again')); i++) await answerShown(page, false);
   states.push(['mit Einstellungs-Hinweis (alle beantwortet)', await cardText(page)]);
   await ctx.close();
   const pg2 = await openUI(path.join(here, 'fixtures-traeger', 'nurweb.txt'), 'person');
@@ -572,6 +579,7 @@ for (const f of [path.join(FS, 'protokoll.txt'), path.join(FS, 'tabellen-stark.c
   const pg = await newPage();
   await startAnon(pg.page, 'person');
   await loadIn(pg.page, f);
+  await goTo(pg.page, 'a1'); // Version 2.14.0: nach dem Laden zeigt das Tool schon „Prüfen“
   const t1 = await screenText(pg.page, 'a1');
   await goTo(pg.page, 'a2');
   const t2 = await screenText(pg.page, 'a2');

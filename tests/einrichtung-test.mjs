@@ -10,7 +10,7 @@ import crypto from 'node:crypto';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import JSZip from 'jszip';
-import { startAnon, loadIn, goTo, ackAll, exportWithAck, exportOnce, saveKey, waitPreview, rbConfirm } from './ui-helpers.mjs';
+import { startAnon, loadIn, goTo, ackAll, exportWithAck, exportOnce, saveKey, waitPreview, rbConfirm, answerShown } from './ui-helpers.mjs';
 import { waitCheck } from './ui-helpers.mjs';
 import { ORG, ORG3, WORDS, LINES, UMBRUCH_LINES } from './make-einrichtung.mjs';
 
@@ -84,10 +84,9 @@ async function openMenu(page, group, display) {
 async function answerAllYes(page) {
   const seen = [];
   for (let i = 0; i < 30; i++) {
-    const q = await page.$('#q-yes');
-    if (!q) break;
+    if (!(await page.$('#q-yes, #q-batch'))) break;
     seen.push(await page.$eval('#qcard .qask', (e) => e.textContent).catch(() => ''));
-    await q.click();
+    await answerShown(page, true);
   }
   return seen;
 }

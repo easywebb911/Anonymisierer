@@ -12,7 +12,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import JSZip from 'jszip';
 import { META_PEOPLE } from './make-meta.mjs';
-import { startAnon, loadIn, goTo, ackAll, exportOnce, exportWithAck, saveKey, screenOf } from './ui-helpers.mjs';
+import { startAnon, loadIn, goTo, ackAll, exportOnce, exportWithAck, saveKey, screenOf, answerShown } from './ui-helpers.mjs';
 import { waitCheck } from './ui-helpers.mjs';
 
 const { chromium } = createRequire('/opt/node22/lib/node_modules/')('playwright');
@@ -290,7 +290,7 @@ log('## Oberfläche');
   for (let i = 0; i < 20; i++) {
     const t = await page.textContent('#qcard');
     if (/In den Dateiangaben steht/.test(t)) { await page.click('#q-yes'); break; }
-    await page.click('#q-no');
+    await answerShown(page, false);
   }
   const after = await page.evaluate(() => ({ terms: window.__anon.app.state.manualTerms.slice(), q: window.__anon.questions().filter((q) => q.kind === 'meta' && q.taken).map((q) => q.name) }));
   check('Frage „Als Namen übernehmen?“ mit Ja übernimmt den Namen als eigenen Namen', after.terms.length === 1 && after.q.length === 1, `übernommen: ${after.terms.join(', ')}`);
@@ -359,6 +359,7 @@ log('## Firmenname ohne Kopfwort aus den Dateiangaben im sichtbaren Text (kurse-
 for (const mode of ['person', 'name', 'reversible']) {
   const { page, ctx } = await newPage();
   await loadFile(page, path.join(fx, 'kurse.docx'), mode);
+  await goTo(page, 'a1'); // Version 2.14.0: nach dem Laden zeigt das Tool schon „Prüfen“
   if (await page.isHidden('#advanced')) await page.click('#tgl-adv'); // Eigene Namen liegen unter „Erweitert“
   await page.fill('#name-input', 'Familienzentrum Sonnenblume');
   await page.click('#name-add button');

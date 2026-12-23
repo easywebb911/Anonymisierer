@@ -45,6 +45,7 @@ const OLD = {
   '2.12.1': ['5d09ff718cbd756408c08728d45984fffaa5af17', '90ae355b525bf2b7'],
   '2.13.0': ['1a15f49c6ba4e436ba130d841c06de5e704b469e', 'e4d495b33bc67952'],
   '2.13.1': ['5889faa32b7762a675b2a807d7c9b83de44f10c1', '9adf62319d46c558'],
+  '2.13.2': ['0b3bd06518edd5f6f7a6d81f0146451d804f8ce0', '189494c497db5021'],
 };
 const SRC_234 = '479aa0af98ff3d82723c6cc7e9715a4cafa5f349'; // src/ von Version 2.3.4 (wortliste-test)
 const SRC_2121 = '5d09ff718cbd756408c08728d45984fffaa5af17'; // src/ von Version 2.12.1 (korpus2, schwaecher)
@@ -78,17 +79,18 @@ const TESTS = [
   ['pfade', 'pfade-test.mjs', [alt('2.4.0')]],
   ['bedienung', 'bedienung-test.mjs', [alt('2.4.1')]],
   ['anzeige', 'anzeige-test.mjs', []],
-  ['regression', 'regression.mjs', [alt('2.13.1')]], // Version 2.13.2: Regression gegen main (2.13.1)
+  ['regression', 'regression.mjs', [alt('2.13.2')]], // Version 2.14.0: Regression gegen main (2.13.2)
   ['bildrauschen', 'bildrauschen-test.mjs', [alt('2.11.1')]], // Version 2.11.2: Häkchen und Bilder, Zufallstreffer in Bilddaten
   ['traeger', 'traeger-test.mjs', [alt('2.7.0')]],
   ['massstab', 'massstab-test.mjs', [alt('2.7.0'), alt('2.8.0')]],
   ['nachbarn', 'nachbarn-test.mjs', [alt('2.7.0'), alt('2.8.0')]],
   ['restwoerter', 'restwoerter-test.mjs', []],
+  ['klicks', 'klicks-test.mjs', [alt('2.13.2')]], // Version 2.14.0: Namensliste, Klicks vorher/nachher, gleiches Ergebnis
   ['nummern', 'nummern-test.mjs', [alt('2.11.0'), alt('2.12.0')]], // Version 2.11.1: heikle Spalten, eigene Nummer je Zelle; 2.12.1: Schlusssatz im Hinweis für die KI
   ['spaltenwahl', 'spaltenwahl-test.mjs', [alt('2.10.0')]], // Version 2.10.0/2.11.0: Spalten behandeln (Gegenprobe gegen main 2.10.0)
 ];
 // Längste zuerst (aus der Messung), damit die Gesamtzeit nicht vom Letzten abhängt
-const ORDER = ['nachbarn', 'massstab', 'bedienung', 'spaltenwahl', 'nummern', 'bildrauschen', 'restwoerter', 'gross', 'run-tests', 'anzeige', 'regression', 'einrichtung', 'pfade', 'traeger', 'roundtrip', 'kollision', 'platzhalter', 'kennung', 'ui-flow', 'bilder', 'schrift', 'endungen', 'meta-proof', 'spalten', 'wortliste', 'schwaecher', 'einstufung', 'vorversion', 'korpus4', 'korpus3', 'korpus2', 'korpus'];
+const ORDER = ['nachbarn', 'massstab', 'bedienung', 'spaltenwahl', 'nummern', 'bildrauschen', 'restwoerter', 'gross', 'run-tests', 'klicks', 'anzeige', 'regression', 'einrichtung', 'pfade', 'traeger', 'roundtrip', 'kollision', 'platzhalter', 'kennung', 'ui-flow', 'bilder', 'schrift', 'endungen', 'meta-proof', 'spalten', 'wortliste', 'schwaecher', 'einstufung', 'vorversion', 'korpus4', 'korpus3', 'korpus2', 'korpus'];
 
 const sha = (p) => crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex');
 function prepareOld() {
