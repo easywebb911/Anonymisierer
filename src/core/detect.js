@@ -319,16 +319,30 @@ function isCalendarWord(toks, k) {
 
 // ---------- Version 2.13.0: Zusatzliste Namen (GND) ----------
 // Schlüssel in der Zusatzliste: das ganze Wort oder (Genitiv) das Wort ohne „s“ am Ende. Keine anderen Endungen.
-function gndKey(word) {
+function gndKey(word, inList = lex.inGnd) {
   const key = fold(word);
-  if (lex.inGnd(key)) return { key, suffix: '' };
+  if (inList(key)) return { key, suffix: '' };
   if (word.length >= 5 && /[^sßxz]s$/iu.test(word) && word.endsWith('s')) {
     const stem = fold(word.slice(0, -1));
-    if (lex.inGnd(stem)) return { key: stem, suffix: 's' };
+    if (inList(stem)) return { key: stem, suffix: 's' };
   }
   return null;
 }
-function gndRule(units, unitToks, covered, tokHit, hits, exceptions, overrides, resolve, kept) {
+// Version 2.13.1: Abkürzungen („DIN“, „BAG“): ganz groß, höchstens 4 Buchstaben
+const shortCaps = (tk) => { const n = [...tk.t.normalize('NFC')].filter((c) => /\p{L}/u.test(c)).length; return n <= 4 && tk.t === tk.t.toUpperCase(); };
+// Straßenwort nach genau einem Leerzeichen („Kirchberger Straße 5“)
+const STREET = new Set(['strasse', 'str', 'weg', 'platz', 'gasse', 'allee', 'ring', 'damm', 'ufer', 'chaussee', 'steig', 'pfad']);
+// (auch geschütztes Leerzeichen; Zeilenumbruch und Tabulator zählen nicht: „Nürnberger⏎Regensburger“ sind zwei Namen)
+const nextWord = (toks, k, gap) => { const nx = toks[k + 1]; return nx && nx.word && /^[ \u00a0]$/.test(gap(toks[k].e, nx.s)) ? nx : null; };
+const streetNext = (toks, k, gap) => { const nx = nextWord(toks, k, gap); return !!nx && STREET.has(fold(nx.t)); };
+// Artikel oder Begleiter davor (nur Sammelfrage). „an“ steht in der Liste DETERMINERS als englischer Artikel, „außer“ gälte nach
+// „alle“ als Eigenschaftswort; beide sind hier Präpositionen („Rückfrage an Hirschfeld“, „alle außer Binder“)
+const NOT_ARTICLE = new Set(['an', 'ausser']);
+const articleBefore = (toks, k) => { const pv = toks[k - 1]; return !(pv && pv.word && NOT_ARTICLE.has(fold(pv.t))) && nounContext(toks, k, false); };
+const PLACE_PREP = new Set(['in', 'nach', 'aus', 'uber', 'bis', 'ab']); // Ortswörter, nur für die Sammelfrage
+// Liefert die Stellen für die Sammelfrage (Wort oder Ort und zugleich häufiger Name, GND_ASK): nie ersetzt, nur gemerkt
+function gndRule(units, unitToks, unitStarts, covered, tokHit, hits, exceptions, overrides, resolve, kept) {
+  const askSpans = [];
   // Einrichtung vom Nutzer ausgeschaltet („Nein“ oder abgewählt) oder gefunden, aber nicht ersetzt („Unsichere Treffer“
   // aus, die Frage dazu gibt es weiterhin): Ihre Wörter bleiben stehen wie in 2.12.1, nie wird nur ein Teil ersetzt
   const refused = hits.filter((h) => h.type === 'org' && h.released).map((h) => [h.s, h.e]);
@@ -339,13 +353,26 @@ function gndRule(units, unitToks, covered, tokHit, hits, exceptions, overrides, 
   }
   units.forEach((u, ui) => {
     const toks = unitToks[ui];
+    const gap = (a, b) => u.text.slice(a - unitStarts[ui], b - unitStarts[ui]);
     toks.forEach((tk, k) => {
       if (!tk.word || !tk.cap || covered[ui][k]) return;
-      const g = gndKey(tk.t);
+      if (shortCaps(tk) || streetNext(toks, k, gap)) return;
+      let g = gndKey(tk.t);
+      let ask = false;
+      if (!g) { g = gndKey(tk.t, lex.inGndAsk); ask = !!g; }
       if (!g) return;
       if (lex.isStopWord(tk.t) || lex.PARTICLES.has(tk.t.toLowerCase()) || isCalendarWord(toks, k)) return;
       if ([fold(tk.t), g.key].some((x) => exceptions.has(x) || lex.isTitle(x) || lex.inLists(x) || lex.isAmbiguous(x))) return;
       if (refused.some(([a, b]) => tk.s < b && tk.e > a)) return;
+      if (ask) {
+        const pv = toks[k - 1];
+        if (articleBefore(toks, k) || (pv && pv.word && PLACE_PREP.has(fold(pv.t)))) return;
+        askSpans.push({ s: tk.s, e: tk.e, key: g.key });
+        return;
+      }
+      // Herkunftswort vor einem großgeschriebenen Wort („Nürnberger Christkindlesmarkt“): Eigenschaftswort
+      const nx = nextWord(toks, k, gap);
+      if (nx && nx.cap && lex.isGndHerkunft(g.key)) return;
       const own = 'S|' + g.key;
       const h = { s: tk.s, e: tk.e, type: 'person', cert: 'sicher', origin: 'gnd', unit: ui, suffix: g.suffix, origEntity: own, entity: resolve(own),
         comps: [{ type: 'W', s: tk.s, e: tk.e, key: g.key }] };
@@ -354,6 +381,7 @@ function gndRule(units, unitToks, covered, tokHit, hits, exceptions, overrides, 
       tokHit[ui][k] = h;
     });
   });
+  return askSpans;
 }
 
 // Hinweis „Hier könnte eine Einrichtung stehen“ (Bezeichnung in Anführungszeichen ohne Merkmal): Ersetzt der neue Schritt nur
@@ -769,8 +797,9 @@ export function analyze(units, state, extra = {}) {
   // 6b) Version 2.13.0: Zusatzliste Namen (GND) als letzter Schritt, nur für Wörter, die bis hier frei sind. Nicht in der
   // inneren Rechnung für die Grenzen der Einrichtungen (safe() oben), sonst schnitten diese Namen Einrichtungen ab.
   // (st.gnd === false nur für den Nachweis in regression.mjs und spaltenwahl-test.mjs: ohne diesen Schritt wie 2.12.1)
+  let gndAsk = [];
   if (!extra.noAutoOrgs && st.gnd !== false) {
-    gndRule(units, unitToks, covered, tokHit, hits, exceptions, st.overrides || {}, resolve, kept);
+    gndAsk = gndRule(units, unitToks, unitStarts, covered, tokHit, hits, exceptions, st.overrides || {}, resolve, kept);
     auto.weak = keepWeak(auto.weak, unitToks, unitStarts, hits);
   }
 
@@ -861,7 +890,7 @@ export function analyze(units, state, extra = {}) {
   }
   for (const og of orgs.values()) og.count = og.hits.length;
 
-  const result = { fullText, unitStarts, hits, entities, orgs, placeholderWords, columns, colPlan, headOnly, orgWeak: auto.weak, autoOrgTerms: autoTerms.filter((t) => t.auto).map((t) => ({ text: t.text, entity: t.entity })) };
+  const result = { fullText, unitStarts, hits, entities, orgs, placeholderWords, columns, colPlan, headOnly, orgWeak: auto.weak, gndAsk, autoOrgTerms: autoTerms.filter((t) => t.auto).map((t) => ({ text: t.text, entity: t.entity })) };
   // Version 2.7.0: Webadressen/Konten in Link-Zielen, Link-Hinweisen und Feldfunktionen (nur bei eingeschaltetem Schalter)
   if (st.settings.web && extra.linkTexts && extra.linkTexts.length) result.linkTexts = extra.linkTexts;
   // Modus "rückbaufähig": Platzhalter je Namensteil und nummerierte Kontaktdaten

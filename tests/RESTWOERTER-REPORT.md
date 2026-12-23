@@ -4,65 +4,65 @@ Geprüfte Datei: index.html. Nur Chromium, Firefox prüft Easy. Alle Namen erfun
 
 ## 1. Testdatei „reste“ (txt, docx, xlsx)
 
-- OK: reste-txt-person: Liste = Soll (6 Wörter), letzte Frage – gemessen: Kortlang, Dobbeling, Tannhofen, Lindenblick, GYMTH, Hallmayer
+- OK: reste-txt-person: Liste = Soll (7 Wörter), letzte Frage – gemessen: Kortlang, Dobbeling, Kirchberg, Tannhofen, Lindenblick, GYMTH, Hallmayer
 - OK: reste-txt-person: nach „Name“/„Einrichtung“ je Wort steht keines mehr in der Ausgabe – Liste danach: leer
-- OK: reste-txt-name: Liste = Soll (6 Wörter), letzte Frage – gemessen: Kortlang, Dobbeling, Tannhofen, Lindenblick, GYMTH, Hallmayer
+- OK: reste-txt-name: Liste = Soll (7 Wörter), letzte Frage – gemessen: Kortlang, Dobbeling, Kirchberg, Tannhofen, Lindenblick, GYMTH, Hallmayer
 - OK: reste-txt-name: nach „Name“/„Einrichtung“ je Wort steht keines mehr in der Ausgabe – Liste danach: leer
-- OK: reste-txt-reversible: Liste = Soll (6 Wörter), letzte Frage – gemessen: Kortlang, Dobbeling, Tannhofen, Lindenblick, GYMTH, Hallmayer
+- OK: reste-txt-reversible: Liste = Soll (7 Wörter), letzte Frage – gemessen: Kortlang, Dobbeling, Kirchberg, Tannhofen, Lindenblick, GYMTH, Hallmayer
 - OK: reste-txt-reversible: nach „Name“/„Einrichtung“ je Wort steht keines mehr in der Ausgabe – Liste danach: leer
 - OK: reste-txt-reversible: Rückbau exakt – passend
-- OK: reste-txt-person-unsicher-aus: Liste = Soll (6 Wörter), letzte Frage – gemessen: Kortlang, Dobbeling, Tannhofen, Lindenblick, GYMTH, Hallmayer
+- OK: reste-txt-person-unsicher-aus: Liste = Soll (7 Wörter), letzte Frage – gemessen: Kortlang, Dobbeling, Kirchberg, Tannhofen, Lindenblick, GYMTH, Hallmayer
 - OK: reste-txt-person-unsicher-aus: nach „Name“/„Einrichtung“ je Wort steht keines mehr in der Ausgabe – Liste danach: leer
-- OK: reste-docx-person: Liste = Soll (6 Wörter), letzte Frage – gemessen: Kortlang, Dobbeling, Tannhofen, Lindenblick, GYMTH, Hallmayer
+- OK: reste-docx-person: Liste = Soll (7 Wörter), letzte Frage – gemessen: Kortlang, Dobbeling, Kirchberg, Tannhofen, Lindenblick, GYMTH, Hallmayer
 - OK: reste-docx-person: nach „Name“/„Einrichtung“ je Wort steht keines mehr in der Ausgabe – Liste danach: leer
-- OK: reste-docx-name: Liste = Soll (6 Wörter), letzte Frage – gemessen: Kortlang, Dobbeling, Tannhofen, Lindenblick, GYMTH, Hallmayer
+- OK: reste-docx-name: Liste = Soll (7 Wörter), letzte Frage – gemessen: Kortlang, Dobbeling, Kirchberg, Tannhofen, Lindenblick, GYMTH, Hallmayer
 - OK: reste-docx-name: nach „Name“/„Einrichtung“ je Wort steht keines mehr in der Ausgabe – Liste danach: leer
-- OK: reste-docx-reversible: Liste = Soll (6 Wörter), letzte Frage – gemessen: Kortlang, Dobbeling, Tannhofen, Lindenblick, GYMTH, Hallmayer
+- OK: reste-docx-reversible: Liste = Soll (7 Wörter), letzte Frage – gemessen: Kortlang, Dobbeling, Kirchberg, Tannhofen, Lindenblick, GYMTH, Hallmayer
 - OK: reste-docx-reversible: nach „Name“/„Einrichtung“ je Wort steht keines mehr in der Ausgabe – Liste danach: leer
 - OK: reste-docx-reversible: Rückbau exakt – passend
-- OK: reste-docx-person-unsicher-aus: Liste = Soll (6 Wörter), letzte Frage – gemessen: Kortlang, Dobbeling, Tannhofen, Lindenblick, GYMTH, Hallmayer
+- OK: reste-docx-person-unsicher-aus: Liste = Soll (7 Wörter), letzte Frage – gemessen: Kortlang, Dobbeling, Kirchberg, Tannhofen, Lindenblick, GYMTH, Hallmayer
 - OK: reste-docx-person-unsicher-aus: nach „Name“/„Einrichtung“ je Wort steht keines mehr in der Ausgabe – Liste danach: leer
-- OK: reste-xlsx-person: Liste = Soll (6 Wörter), letzte Frage – gemessen: Kortlang, Dobbeling, Tannhofen, Lindenblick, GYMTH, Hallmayer
+- OK: reste-xlsx-person: Liste = Soll (7 Wörter), letzte Frage – gemessen: Kortlang, Dobbeling, Kirchberg, Tannhofen, Lindenblick, GYMTH, Hallmayer
 - OK: reste-xlsx-person: nach „Name“/„Einrichtung“ je Wort steht keines mehr in der Ausgabe – Liste danach: leer
-- OK: reste-xlsx-name: Liste = Soll (6 Wörter), letzte Frage – gemessen: Kortlang, Dobbeling, Tannhofen, Lindenblick, GYMTH, Hallmayer
+- OK: reste-xlsx-name: Liste = Soll (7 Wörter), letzte Frage – gemessen: Kortlang, Dobbeling, Kirchberg, Tannhofen, Lindenblick, GYMTH, Hallmayer
 - OK: reste-xlsx-name: nach „Name“/„Einrichtung“ je Wort steht keines mehr in der Ausgabe – Liste danach: leer
-- OK: reste-xlsx-reversible: Liste = Soll (6 Wörter), letzte Frage – gemessen: Kortlang, Dobbeling, Tannhofen, Lindenblick, GYMTH, Hallmayer
+- OK: reste-xlsx-reversible: Liste = Soll (7 Wörter), letzte Frage – gemessen: Kortlang, Dobbeling, Kirchberg, Tannhofen, Lindenblick, GYMTH, Hallmayer
 - OK: reste-xlsx-reversible: nach „Name“/„Einrichtung“ je Wort steht keines mehr in der Ausgabe – Liste danach: leer
 - OK: reste-xlsx-reversible: Rückbau exakt – passend
-- OK: reste-xlsx-person-unsicher-aus: Liste = Soll (6 Wörter), letzte Frage – gemessen: Kortlang, Dobbeling, Tannhofen, Lindenblick, GYMTH, Hallmayer
+- OK: reste-xlsx-person-unsicher-aus: Liste = Soll (7 Wörter), letzte Frage – gemessen: Kortlang, Dobbeling, Kirchberg, Tannhofen, Lindenblick, GYMTH, Hallmayer
 - OK: reste-xlsx-person-unsicher-aus: nach „Name“/„Einrichtung“ je Wort steht keines mehr in der Ausgabe – Liste danach: leer
 
 ## 2. anmeldung.*: GYMTH
 
-- OK: anmeldung-txt-person: Liste enthält GYMTH und OGTS – Liste: OGTS, GYMTH
+- OK: anmeldung-txt-person: Liste enthält GYMTH und OGTS – Liste: Kirchberg, OGTS, GYMTH
 - OK: anmeldung-txt-person: nach „Einrichtung“ auf GYMTH steht GYMTH 0-mal in der Ausgabe – 0-mal
-- OK: anmeldung-txt-name: Liste enthält GYMTH und OGTS – Liste: OGTS, GYMTH
+- OK: anmeldung-txt-name: Liste enthält GYMTH und OGTS – Liste: Kirchberg, OGTS, GYMTH
 - OK: anmeldung-txt-name: nach „Einrichtung“ auf GYMTH steht GYMTH 0-mal in der Ausgabe – 0-mal
-- OK: anmeldung-txt-reversible: Liste enthält GYMTH und OGTS – Liste: OGTS, GYMTH
+- OK: anmeldung-txt-reversible: Liste enthält GYMTH und OGTS – Liste: Kirchberg, OGTS, GYMTH
 - OK: anmeldung-txt-reversible: nach „Einrichtung“ auf GYMTH steht GYMTH 0-mal in der Ausgabe – 0-mal
-- OK: anmeldung-csv-person: Liste enthält GYMTH und OGTS – Liste: OGTS, GYMTH
+- OK: anmeldung-csv-person: Liste enthält GYMTH und OGTS – Liste: Kirchberg, OGTS, GYMTH
 - OK: anmeldung-csv-person: nach „Einrichtung“ auf GYMTH steht GYMTH 0-mal in der Ausgabe – 0-mal
-- OK: anmeldung-csv-name: Liste enthält GYMTH und OGTS – Liste: OGTS, GYMTH
+- OK: anmeldung-csv-name: Liste enthält GYMTH und OGTS – Liste: Kirchberg, OGTS, GYMTH
 - OK: anmeldung-csv-name: nach „Einrichtung“ auf GYMTH steht GYMTH 0-mal in der Ausgabe – 0-mal
-- OK: anmeldung-csv-reversible: Liste enthält GYMTH und OGTS – Liste: OGTS, GYMTH
+- OK: anmeldung-csv-reversible: Liste enthält GYMTH und OGTS – Liste: Kirchberg, OGTS, GYMTH
 - OK: anmeldung-csv-reversible: nach „Einrichtung“ auf GYMTH steht GYMTH 0-mal in der Ausgabe – 0-mal
-- OK: anmeldung-docx-person: Liste enthält GYMTH und OGTS – Liste: OGTS, GYMTH
+- OK: anmeldung-docx-person: Liste enthält GYMTH und OGTS – Liste: Kirchberg, OGTS, GYMTH
 - OK: anmeldung-docx-person: nach „Einrichtung“ auf GYMTH steht GYMTH 0-mal in der Ausgabe – 0-mal
-- OK: anmeldung-docx-name: Liste enthält GYMTH und OGTS – Liste: OGTS, GYMTH
+- OK: anmeldung-docx-name: Liste enthält GYMTH und OGTS – Liste: Kirchberg, OGTS, GYMTH
 - OK: anmeldung-docx-name: nach „Einrichtung“ auf GYMTH steht GYMTH 0-mal in der Ausgabe – 0-mal
-- OK: anmeldung-docx-reversible: Liste enthält GYMTH und OGTS – Liste: OGTS, GYMTH
+- OK: anmeldung-docx-reversible: Liste enthält GYMTH und OGTS – Liste: Kirchberg, OGTS, GYMTH
 - OK: anmeldung-docx-reversible: nach „Einrichtung“ auf GYMTH steht GYMTH 0-mal in der Ausgabe – 0-mal
-- OK: anmeldung-xlsx-person: Liste enthält GYMTH und OGTS – Liste: OGTS, GYMTH
+- OK: anmeldung-xlsx-person: Liste enthält GYMTH und OGTS – Liste: Kirchberg, OGTS, GYMTH
 - OK: anmeldung-xlsx-person: nach „Einrichtung“ auf GYMTH steht GYMTH 0-mal in der Ausgabe – 0-mal
-- OK: anmeldung-xlsx-name: Liste enthält GYMTH und OGTS – Liste: OGTS, GYMTH
+- OK: anmeldung-xlsx-name: Liste enthält GYMTH und OGTS – Liste: Kirchberg, OGTS, GYMTH
 - OK: anmeldung-xlsx-name: nach „Einrichtung“ auf GYMTH steht GYMTH 0-mal in der Ausgabe – 0-mal
-- OK: anmeldung-xlsx-reversible: Liste enthält GYMTH und OGTS – Liste: OGTS, GYMTH
+- OK: anmeldung-xlsx-reversible: Liste enthält GYMTH und OGTS – Liste: Kirchberg, OGTS, GYMTH
 - OK: anmeldung-xlsx-reversible: nach „Einrichtung“ auf GYMTH steht GYMTH 0-mal in der Ausgabe – 0-mal
-- OK: anmeldung-pdf-person: Liste enthält GYMTH und OGTS – Liste: OGTS, GYMTH
+- OK: anmeldung-pdf-person: Liste enthält GYMTH und OGTS – Liste: Kirchberg, OGTS, GYMTH
 - OK: anmeldung-pdf-person: nach „Einrichtung“ auf GYMTH steht GYMTH 0-mal in der Ausgabe – 0-mal
-- OK: anmeldung-pdf-name: Liste enthält GYMTH und OGTS – Liste: OGTS, GYMTH
+- OK: anmeldung-pdf-name: Liste enthält GYMTH und OGTS – Liste: Kirchberg, OGTS, GYMTH
 - OK: anmeldung-pdf-name: nach „Einrichtung“ auf GYMTH steht GYMTH 0-mal in der Ausgabe – 0-mal
-- OK: anmeldung-pdf-reversible: Liste enthält GYMTH und OGTS – Liste: OGTS, GYMTH
+- OK: anmeldung-pdf-reversible: Liste enthält GYMTH und OGTS – Liste: Kirchberg, OGTS, GYMTH
 - OK: anmeldung-pdf-reversible: nach „Einrichtung“ auf GYMTH steht GYMTH 0-mal in der Ausgabe – 0-mal
 
 ## 3. sachtext.txt
@@ -71,27 +71,27 @@ Geprüfte Datei: index.html. Nur Chromium, Firefox prüft Easy. Alle Namen erfun
 
 ## 4. Kein stilles Speichern
 
-- OK: txt: offene Sammelfrage -> Punkt „6 Wörter sind noch nicht geprüft. Ist ein Name dabei?“ mit „Ansehen“ – 6 Wörter sind noch nicht geprüft. Ist ein Name dabei? Ansehen
+- OK: txt: offene Sammelfrage -> Punkt „7 Wörter sind noch nicht geprüft. Ist ein Name dabei?“ mit „Ansehen“ – 7 Wörter sind noch nicht geprüft. Ist ein Name dabei? Ansehen
 - OK: txt: Speichern braucht das eine Häkchen (Punkt läuft darüber)
 - OK: txt: „Ansehen“ zeigt die Sammelfrage auf „Prüfen“ – a2:rest
 - OK: txt: Sammelfrage zählt im Zähler mit (letzte Frage) – Frage 1 von 1
 - OK: txt: „Kein Name dabei“ -> Punkt weg – Hier könnte eine Einrichtung stehen. Bitte prüfen und bei Bedarf als Einrichtung markieren. „Gymnasium Kirchberg Tannhofen“ – Zeile 5 Im Text zeigen „Förderverein Lindenblick“ – Zeile 6 Im Text zeigen
-- OK: txt: neues Wort (Person „Okonkwo vom Gymnasium“ ausgeschaltet) -> Frage wieder offen – vorher 6, jetzt 7 Wörter (Okonkwo neu)
-- OK: txt: Punkt wieder da – 7 Wörter sind noch nicht geprüft. Ist ein Name dabei? Ansehen
-- OK: docx: offene Sammelfrage -> Punkt „6 Wörter sind noch nicht geprüft. Ist ein Name dabei?“ mit „Ansehen“ – 6 Wörter sind noch nicht geprüft. Ist ein Name dabei? Ansehen
+- OK: txt: neues Wort (Person „Okonkwo vom Gymnasium“ ausgeschaltet) -> Frage wieder offen – vorher 7, jetzt 8 Wörter (Okonkwo neu)
+- OK: txt: Punkt wieder da – 8 Wörter sind noch nicht geprüft. Ist ein Name dabei? Ansehen
+- OK: docx: offene Sammelfrage -> Punkt „7 Wörter sind noch nicht geprüft. Ist ein Name dabei?“ mit „Ansehen“ – 7 Wörter sind noch nicht geprüft. Ist ein Name dabei? Ansehen
 - OK: docx: Speichern braucht das eine Häkchen (Punkt läuft darüber)
 - OK: docx: „Ansehen“ zeigt die Sammelfrage auf „Prüfen“ – a2:rest
 - OK: docx: Sammelfrage zählt im Zähler mit (letzte Frage) – Frage 1 von 1
 - OK: docx: „Kein Name dabei“ -> Punkt weg – Hier könnte eine Einrichtung stehen. Bitte prüfen und bei Bedarf als Einrichtung markieren. „Gymnasium Kirchberg Tannhofen“ – Text Im Text zeigen „Förderverein Lindenblick“ – Text Im Text zeigen
-- OK: docx: neues Wort (Person „Okonkwo vom Gymnasium“ ausgeschaltet) -> Frage wieder offen – vorher 6, jetzt 7 Wörter (Okonkwo neu)
-- OK: docx: Punkt wieder da – 7 Wörter sind noch nicht geprüft. Ist ein Name dabei? Ansehen
-- OK: xlsx: offene Sammelfrage -> Punkt „6 Wörter sind noch nicht geprüft. Ist ein Name dabei?“ mit „Ansehen“ – 6 Wörter sind noch nicht geprüft. Ist ein Name dabei? Ansehen
+- OK: docx: neues Wort (Person „Okonkwo vom Gymnasium“ ausgeschaltet) -> Frage wieder offen – vorher 7, jetzt 8 Wörter (Okonkwo neu)
+- OK: docx: Punkt wieder da – 8 Wörter sind noch nicht geprüft. Ist ein Name dabei? Ansehen
+- OK: xlsx: offene Sammelfrage -> Punkt „7 Wörter sind noch nicht geprüft. Ist ein Name dabei?“ mit „Ansehen“ – 7 Wörter sind noch nicht geprüft. Ist ein Name dabei? Ansehen
 - OK: xlsx: Speichern braucht das eine Häkchen (Punkt läuft darüber)
 - OK: xlsx: „Ansehen“ zeigt die Sammelfrage auf „Prüfen“ – a2:rest
 - OK: xlsx: Sammelfrage zählt im Zähler mit (letzte Frage) – Frage 1 von 1
 - OK: xlsx: „Kein Name dabei“ -> Punkt weg – Hier könnte eine Einrichtung stehen. Bitte prüfen und bei Bedarf als Einrichtung markieren. „Gymnasium Kirchberg Tannhofen“ – Blatt Liste, Zelle A5 Im Text zeigen „Förderverein Lindenblick“ – Blatt Liste, Zelle A6 Im Text zeigen
-- OK: xlsx: neues Wort (Person „Okonkwo vom Gymnasium“ ausgeschaltet) -> Frage wieder offen – vorher 6, jetzt 7 Wörter (Okonkwo neu)
-- OK: xlsx: Punkt wieder da – 7 Wörter sind noch nicht geprüft. Ist ein Name dabei? Ansehen
+- OK: xlsx: neues Wort (Person „Okonkwo vom Gymnasium“ ausgeschaltet) -> Frage wieder offen – vorher 7, jetzt 8 Wörter (Okonkwo neu)
+- OK: xlsx: Punkt wieder da – 8 Wörter sind noch nicht geprüft. Ist ein Name dabei? Ansehen
 
 ## 5. Weg-Gleichheit
 
@@ -135,6 +135,33 @@ Geprüfte Datei: index.html. Nur Chromium, Firefox prüft Easy. Alle Namen erfun
 - OK: Ausnahme „Haus Wenzelhof“: „Wenzelhof“ steht trotzdem in der Liste – Wenzelhof
 - OK: Ausnahme „Haus Wenzelhof“ (Unsichere Treffer aus): „Wenzelhof“ steht trotzdem in der Liste – Wenzelhof
 
+## 7. Zusatzliste: Wörter, die auch Namen sind
+
+- OK: Korpus 3 „liste“: Sammelfrage = Binder, Rosenberg, Brunnhuber – Binder, Rosenberg, Brunnhuber
+- OK: Korpus 3 „notiz“: Sammelfrage = Hirschfeld, Kühne, Wunderlich, Hartung, Yevhen – Hirschfeld, Kühne, Wunderlich, Hartung, Yevhen
+- OK: Binder, Binders und Rosenberg in der Liste, vorher nichts ersetzt – Binder, Binders, Rosenberg
+- OK: „Name“ bei Binder: überall ersetzt, auch hinter dem Artikel; Rosenberg bleibt in der Liste –  Rückfrage an Name A wegen der Aufsicht. Der Name A kommt heute, Name As Zettel fehlt. Anwesend: Rosenberg, Name A 
+- OK: „Name“ bei Binder: Rückbau exakt – passend
+- OK: „bleibt immer stehen“ bei Binder: Ausnahme, nicht mehr in der Liste, nichts ersetzt – Binder / Rosenberg
+- OK: Zähler beim Speichern: 1 Wort offen – In dieser Datei wird nichts ersetzt. Bitte prüfe Schulname, Firma, Webadresse und Konto und markiere sie von Hand. Prüfen | Ein Wort ist noch nicht geprüft. Ist ein Name dabei? Ansehen
+- OK: Einrichtung mit „Nein“: Kirchberg nicht in der Liste, alles bleibt stehen – 1 Frage / Tannhofen
+- OK: Ausnahme „Gymnasium Kirchberg Tannhofen“: Kirchberg nicht in der Liste, alles bleibt stehen – Tannhofen
+- OK: Ausnahme „Tannhofen“: Kirchberg nicht in der Liste, alles bleibt stehen
+- OK: Ausnahme „Kirchberg“: Kirchberg nicht in der Liste, alles bleibt stehen – Tannhofen
+- OK: „Winter Mühlbach“ nach „Nein“: Warnpunkt bleibt – Heute gehen wir in den „Winter Person B“ und essen dort.
+- OK: Korpus 3 „liste“ (Unsichere Treffer aus): Sammelfrage = Binder, Rosenberg, Brunnhuber – Binder, Rosenberg, Brunnhuber
+- OK: Korpus 3 „notiz“ (Unsichere Treffer aus): Sammelfrage = Hirschfeld, Kühne, Wunderlich, Hartung, Yevhen – Hirschfeld, Kühne, Wunderlich, Hartung, Yevhen
+- OK: Binder, Binders und Rosenberg in der Liste (Unsichere Treffer aus), vorher nichts ersetzt – Binder, Binders, Rosenberg
+- OK: „Name“ bei Binder (Unsichere Treffer aus): überall ersetzt, auch hinter dem Artikel; Rosenberg bleibt in der Liste –  Rückfrage an Name A wegen der Aufsicht. Der Name A kommt heute, Name As Zettel fehlt. Anwesend: Rosenberg, Name A 
+- OK: „Name“ bei Binder (Unsichere Treffer aus): Rückbau exakt – passend
+- OK: „bleibt immer stehen“ bei Binder (Unsichere Treffer aus): Ausnahme, nicht mehr in der Liste, nichts ersetzt – Binder / Rosenberg
+- OK: Zähler beim Speichern (Unsichere Treffer aus): 1 Wort offen – In dieser Datei wird nichts ersetzt. Bitte prüfe Schulname, Firma, Webadresse und Konto und markiere sie von Hand. Prüfen | Ein Wort ist noch nicht geprüft. Ist ein Name dabei? Ansehen
+- OK: Einrichtung mit „Nein“ (Unsichere Treffer aus): Kirchberg nicht in der Liste, alles bleibt stehen – 1 Frage / Tannhofen
+- OK: Ausnahme „Gymnasium Kirchberg Tannhofen“ (Unsichere Treffer aus): Kirchberg nicht in der Liste, alles bleibt stehen – Tannhofen
+- OK: Ausnahme „Tannhofen“ (Unsichere Treffer aus): Kirchberg nicht in der Liste, alles bleibt stehen
+- OK: Ausnahme „Kirchberg“ (Unsichere Treffer aus): Kirchberg nicht in der Liste, alles bleibt stehen – Tannhofen
+- OK: „Winter Mühlbach“ nach „Nein“ (Unsichere Treffer aus): Warnpunkt bleibt – Heute gehen wir in den „Winter Person B“ und essen dort.
+
 - OK: 0 Anfragen nach außen
 - OK: keine Fehler auf der Seite
 
@@ -142,33 +169,33 @@ Geprüfte Datei: index.html. Nur Chromium, Firefox prüft Easy. Alle Namen erfun
 
 | Test | Format | Modus | Soll | gemessen |
 |---|---|---|---|---|
-| 1 reste | txt | person | Liste = 6 Soll-Wörter; danach 0 in der Ausgabe | 6 Wörter; danach 0 |
-| 1 reste | txt | name | Liste = 6 Soll-Wörter; danach 0 in der Ausgabe | 6 Wörter; danach 0 |
-| 1 reste | txt | reversible | Liste = 6 Soll-Wörter; danach 0 in der Ausgabe; Rückbau exakt | 6 Wörter; danach 0; Rückbau exakt |
-| 1 reste | txt | person, Unsichere aus | Liste = 6 Soll-Wörter; danach 0 in der Ausgabe | 6 Wörter; danach 0 |
-| 1 reste | docx | person | Liste = 6 Soll-Wörter; danach 0 in der Ausgabe | 6 Wörter; danach 0 |
-| 1 reste | docx | name | Liste = 6 Soll-Wörter; danach 0 in der Ausgabe | 6 Wörter; danach 0 |
-| 1 reste | docx | reversible | Liste = 6 Soll-Wörter; danach 0 in der Ausgabe; Rückbau exakt | 6 Wörter; danach 0; Rückbau exakt |
-| 1 reste | docx | person, Unsichere aus | Liste = 6 Soll-Wörter; danach 0 in der Ausgabe | 6 Wörter; danach 0 |
-| 1 reste | xlsx | person | Liste = 6 Soll-Wörter; danach 0 in der Ausgabe | 6 Wörter; danach 0 |
-| 1 reste | xlsx | name | Liste = 6 Soll-Wörter; danach 0 in der Ausgabe | 6 Wörter; danach 0 |
-| 1 reste | xlsx | reversible | Liste = 6 Soll-Wörter; danach 0 in der Ausgabe; Rückbau exakt | 6 Wörter; danach 0; Rückbau exakt |
-| 1 reste | xlsx | person, Unsichere aus | Liste = 6 Soll-Wörter; danach 0 in der Ausgabe | 6 Wörter; danach 0 |
-| 2 anmeldung | txt | person | GYMTH und OGTS in der Liste; danach GYMTH 0-mal | Liste OGTS, GYMTH; GYMTH 0-mal |
-| 2 anmeldung | txt | name | GYMTH und OGTS in der Liste; danach GYMTH 0-mal | Liste OGTS, GYMTH; GYMTH 0-mal |
-| 2 anmeldung | txt | reversible | GYMTH und OGTS in der Liste; danach GYMTH 0-mal | Liste OGTS, GYMTH; GYMTH 0-mal |
-| 2 anmeldung | csv | person | GYMTH und OGTS in der Liste; danach GYMTH 0-mal | Liste OGTS, GYMTH; GYMTH 0-mal |
-| 2 anmeldung | csv | name | GYMTH und OGTS in der Liste; danach GYMTH 0-mal | Liste OGTS, GYMTH; GYMTH 0-mal |
-| 2 anmeldung | csv | reversible | GYMTH und OGTS in der Liste; danach GYMTH 0-mal | Liste OGTS, GYMTH; GYMTH 0-mal |
-| 2 anmeldung | docx | person | GYMTH und OGTS in der Liste; danach GYMTH 0-mal | Liste OGTS, GYMTH; GYMTH 0-mal |
-| 2 anmeldung | docx | name | GYMTH und OGTS in der Liste; danach GYMTH 0-mal | Liste OGTS, GYMTH; GYMTH 0-mal |
-| 2 anmeldung | docx | reversible | GYMTH und OGTS in der Liste; danach GYMTH 0-mal | Liste OGTS, GYMTH; GYMTH 0-mal |
-| 2 anmeldung | xlsx | person | GYMTH und OGTS in der Liste; danach GYMTH 0-mal | Liste OGTS, GYMTH; GYMTH 0-mal |
-| 2 anmeldung | xlsx | name | GYMTH und OGTS in der Liste; danach GYMTH 0-mal | Liste OGTS, GYMTH; GYMTH 0-mal |
-| 2 anmeldung | xlsx | reversible | GYMTH und OGTS in der Liste; danach GYMTH 0-mal | Liste OGTS, GYMTH; GYMTH 0-mal |
-| 2 anmeldung | pdf | person | GYMTH und OGTS in der Liste; danach GYMTH 0-mal | Liste OGTS, GYMTH; GYMTH 0-mal |
-| 2 anmeldung | pdf | name | GYMTH und OGTS in der Liste; danach GYMTH 0-mal | Liste OGTS, GYMTH; GYMTH 0-mal |
-| 2 anmeldung | pdf | reversible | GYMTH und OGTS in der Liste; danach GYMTH 0-mal | Liste OGTS, GYMTH; GYMTH 0-mal |
+| 1 reste | txt | person | Liste = 7 Soll-Wörter; danach 0 in der Ausgabe | 7 Wörter; danach 0 |
+| 1 reste | txt | name | Liste = 7 Soll-Wörter; danach 0 in der Ausgabe | 7 Wörter; danach 0 |
+| 1 reste | txt | reversible | Liste = 7 Soll-Wörter; danach 0 in der Ausgabe; Rückbau exakt | 7 Wörter; danach 0; Rückbau exakt |
+| 1 reste | txt | person, Unsichere aus | Liste = 7 Soll-Wörter; danach 0 in der Ausgabe | 7 Wörter; danach 0 |
+| 1 reste | docx | person | Liste = 7 Soll-Wörter; danach 0 in der Ausgabe | 7 Wörter; danach 0 |
+| 1 reste | docx | name | Liste = 7 Soll-Wörter; danach 0 in der Ausgabe | 7 Wörter; danach 0 |
+| 1 reste | docx | reversible | Liste = 7 Soll-Wörter; danach 0 in der Ausgabe; Rückbau exakt | 7 Wörter; danach 0; Rückbau exakt |
+| 1 reste | docx | person, Unsichere aus | Liste = 7 Soll-Wörter; danach 0 in der Ausgabe | 7 Wörter; danach 0 |
+| 1 reste | xlsx | person | Liste = 7 Soll-Wörter; danach 0 in der Ausgabe | 7 Wörter; danach 0 |
+| 1 reste | xlsx | name | Liste = 7 Soll-Wörter; danach 0 in der Ausgabe | 7 Wörter; danach 0 |
+| 1 reste | xlsx | reversible | Liste = 7 Soll-Wörter; danach 0 in der Ausgabe; Rückbau exakt | 7 Wörter; danach 0; Rückbau exakt |
+| 1 reste | xlsx | person, Unsichere aus | Liste = 7 Soll-Wörter; danach 0 in der Ausgabe | 7 Wörter; danach 0 |
+| 2 anmeldung | txt | person | GYMTH und OGTS in der Liste; danach GYMTH 0-mal | Liste Kirchberg, OGTS, GYMTH; GYMTH 0-mal |
+| 2 anmeldung | txt | name | GYMTH und OGTS in der Liste; danach GYMTH 0-mal | Liste Kirchberg, OGTS, GYMTH; GYMTH 0-mal |
+| 2 anmeldung | txt | reversible | GYMTH und OGTS in der Liste; danach GYMTH 0-mal | Liste Kirchberg, OGTS, GYMTH; GYMTH 0-mal |
+| 2 anmeldung | csv | person | GYMTH und OGTS in der Liste; danach GYMTH 0-mal | Liste Kirchberg, OGTS, GYMTH; GYMTH 0-mal |
+| 2 anmeldung | csv | name | GYMTH und OGTS in der Liste; danach GYMTH 0-mal | Liste Kirchberg, OGTS, GYMTH; GYMTH 0-mal |
+| 2 anmeldung | csv | reversible | GYMTH und OGTS in der Liste; danach GYMTH 0-mal | Liste Kirchberg, OGTS, GYMTH; GYMTH 0-mal |
+| 2 anmeldung | docx | person | GYMTH und OGTS in der Liste; danach GYMTH 0-mal | Liste Kirchberg, OGTS, GYMTH; GYMTH 0-mal |
+| 2 anmeldung | docx | name | GYMTH und OGTS in der Liste; danach GYMTH 0-mal | Liste Kirchberg, OGTS, GYMTH; GYMTH 0-mal |
+| 2 anmeldung | docx | reversible | GYMTH und OGTS in der Liste; danach GYMTH 0-mal | Liste Kirchberg, OGTS, GYMTH; GYMTH 0-mal |
+| 2 anmeldung | xlsx | person | GYMTH und OGTS in der Liste; danach GYMTH 0-mal | Liste Kirchberg, OGTS, GYMTH; GYMTH 0-mal |
+| 2 anmeldung | xlsx | name | GYMTH und OGTS in der Liste; danach GYMTH 0-mal | Liste Kirchberg, OGTS, GYMTH; GYMTH 0-mal |
+| 2 anmeldung | xlsx | reversible | GYMTH und OGTS in der Liste; danach GYMTH 0-mal | Liste Kirchberg, OGTS, GYMTH; GYMTH 0-mal |
+| 2 anmeldung | pdf | person | GYMTH und OGTS in der Liste; danach GYMTH 0-mal | Liste Kirchberg, OGTS, GYMTH; GYMTH 0-mal |
+| 2 anmeldung | pdf | name | GYMTH und OGTS in der Liste; danach GYMTH 0-mal | Liste Kirchberg, OGTS, GYMTH; GYMTH 0-mal |
+| 2 anmeldung | pdf | reversible | GYMTH und OGTS in der Liste; danach GYMTH 0-mal | Liste Kirchberg, OGTS, GYMTH; GYMTH 0-mal |
 | 3 sachtext | txt | person | ≤ 5 Wörter, jedes benannt | 3: Pausenverkauf, Klassenleitung, Tannfeld |
 | 4 stilles Speichern | txt | person | Punkt da; nach „Kein Name dabei“ weg; neues Wort -> wieder offen | Punkt da; danach weg; neues Wort offen |
 | 4 stilles Speichern | docx | person | Punkt da; nach „Kein Name dabei“ weg; neues Wort -> wieder offen | Punkt da; danach weg; neues Wort offen |
@@ -183,4 +210,4 @@ Geprüfte Datei: index.html. Nur Chromium, Firefox prüft Easy. Alle Namen erfun
 | 5 Weg-Gleichheit | xlsx | name | übernommen+aus = nie (Name, Einrichtung); „bleibt immer stehen“+zurück = nie | gleich / gleich / gleich |
 | 5 Weg-Gleichheit | xlsx | reversible | übernommen+aus = nie (Name, Einrichtung); „bleibt immer stehen“+zurück = nie | gleich / gleich / gleich |
 
-**Ergebnis: bestanden** (117/117)
+**Ergebnis: bestanden** (141/141)

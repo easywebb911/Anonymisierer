@@ -30,8 +30,11 @@
   "yu"
  ],
  "gnd": {
-  "vornamen": 5765,
-  "nachnamen": 31436,
+  "vornamen": 5697,
+  "nachnamen": 28880,
+  "sammelfrage": 1096,
+  "weggelassen": 1528,
+  "herkunft": 138,
   "haeufigeWoerterVerworfen": 2127
  },
  "locales": {

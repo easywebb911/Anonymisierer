@@ -45,7 +45,8 @@ export const RESTE = [
 ];
 // Soll: Wort -> Knopf
 // Version 2.13.0: „Rautenbach“ und „Sonnleitner“ stehen in der Zusatzliste Namen und werden schon von selbst ersetzt (GONE_213)
-const SOLL = { Kortlang: 'name', Dobbeling: 'name', Tannhofen: 'einr', Lindenblick: 'einr', GYMTH: 'einr', Hallmayer: 'name' };
+const SOLL = { Kortlang: 'name', Dobbeling: 'name', Tannhofen: 'einr', Lindenblick: 'einr', GYMTH: 'einr', Hallmayer: 'name', Kirchberg: 'name' };
+// Version 2.13.1: „Kirchberg“ (Ort und häufiger Name) wird nicht mehr ersetzt und steht in der Sammelfrage
 const GONE_213 = ['Rautenbach', 'Sonnleitner'];
 const ZO = { date: new Date(Date.UTC(2026, 0, 1, 12)), createFolders: false };
 const X = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
@@ -300,7 +301,7 @@ for (const ext of ['txt', 'docx', 'xlsx']) {
   const pts = async () => page.$$eval('#points > li', (l) => l.map((x) => x.innerText.replace(/\s+/g, ' ').trim()));
   const p1 = await pts();
   const pt = p1.find((x) => /Wörter sind noch nicht geprüft\. Ist ein Name dabei\?/.test(x));
-  check(`${ext}: offene Sammelfrage -> Punkt „6 Wörter sind noch nicht geprüft. Ist ein Name dabei?“ mit „Ansehen“`, !!pt && /^6 Wörter/.test(pt) && /Ansehen/.test(pt), pt || p1.join(' | '));
+  check(`${ext}: offene Sammelfrage -> Punkt „${sollKeys.length} Wörter sind noch nicht geprüft. Ist ein Name dabei?“ mit „Ansehen“`, !!pt && pt.startsWith(`${sollKeys.length} Wörter`) && /Ansehen/.test(pt), pt || p1.join(' | '));
   // ohne Häkchen wird nicht gespeichert
   const blocked = await page.isVisible('#ack-all-row') && !(await page.isChecked('#ack-all'));
   check(`${ext}: Speichern braucht das eine Häkchen (Punkt läuft darüber)`, blocked);
@@ -332,7 +333,7 @@ for (const ext of ['txt', 'docx', 'xlsx']) {
   await goTo(page, 'a3');
   await waitCheck(page);
   const p3 = await pts();
-  check(`${ext}: Punkt wieder da`, p3.some((x) => /^7 Wörter sind noch nicht geprüft/.test(x)), p3.find((x) => /geprüft/.test(x)) || p3.join(' | '));
+  check(`${ext}: Punkt wieder da`, p3.some((x) => x.startsWith(`${sollKeys.length + 1} Wörter sind noch nicht geprüft`)), p3.find((x) => /geprüft/.test(x)) || p3.join(' | '));
   await ctx.close();
   table.push(`| 4 stilles Speichern | ${ext} | person | Punkt da; nach „Kein Name dabei“ weg; neues Wort -> wieder offen | ${pt ? 'Punkt da' : 'kein Punkt'}; danach ${p2.some((x) => /geprüft/.test(x)) ? 'noch da' : 'weg'}; neues Wort ${open ? 'offen' : 'NICHT offen'} |`);
 }
@@ -436,6 +437,90 @@ for (const unsureOff of [false, true]) {
   const words = ((await restQ(page)) || { words: [] }).words.map((w) => w.word);
   check(`Ausnahme „Haus Wenzelhof“${unsureOff ? ' (Unsichere Treffer aus)' : ''}: „Wenzelhof“ steht trotzdem in der Liste`, words.includes('Wenzelhof'), words.join(', '));
   await ctx.close();
+}
+log('');
+
+// ---------- 7. Version 2.13.1: Wörter aus GND_ASK (Wort oder Ort und zugleich häufiger Name) ----------
+log('## 7. Zusatzliste: Wörter, die auch Namen sind');
+log('');
+{
+  const { SECTIONS } = await import('./korpus3/korpus3-quelle.mjs');
+  const plain = (t) => t.replace(/[⟦⟧]/g, '');
+  const open = async (text, name, { mode = 'person', unsureOff = false, exc = [] } = {}) => {
+    const f = path.join(outDir, name + '.txt');
+    fs.writeFileSync(f, text + '\n');
+    const { page, ctx } = await newPage();
+    await startAnon(page, mode);
+    if (exc.length) await page.evaluate((e) => { window.__anon.app.state.exceptions.push(...e); }, exc);
+    if (unsureOff) { if (await page.isHidden('#advanced')) await page.click('#tgl-adv'); await page.uncheck('#opt-unsureOn'); }
+    await loadIn(page, f);
+    await goTo(page, 'a2');
+    return { page, ctx };
+  };
+  const list = async (page) => ((await restQ(page)) || { words: [] }).words.map((w) => w.word);
+  const outText = (page) => page.evaluate(async () => (await window.__anon.buildOutput('txt')).text.replace(/^\ufeff/, '').replace(/\r/g, '').trimEnd());
+  const SOLL3 = { liste: ['Binder', 'Rosenberg', 'Brunnhuber'], notiz: ['Hirschfeld', 'Kühne', 'Wunderlich', 'Hartung', 'Yevhen'] };
+  for (const unsureOff of [false, true]) {
+    const sw = unsureOff ? ' (Unsichere Treffer aus)' : '';
+    for (const [sec, soll] of Object.entries(SOLL3)) {
+      const { page, ctx } = await open(plain(SECTIONS[sec]), 'k3-' + sec, { unsureOff });
+      const w = await list(page);
+      check(`Korpus 3 „${sec}“${sw}: Sammelfrage = ${soll.join(', ')}`, w.join() === soll.join(), w.join(', '));
+      await ctx.close();
+    }
+    const T = 'Rückfrage an Binder wegen der Aufsicht.\nDer Binder kommt heute, Binders Zettel fehlt.\nAnwesend: Rosenberg, Binder';
+    {
+      // als Namen übernehmen: überall ersetzt, auch hinter einem Artikel; Rückbau exakt
+      const { page, ctx } = await open(T, 'ask-name', { mode: 'reversible', unsureOff });
+      const w = await list(page);
+      check(`Binder, Binders und Rosenberg in der Liste${sw}, vorher nichts ersetzt`, w.join() === 'Binder,Binders,Rosenberg' && (await outText(page)) === T, w.join(', '));
+      await clickWord(page, 'binder', 'name');
+      const after = await list(page);
+      const { outPath, keyPath } = await exportFile(page, 'txt', 'reversible', 'ask-name');
+      await ctx.close();
+      const t = fs.readFileSync(outPath, 'utf8');
+      check(`„Name“ bei Binder${sw}: überall ersetzt, auch hinter dem Artikel; Rosenberg bleibt in der Liste`, !/Binder/.test(t) && /Rosenberg/.test(t) && after.join() === 'Rosenberg', t.replace(/\s+/g, ' '));
+      const r = await restore(outPath, keyPath);
+      check(`„Name“ bei Binder${sw}: Rückbau exakt`, !!r.bytes && Buffer.from(r.bytes).toString('utf8').replace(/^\ufeff/, '').replace(/\r/g, '').trimEnd() === T, r.verdict);
+    }
+    {
+      const { page, ctx } = await open(T, 'ask-immer', { unsureOff });
+      await clickWord(page, 'binder', 'immer');
+      const st = await page.evaluate(() => window.__anon.app.state.exceptions.slice());
+      const w = await list(page);
+      check(`„bleibt immer stehen“ bei Binder${sw}: Ausnahme, nicht mehr in der Liste, nichts ersetzt`, st.includes('Binder') && w.join() === 'Rosenberg' && (await outText(page)) === T, `${st.join(', ')} / ${w.join(', ')}`);
+      // Zähler beim Speichern
+      await goTo(page, 'a3');
+      await waitCheck(page);
+      const p = await page.$$eval('#points > li', (l) => l.map((x) => x.innerText.replace(/\s+/g, ' ').trim()));
+      check(`Zähler beim Speichern${sw}: 1 Wort offen`, p.some((x) => /^(?:1|Ein) Wort ist noch nicht geprüft/.test(x)), p.join(' | '));
+      await ctx.close();
+    }
+    // abgelehnte oder durch eine Ausnahme geschützte Einrichtung: keines ihrer Wörter aus GND_ASK in der Liste
+    const O = 'Wir besuchen das Gymnasium Kirchberg Tannhofen.';
+    {
+      const { page, ctx } = await open(O, 'ask-nein', { unsureOff });
+      const n = await page.evaluate(() => { const A = window.__anon; const qs = A.questions().filter((q) => q.kind === 'org'); for (const q of qs) A.answer(q, false); return qs.length; });
+      const w = await list(page);
+      check(`Einrichtung mit „Nein“${sw}: Kirchberg nicht in der Liste, alles bleibt stehen`, n === 1 && !w.includes('Kirchberg') && (await outText(page)) === O, `${n} Frage / ${w.join(', ')}`);
+      await ctx.close();
+    }
+    for (const e of ['Gymnasium Kirchberg Tannhofen', 'Tannhofen', 'Kirchberg']) {
+      const { page, ctx } = await open(O, 'ask-ausnahme', { unsureOff, exc: [e] });
+      const w = await list(page);
+      check(`Ausnahme „${e}“${sw}: Kirchberg nicht in der Liste, alles bleibt stehen`, !w.includes('Kirchberg') && (await outText(page)) === O, w.join(', '));
+      await ctx.close();
+    }
+    {
+      // letzte Korrektur aus 2.13.0: Warnpunkt „Hier könnte eine Einrichtung stehen“ nach „Nein“ bei „Winter“
+      const { page, ctx } = await open('Heute gehen wir in den „Winter Mühlbach“ und essen dort.', 'winter', { unsureOff });
+      await page.evaluate(() => { const A = window.__anon; for (const q of A.questions().filter((x) => x.kind === 'word' || x.kind === 'place')) A.answer(q, false); });
+      const p = await page.evaluate(() => JSON.stringify(window.__anon.savePoints()));
+      const t = await outText(page);
+      check(`„Winter Mühlbach“ nach „Nein“${sw}: Warnpunkt bleibt`, /Einrichtung stehen/.test(p) && /Winter Person/.test(t), t);
+      await ctx.close();
+    }
+  }
 }
 log('');
 
