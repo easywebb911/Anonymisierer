@@ -388,7 +388,7 @@ gescannte PDFs ohne Textebene („PDF enthält keinen Text, evtl. gescannt“), 
     - Häufige Nachnamen, die auch Wörter oder Orte sind, stehen in der Sammelfrage („Binder“, „Rosenberg“, „Kühne“, „Wunderlich“, „Hirschfeld“). Direkt hinter einem Artikel oder Ortswort wird ein solches Wort nur gezeigt, wenn es im Dokument noch an anderer Stelle gemerkt ist.
     - Seltene solche Namen (unter 100 Einträgen) findet das Tool nicht, wie in 2.12.1.
     - Orte ab 100 Einträgen („Bonn“, „Bamberg“, „Nürnberg“) erscheinen in der Sammelfrage, wenn kein Ortswort davorsteht.
-    - Hinter Artikel, Begleiter oder Präposition bleibt ein Herkunfts- oder Straßenwort ohne Frage stehen („beim Zeller Dienst“ wäre ein Name). Bitte von Hand markieren.
+    - Hinter Artikel, Begleiter oder Präposition bleibt ein Herkunfts- oder Straßenwort ohne Frage stehen („beim Zeller Dienst“ wäre ein Name). Das gilt auch vor einem Vornamen („Termin mit Zeller Anna“: nur „Anna“ wird ersetzt), wenn kleine Wörter auf -e, -en, -er, -es, -em dazwischenstehen („Das machte Zeller Dienst.“), und über Tabulator oder Zeilenumbruch hinweg. Bitte von Hand markieren.
     - Die Sammelfrage ist seit 2.13.2 etwas länger: Wörter wie „Prüfer“, „Mandel“, „Kegel“ erscheinen, wenn ein Eigenschaftswort davorsteht („Der neue Prüfer“).
     - Wörter mit Einstufung „ersetzen“, die doch gewöhnliche Wörter oder Orte sind, bleiben möglich („Mangold“, „Birnbaum“, „Worms“, „Der Sieber im Labor“). Dagegen hilft ein Klick oder ein Eintrag bei „Ausnahmen“.
 - **Anreden und Titel:** Herr, Frau, Dr., Prof., Dipl.-Ing., Mr., Mrs., Familie … → das folgende großgeschriebene Wort ist ein Name, auch wenn es in keiner Liste steht. Rollen wie „Kollegin“, „Mandant“, „Sohn“ sind schwächere Hinweise.
