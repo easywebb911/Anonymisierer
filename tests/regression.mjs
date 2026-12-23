@@ -39,11 +39,13 @@ const FIXTURES = [['protokoll.txt', ['txt', 'docx']], ['mitarbeiter.csv', ['csv'
 const sha = (b) => crypto.createHash('sha256').update(b).digest('hex');
 
 const browser = await chromium.launch();
-async function outputs(html, file, mode, formats, orgTerms = null, treatFrom = null) {
+async function outputs(html, file, mode, formats, orgTerms = null, treatFrom = null, noGnd = false) {
   const res0 = {};
   const ctx = await browser.newContext();
   const page = await ctx.newPage();
   await page.goto('file://' + html);
+  // Version 2.13.0 (Nachweis): ohne den letzten Schritt „Zusatzliste Namen“
+  if (noGnd) await page.evaluate(() => { window.__anon.app.state.gnd = false; });
   // Version 2.8.0 (Nachweis): von Hand markierte Einrichtungen vor dem Laden setzen
   // (Regel c: Schreibweisen einer gefundenen Einrichtung sind eine Einrichtung -> in der alten Version „zusammenführen“)
   if (orgTerms) {
@@ -82,6 +84,8 @@ async function outputs(html, file, mode, formats, orgTerms = null, treatFrom = n
     res.angOther = r0.hits.filter((x) => !heikel.has(x[2])).map((x) => x[1]);
     res.angHeikel = r0.hits.filter((x) => heikel.has(x[2])).map((x) => x[1]);
   }
+  // Version 2.13.0: Wörter, die der Schritt „Zusatzliste Namen“ ersetzt
+  res.gnd = await page.evaluate(() => { const r = window.__anon.app.result; return r.hits.filter((h) => h.on && h.origin === 'gnd').map((h) => r.fullText.slice(h.s, h.e)); });
   for (const f of formats) {
     res[f] = await page.evaluate(async (fmt) => {
       const o = await window.__anon.buildOutput(fmt);
@@ -176,8 +180,9 @@ let v26Changed = 0;
 let v28Changed = 0;
 let v210Changed = 0;
 let v2111Changed = 0;
+let gndChanged = 0;
 // Seit Version 2.11.1: Vergleich mit 2.11.x und 2.12.x streng (siehe unten)
-const STRICT = /^index-2\.1[12]\.\d+\.html$/.test(path.basename(oldHtml));
+const STRICT = /^index-2\.1[123]\.\d+\.html$/.test(path.basename(oldHtml));
 // Version 2.6.0 (Namensspalten, Anrede am Zeilenende, „von“): Diese Dokumente dürfen sich ändern, alle übrigen nicht
 const CHANGED_260 = {
   'a2-risiko.txt': 'Anrede am Zeilenende: „Liebe Frau⏎Vielen Dank …“ und „Gesprächspartner: Herr⏎Schulleitung“ jetzt ersetzt (unsicher, an); Buchstaben danach verschoben.',
@@ -214,10 +219,27 @@ for (const [file, formats] of FIXTURES) {
           if (ang && otherSame && heikelUnique && shifted) reasons.push(`- ${label}: Nummern nicht heikler Angaben verschoben (nach Umnummern gleich wie 2.11.0): vorher ${[...new Set(a.angOther)].slice(0, 6).join(', ')} … / nachher ${[...new Set(b.angOther)].slice(0, 6).join(', ')} …`);
           ang = ang && otherSame && heikelUnique;
         }
+        // Version 2.13.0 (Zusatzliste Namen): Unterschied nur erlaubt, wenn die neue Version ohne diesen Schritt GENAU die
+        // Ausgabe der alten liefert (bis auf die Kennung), der Schritt hier Wörter ersetzt und in der Ausgabe kein Wort
+        // steht, das die alte ersetzt hat
+        let gnd = false;
+        if (!ok && !kOnly && !ang && b.gnd.length) {
+          if (!b.gndRef) b.gndRef = await outputs(newHtml, file, mode, formats, null, null, true);
+          const c = b.gndRef[f];
+          gnd = c.sha === a[f].sha || (mode === 'reversible' && sameParts(c.parts, a[f].parts));
+          if (gnd && b[f].text !== null && a[f].text !== null) {
+            const ws = (t) => new Set(t.split(/[^\p{L}\p{N}]+/u).filter((w) => w && !/^(?:Person|Vorname|Nachname|Name|Initiale|Einrichtung|NAME|[A-Z]{1,3}\d*s?|\d+)$/.test(w)));
+            const old = ws(a[f].text);
+            const weaker = [...ws(b[f].text)].filter((w) => !old.has(w));
+            if (weaker.length) { gnd = false; reasons.push(`- ${label}: SCHWÄCHER, neu im Klartext: ${weaker.join(', ')}`); }
+          }
+          if (gnd) reasons.push(`- ${label}: zusätzlich ersetzt wegen der Zusatzliste Namen (Version 2.13.0): ${[...new Set(b.gnd)].join(', ')}; ohne diesen Schritt gleich der alten Ausgabe`);
+        }
+        if (gnd) gndChanged++;
         if (ok) same++;
         if (kOnly) onlyKennung++;
         if (ang) v2111Changed++;
-        lines.push(`- ${label}: ${ok ? 'identisch' : kOnly ? 'gleich bis auf die Kennung (Eigenschaft)' : ang ? 'geändert nur in den Nummern der Angaben (Grund unten)' : 'UNTERSCHIEDLICH'} (${a[f].sha.slice(0, 12)} / ${b[f].sha.slice(0, 12)})`);
+        lines.push(`- ${label}: ${ok ? 'identisch' : kOnly ? 'gleich bis auf die Kennung (Eigenschaft)' : ang ? 'geändert nur in den Nummern der Angaben (Grund unten)' : gnd ? 'geändert nur durch die Zusatzliste Namen (Grund unten)' : 'UNTERSCHIEDLICH'} (${a[f].sha.slice(0, 12)} / ${b[f].sha.slice(0, 12)})`);
         if (ang) reasons.push(`- ${label}: nur Nummern der Platzhalter [ANGABE-n] geändert (gleich viele Stellen: ${b[f].angabeAll}); verschiedene Platzhalter vorher ${a[f].angabe}, nachher ${b[f].angabe}. Grund (Version 2.11.1): in heiklen Spalten eigene Nummer je Zelle (${(b.angHeikel || []).length} Zellen, alle verschieden, zuletzt vergeben); nicht heikle Angaben nach Umnummern gleich wie 2.11.0.`);
         continue;
       }
@@ -364,8 +386,8 @@ for (const [file, formats] of FIXTURES) {
   }
 }
 await browser.close();
-const bad = total - same - onlyKennung - altChanged - endingChanged - capsChanged - lowerChanged - v26Changed - v28Changed - v210Changed - v2111Changed;
-const out = [`Regression: ${same} von ${total} Ausgaben byte-identisch, ${onlyKennung} gleich bis auf die Kennung, ${altChanged} nur in Bildbeschreibungen geändert, ${endingChanged} nur durch die Endungsprüfung geändert, ${capsChanged} nur durch GROSS-Formen mit Endung geändert, ${lowerChanged} nur durch kleine Endung hinter dem Platzhalter geändert, ${v26Changed} durch die Regeln von Version 2.6.0 geändert, ${v28Changed} durch die Regeln von Version 2.8.0 geändert, ${v210Changed} durch die Spalten-Behandlung von Version 2.11.0 geändert, ${v2111Changed} nur durch eigene Nummern je Zelle in heiklen Spalten (2.11.1) geändert, ${bad} unterschiedlich (Referenz ${sha(fs.readFileSync(oldHtml)).slice(0, 16)}…, neu ${sha(fs.readFileSync(newHtml)).slice(0, 16)}…)`,
+const bad = total - same - onlyKennung - altChanged - endingChanged - capsChanged - lowerChanged - v26Changed - v28Changed - v210Changed - v2111Changed - gndChanged;
+const out = [`Regression: ${same} von ${total} Ausgaben byte-identisch, ${onlyKennung} gleich bis auf die Kennung, ${altChanged} nur in Bildbeschreibungen geändert, ${endingChanged} nur durch die Endungsprüfung geändert, ${capsChanged} nur durch GROSS-Formen mit Endung geändert, ${lowerChanged} nur durch kleine Endung hinter dem Platzhalter geändert, ${v26Changed} durch die Regeln von Version 2.6.0 geändert, ${v28Changed} durch die Regeln von Version 2.8.0 geändert, ${v210Changed} durch die Spalten-Behandlung von Version 2.11.0 geändert, ${v2111Changed} nur durch eigene Nummern je Zelle in heiklen Spalten (2.11.1) geändert, ${gndChanged} nur durch die Zusatzliste Namen (2.13.0) geändert, ${bad} unterschiedlich (Referenz ${sha(fs.readFileSync(oldHtml)).slice(0, 16)}…, neu ${sha(fs.readFileSync(newHtml)).slice(0, 16)}…)`,
   ...lines, '', reasons.length ? '## Geänderte Ausgaben einzeln mit Grund' : '', ...reasons].join('\n');
 flush();
 console.log(out);

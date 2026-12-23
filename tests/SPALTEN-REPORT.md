@@ -80,12 +80,12 @@ Testdokumente: tests/fixtures-spalten/ (erzeugt mit tests/make-spalten.mjs). Ver
 
 ## 4. Spalte von Hand
 - OK: Schalter „Namen“ an Spalte 1 sichtbar, aus (keine Kopfzeile)
-- OK: Einschalten: Spalte 1 alle sicher – Kirchbichler:S+, Magdalena:S+, Brzęczek:S+, Agnieszka:S+, Huckebein:S+
+- OK: Einschalten: Spalte 1 alle sicher – Kirchbichler:S+, Magdalena:S+, Brzęczek:S+, Agnieszka:S+, Huckebein:S+, Gesine:S+
   - Fragen: 1 → 0 (hier ohne Frage: die Wörter waren vorher gar nicht erkannt)
 - OK: Einschalten: neue Kennung (nach gespeicherter Schlüsseldatei)
 - OK: Einschalten: Häkchen fällt zurück
 - OK: Kopf als Namensspalte gekennzeichnet
-- OK: Ausschalten: Treffer wie ohne Regel – Magdalena:S+, Agnieszka:S+
+- OK: Ausschalten: Treffer wie ohne Regel – Magdalena:S+, Agnieszka:S+, Gesine:S+
 - OK: Erkannte Namensspalte „Nachname“ angehakt
 - OK: Ausgeschaltet: „Brzęczek“ nicht mehr sicher aus der Spalte – Brzęczek:U+
 - OK: Ausgeschaltet: Fragen ändern sich (Spalte „Nachname“) – 2 → 5

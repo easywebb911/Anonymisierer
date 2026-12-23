@@ -1,19 +1,19 @@
 # Testbericht Anonymisierer
 
-Erzeugt mit tests/run-tests.mjs in Chromium (Playwright, headless) gegen index.html (SHA-256 90ae355b525bf2b7…). Alle Testpersonen sind erfunden.
+Erzeugt mit tests/run-tests.mjs in Chromium (Playwright, headless) gegen index.html (SHA-256 1adebad11f1151c6…). Alle Testpersonen sind erfunden.
 
 ## protokoll.txt
 - Laden: Gelesen: protokoll.txt (TXT, 22 Textabschnitte).
-- **Erkannt (automatisch): 22 von 24 Personen vollständig**; Namens-Vorkommen: 65 von 69
-- Nicht (vollständig) erkannt: Ijeoma Uchendu [nigerianisch (selten)] – übrig: Ijeoma, Uchendu; Xiong Wenjie [chinesisch (Pinyin, selten)] – übrig: Xiong, Wenjie
+- **Erkannt (automatisch): 23 von 24 Personen vollständig**; Namens-Vorkommen: 67 von 69
+- Nicht (vollständig) erkannt: Ijeoma Uchendu [nigerianisch (selten)] – übrig: Ijeoma, Uchendu
 - Fehltreffer (aktiv, kein Name bzw. Falle): 1 – Bill (Falle)
 - Fallen im Text: 13, davon als unsicher markiert aber AUS (richtig stehen gelassen): 11
-- Personen in der Prüfansicht: 33; Treffer gesamt: 55 (sicher 40, unsicher 15)
+- Personen in der Prüfansicht: 35; Treffer gesamt: 57 (sicher 42, unsicher 15)
 - Schlusscheck vor Nacharbeit hat den Export BLOCKIERT („Schlusscheck-Funde mit dem Häkchen bestätigt“). Fundstellen: „Mai“ steht noch in: Zeile 10 bestätigter Name · „…(Leitung: Person U) bietet ab Mai wieder Suppe an. Auf dem Tisc…“ Ersetzen. Nach Bestätigung exportiert.
 - Export (.txt) vor Nacharbeit: Status „Gespeichert: anonymisiert_text.txt – mit bestätigten Restfunden.“
-  - Unabhängige Nachprüfung der Ausgabedatei: 4 Klarnamen-Vorkommen übrig (Ijeoma, Uchendu, Xiong, Wenjie)
+  - Unabhängige Nachprüfung der Ausgabedatei: 2 Klarnamen-Vorkommen übrig (Ijeoma, Uchendu)
   - Manuell per Antippen markiert: „Ijeoma“ (über die Oberfläche)
-  - Weitere manuell markiert: Uchendu, Xiong, Wenjie
+  - Weitere manuell markiert: Uchendu
   - Nach manuellem Markieren: 69 von 69 Vorkommen abgedeckt
   - Schlusscheck nach Nacharbeit blockierte zunächst; Fundstellen: „Mai“ steht noch in: Zeile 10 bestätigter Name · „…(Leitung: Person U) bietet ab Mai wieder Suppe an. Auf dem Tisc…“ Ersetzen
   - Export nach Nacharbeit: Status „Gespeichert: anonymisiert_text.txt – mit bestätigten Restfunden.“; unabhängige Nachprüfung: 0 Klarnamen-Vorkommen übrig
@@ -33,16 +33,16 @@ Erzeugt mit tests/run-tests.mjs in Chromium (Playwright, headless) gegen index.h
 
 ## protokoll.docx
 - Laden: Gelesen: protokoll.docx (DOCX, 35 Textabschnitte).
-- **Erkannt (automatisch): 22 von 24 Personen vollständig**; Namens-Vorkommen: 88 von 92
-- Nicht (vollständig) erkannt: Ijeoma Uchendu [nigerianisch (selten)] – übrig: Ijeoma, Uchendu; Xiong Wenjie [chinesisch (Pinyin, selten)] – übrig: Xiong, Wenjie
+- **Erkannt (automatisch): 23 von 24 Personen vollständig**; Namens-Vorkommen: 90 von 92
+- Nicht (vollständig) erkannt: Ijeoma Uchendu [nigerianisch (selten)] – übrig: Ijeoma, Uchendu
 - Fehltreffer (aktiv, kein Name bzw. Falle): 3 – Bill (Falle), Name, Kasse
 - Fallen im Text: 14, davon als unsicher markiert aber AUS (richtig stehen gelassen): 12
-- Personen in der Prüfansicht: 35; Treffer gesamt: 70 (sicher 52, unsicher 18)
+- Personen in der Prüfansicht: 37; Treffer gesamt: 72 (sicher 54, unsicher 18)
 - Schlusscheck vor Nacharbeit hat den Export BLOCKIERT („Schlusscheck-Funde mit dem Häkchen bestätigt“). Fundstellen: „Mai“ steht noch in: Text bestätigter Name · „…(Leitung: Person U) bietet ab Mai wieder Suppe an. Auf dem Tisc…“ Ersetzen. Nach Bestätigung exportiert.
 - Export (.docx) vor Nacharbeit: Status „Gespeichert: anonymisiert_dokument.docx – mit bestätigten Restfunden.“
-  - Unabhängige Nachprüfung der Ausgabedatei: 4 Klarnamen-Vorkommen übrig (Ijeoma, Uchendu, Xiong, Wenjie)
+  - Unabhängige Nachprüfung der Ausgabedatei: 2 Klarnamen-Vorkommen übrig (Ijeoma, Uchendu)
   - Manuell per Antippen markiert: „Ijeoma“ (über die Oberfläche)
-  - Weitere manuell markiert: Uchendu, Xiong, Wenjie
+  - Weitere manuell markiert: Uchendu
   - Nach manuellem Markieren: 92 von 92 Vorkommen abgedeckt
   - Schlusscheck nach Nacharbeit blockierte zunächst; Fundstellen: „Mai“ steht noch in: Text bestätigter Name · „…(Leitung: Person U) bietet ab Mai wieder Suppe an. Auf dem Tisc…“ Ersetzen
   - Export nach Nacharbeit: Status „Gespeichert: anonymisiert_dokument.docx – mit bestätigten Restfunden.“; unabhängige Nachprüfung: 0 Klarnamen-Vorkommen übrig
@@ -65,16 +65,16 @@ Erzeugt mit tests/run-tests.mjs in Chromium (Playwright, headless) gegen index.h
 
 ## protokoll.pdf
 - Laden: Gelesen: protokoll.pdf (PDF, 1 Textabschnitte).
-- **Erkannt (automatisch): 22 von 24 Personen vollständig**; Namens-Vorkommen: 83 von 87
-- Nicht (vollständig) erkannt: Ijeoma Uchendu [nigerianisch (selten)] – übrig: Ijeoma, Uchendu; Xiong Wenjie [chinesisch (Pinyin, selten)] – übrig: Xiong, Wenjie
+- **Erkannt (automatisch): 23 von 24 Personen vollständig**; Namens-Vorkommen: 85 von 87
+- Nicht (vollständig) erkannt: Ijeoma Uchendu [nigerianisch (selten)] – übrig: Ijeoma, Uchendu
 - Fehltreffer (aktiv, kein Name bzw. Falle): 3 – Bill (Falle), Name, Kasse
 - Fallen im Text: 13, davon als unsicher markiert aber AUS (richtig stehen gelassen): 11
-- Personen in der Prüfansicht: 37; Treffer gesamt: 68 (sicher 50, unsicher 18)
+- Personen in der Prüfansicht: 39; Treffer gesamt: 70 (sicher 52, unsicher 18)
 - Schlusscheck vor Nacharbeit hat den Export BLOCKIERT („Schlusscheck-Funde mit dem Häkchen bestätigt“). Fundstellen: „Mai“ steht noch in: Seite 1 bestätigter Name · „…(Leitung: Person U) bietet ab Mai wieder Suppe an. Auf dem Tisc…“ Ersetzen. Nach Bestätigung exportiert.
 - Export (.docx) vor Nacharbeit: Status „Gespeichert: anonymisiert_dokument.docx – mit bestätigten Restfunden.“
-  - Unabhängige Nachprüfung der Ausgabedatei: 4 Klarnamen-Vorkommen übrig (Ijeoma, Uchendu, Xiong, Wenjie)
+  - Unabhängige Nachprüfung der Ausgabedatei: 2 Klarnamen-Vorkommen übrig (Ijeoma, Uchendu)
   - Manuell per Antippen markiert: „Ijeoma“ (über die Oberfläche)
-  - Weitere manuell markiert: Uchendu, Xiong, Wenjie
+  - Weitere manuell markiert: Uchendu
   - Nach manuellem Markieren: 87 von 87 Vorkommen abgedeckt
   - Schlusscheck nach Nacharbeit blockierte zunächst; Fundstellen: „Mai“ steht noch in: Seite 1 bestätigter Name · „…(Leitung: Person U) bietet ab Mai wieder Suppe an. Auf dem Tisc…“ Ersetzen
   - Export nach Nacharbeit: Status „Gespeichert: anonymisiert_dokument.docx – mit bestätigten Restfunden.“; unabhängige Nachprüfung: 0 Klarnamen-Vorkommen übrig
@@ -110,11 +110,11 @@ Erzeugt mit tests/run-tests.mjs in Chromium (Playwright, headless) gegen index.h
 - Vorschaubild/Thumbnail vorhanden nachher: nein
 
 ## Determinismus (Doppellauf)
-- protokoll.txt: Lauf 1 a29844c8bb3ee675 / Lauf 2 a29844c8bb3ee675; Pseudonym-Zuordnung 0e36160d38ce70ac / 0e36160d38ce70ac → identisch
+- protokoll.txt: Lauf 1 1b7ffdb844627b4b / Lauf 2 1b7ffdb844627b4b; Pseudonym-Zuordnung 2129850f94d9e125 / 2129850f94d9e125 → identisch
 - mitarbeiter.csv: Lauf 1 e3a294273606c10a / Lauf 2 e3a294273606c10a; Pseudonym-Zuordnung 607baaa1ff5d80b4 / 607baaa1ff5d80b4 → identisch
-- protokoll.docx: Lauf 1 7e6750cbd126603f / Lauf 2 7e6750cbd126603f; Pseudonym-Zuordnung e86fa7d93e8f4d7a / e86fa7d93e8f4d7a → identisch
+- protokoll.docx: Lauf 1 8f2815a219f67f8b / Lauf 2 8f2815a219f67f8b; Pseudonym-Zuordnung 5456d502bed16945 / 5456d502bed16945 → identisch
 - mitarbeiter.xlsx: Lauf 1 207b750c716d655c / Lauf 2 207b750c716d655c; Pseudonym-Zuordnung e5035a6bc2eaa5bb / e5035a6bc2eaa5bb → identisch
-- protokoll.pdf: Lauf 1 3a3977dfea99ec6d / Lauf 2 3a3977dfea99ec6d; Pseudonym-Zuordnung 074aa110b73adf3a / 074aa110b73adf3a → identisch
+- protokoll.pdf: Lauf 1 6bac94b8265ce4a8 / Lauf 2 6bac94b8265ce4a8; Pseudonym-Zuordnung 4e51f2ade380fd21 / 4e51f2ade380fd21 → identisch
 
 ## Nicht unterstützte Dateien (müssen klar abgelehnt werden)
 - gescannt.pdf: „PDF enthält keinen Text, evtl. gescannt. Gescannte PDFs (Bilder) werden nicht unterstützt.“ – Prüfen nicht erreichbar („Weiter zum Prüfen“ gesperrt, kein Teilergebnis)
@@ -135,10 +135,10 @@ Erzeugt mit tests/run-tests.mjs in Chromium (Playwright, headless) gegen index.h
 - Nach „Merkliste löschen“: localStorage 0 Einträge
 
 ## Größe/Geschwindigkeit (Desktop-Chromium, headless)
-- TXT 1 MB: Laden+Analyse 2.0 s, Export+Schlusscheck 3.0 s, JS-Speicher ca. 65 MB – Gelesen: gross.txt (TXT, 13289 Textabschnitte).
-- TXT 5 MB: Laden+Analyse 6.3 s, Export+Schlusscheck 14.4 s, JS-Speicher ca. 159 MB – Gelesen: gross.txt (TXT, 66419 Textabschnitte).
-- TXT 10 MB: Laden+Analyse 13.1 s, Export+Schlusscheck 32.8 s, JS-Speicher ca. 415 MB – Gelesen: gross.txt (TXT, 132815 Textabschnitte).
-- XLSX mit 20 000 Zeilen × 4 Spalten (0.5 MB gepackt): Laden+Analyse 6.3 s, Export+Schlusscheck 4.3 s, JS-Speicher ca. 190 MB – Gelesen: gross.xlsx (XLSX, 60052 Textabschnitte).
+- TXT 1 MB: Laden+Analyse 3.4 s, Export+Schlusscheck 5.1 s, JS-Speicher ca. 73 MB – Gelesen: gross.txt (TXT, 13289 Textabschnitte).
+- TXT 5 MB: Laden+Analyse 11.0 s, Export+Schlusscheck 27.2 s, JS-Speicher ca. 228 MB – Gelesen: gross.txt (TXT, 66419 Textabschnitte).
+- TXT 10 MB: Laden+Analyse 22.1 s, Export+Schlusscheck 72.4 s, JS-Speicher ca. 273 MB – Gelesen: gross.txt (TXT, 132815 Textabschnitte).
+- XLSX mit 20 000 Zeilen × 4 Spalten (0.5 MB gepackt): Laden+Analyse 14.6 s, Export+Schlusscheck 9.6 s, JS-Speicher ca. 179 MB – Gelesen: gross.xlsx (XLSX, 60052 Textabschnitte).
 
 ## Netzwerkzugriffe während aller Tests
 - Anfragen gesamt: 23; davon nicht lokal (http/https/ws …): 0

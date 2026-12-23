@@ -317,6 +317,44 @@ function isCalendarWord(toks, k) {
   return CALENDAR_ABBR.has(key) && toks[k + 1] && toks[k + 1].t === '.' && toks[k + 1].s === tk.e;
 }
 
+// ---------- Version 2.13.0: Zusatzliste Namen (GND) ----------
+// Schlüssel in der Zusatzliste: das ganze Wort oder (Genitiv) das Wort ohne „s“ am Ende. Keine anderen Endungen.
+function gndKey(word) {
+  const key = fold(word);
+  if (lex.inGnd(key)) return { key, suffix: '' };
+  if (word.length >= 5 && /[^sßxz]s$/iu.test(word) && word.endsWith('s')) {
+    const stem = fold(word.slice(0, -1));
+    if (lex.inGnd(stem)) return { key: stem, suffix: 's' };
+  }
+  return null;
+}
+function gndRule(units, unitToks, covered, tokHit, hits, exceptions, overrides, resolve) {
+  // Einrichtung vom Nutzer ausgeschaltet („Nein“ oder abgewählt) oder gefunden, aber nicht ersetzt („Unsichere Treffer“
+  // aus, die Frage dazu gibt es weiterhin): Ihre Wörter bleiben stehen wie in 2.12.1, nie wird nur ein Teil ersetzt
+  const refused = hits.filter((h) => h.type === 'org' && h.released).map((h) => [h.s, h.e]);
+  for (const [k, on] of Object.entries(overrides)) {
+    const m = on === false && k.match(/^o(\d+):(\d+)$/);
+    if (m) refused.push([Number(m[1]), Number(m[2])]);
+  }
+  units.forEach((u, ui) => {
+    const toks = unitToks[ui];
+    toks.forEach((tk, k) => {
+      if (!tk.word || !tk.cap || covered[ui][k]) return;
+      const g = gndKey(tk.t);
+      if (!g) return;
+      if (lex.isStopWord(tk.t) || lex.PARTICLES.has(tk.t.toLowerCase()) || isCalendarWord(toks, k)) return;
+      if ([fold(tk.t), g.key].some((x) => exceptions.has(x) || lex.isTitle(x) || lex.inLists(x) || lex.isAmbiguous(x))) return;
+      if (refused.some(([a, b]) => tk.s < b && tk.e > a)) return;
+      const own = 'S|' + g.key;
+      const h = { s: tk.s, e: tk.e, type: 'person', cert: 'sicher', origin: 'gnd', unit: ui, suffix: g.suffix, origEntity: own, entity: resolve(own),
+        comps: [{ type: 'W', s: tk.s, e: tk.e, key: g.key }] };
+      hits.push(h);
+      covered[ui][k] = true;
+      tokHit[ui][k] = h;
+    });
+  });
+}
+
 function letterFor(n) {
   let s = '';
   n += 1;
@@ -690,6 +728,11 @@ export function analyze(units, state, extra = {}) {
       covered[ui][k] = true;
     });
   });
+
+  // 6b) Version 2.13.0: Zusatzliste Namen (GND) als letzter Schritt, nur für Wörter, die bis hier frei sind. Nicht in der
+  // inneren Rechnung für die Grenzen der Einrichtungen (safe() oben), sonst schnitten diese Namen Einrichtungen ab.
+  // (st.gnd === false nur für den Nachweis in regression.mjs und spaltenwahl-test.mjs: ohne diesen Schritt wie 2.12.1)
+  if (!extra.noAutoOrgs && st.gnd !== false) gndRule(units, unitToks, covered, tokHit, hits, exceptions, st.overrides || {}, resolve);
 
   // Version 2.10.0: Spalten mit Behandlung „ganz ersetzen“ (nach allen Regeln und der Übertragung)
   columnWholeHits(units, unitStarts, hits, ganzUnits, st.settings.mode === MODE_REVERSIBLE);

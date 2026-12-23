@@ -18,7 +18,9 @@ import { fileURLToPath } from 'node:url';
 import os from 'node:os';
 import { execFileSync } from 'node:child_process';
 import JSZip from 'jszip';
-import { isPureHeaderCell } from '../src/core/detect.js';
+import { isPureHeaderCell, tokenize } from '../src/core/detect.js';
+import { inGnd } from '../src/core/lexicon.js';
+import { fold } from '../src/core/fold.js';
 import { startAnon, loadIn, goTo, ackPoints, saveKey, exportWithAck, rbConfirm, savePoints, waitCheck } from './ui-helpers.mjs';
 import { FXW, HEADERS, EXPECT, EXPECT_MAIN, GUARDIAN_CASES, makeAll } from './make-spaltenwahl.mjs';
 
@@ -532,11 +534,15 @@ for (const f of ['stammdaten.xlsx', 'stammdaten.csv']) {
   check(`${f}: Schalter „Seltene Werte“ aus: der seltene Wert „d“ (Geschlecht) bleibt lesbar`, ro.some((r) => r[ixD] === 'd'));
   // alle Spalten „wie bisher“ und Schalter „Seltene Werte“ aus = Ausgabe von main (2.10.0); Unterschiede nur in der
   // Kopfzeile (reine Kopf-Zellen, seit 2.11.0 nie ersetzt) wären begründet (hier: keine erwartet)
-  const allOld = await bytesOf(path.join(FXW, f), 'person', async (page) => {
+  // Version 2.13.0: zweimal gemessen: ohne die Zusatzliste Namen (state.gnd = false, nur Nachweis) genau wie main; mit ihr
+  // nirgends schwächer, Unterschiede nur zusätzlich ersetzte Wörter der Zusatzliste
+  const allBisher = (gnd) => bytesOf(path.join(FXW, f), 'person', async (page) => {
     if (await page.isVisible('#col-change')) await page.click('#col-change');
-    await page.evaluate(async () => { const A = window.__anon; A.app.state.colRare = false; for (const c of A.app.result.colPlan) A.app.state.colTreat[c.id] = 'bisher'; await A.applyColumns(); });
+    await page.evaluate(async (g) => { const A = window.__anon; A.app.state.colRare = false; if (!g) A.app.state.gnd = false; for (const c of A.app.result.colPlan) A.app.state.colTreat[c.id] = 'bisher'; await A.applyColumns(); }, gnd);
     await page.click('#col-ok');
   });
+  const allOld = await allBisher(false);
+  const allNew = await allBisher(true);
   const main = await bytesOf(path.join(FXW, f), 'person', async (page) => {
     await page.evaluate(async () => { const A = window.__anon; for (const c of A.app.result.colPlan) A.app.state.colTreat[c.id] = 'bisher'; await A.applyColumns(); });
     if (await page.$('#col-ok')) await page.click('#col-ok');
@@ -547,9 +553,19 @@ for (const f of ['stammdaten.xlsx', 'stammdaten.csv']) {
   const body = async (buf) => { const q = path.join(outDir, `cmp-${++seq}-${f}`); fs.writeFileSync(q, buf); return (await outRows(q)).slice(1).flat(); };
   const bo = await body(allOld);
   const bm = await body(main);
+  const bn = await body(allNew);
   const headOld = (await outRows(await (async () => { const q = path.join(outDir, `cmph-${++seq}-${f}`); fs.writeFileSync(q, allOld); return q; })()))[0];
   const same = JSON.stringify(canon(bo)) === JSON.stringify(canon(bm));
-  check(`${f}: alle Spalten „wie bisher“, „Seltene Werte“ aus = main mit allen Spalten „wie bisher“ (ohne Kopfzeile, Buchstaben neu gezählt), Kopfzeile unverändert`, same && headOld.join('|') === HEADERS.join('|'));
+  check(`${f}: alle Spalten „wie bisher“, „Seltene Werte“ aus = main mit allen Spalten „wie bisher“ (ohne Zusatzliste Namen, ohne Kopfzeile, Buchstaben neu gezählt), Kopfzeile unverändert`, same && headOld.join('|') === HEADERS.join('|'));
+  // je Zelle: Wörter im Klartext (ohne Platzhalter)
+  const plain = (t) => tokenize(String(t).replace(/(Person|Einrichtung) [A-Z]{1,3}s?(?![\p{L}\p{N}])|\[[A-Z-]+\]/gu, ' ')).filter((x) => x.word).map((x) => x.t);
+  const minus = (a, b) => { const r = [...b]; return a.filter((w) => { const i = r.indexOf(w); if (i < 0) return true; r.splice(i, 1); return false; }); };
+  const weaker = [];
+  const extra = [];
+  bn.forEach((c, i) => { weaker.push(...minus(plain(c), plain(bm[i]))); extra.push(...minus(plain(bm[i]), plain(c))); });
+  const foreign = extra.filter((w) => !inGnd(fold(w)) && !(w.endsWith('s') && inGnd(fold(w.slice(0, -1)))));
+  check(`${f}: dasselbe mit Zusatzliste Namen: nirgends schwächer als main; Unterschiede nur zusätzlich ersetzte Wörter der Zusatzliste (${extra.length}: ${[...new Set(extra)].join(', ')})`,
+    bn.length === bm.length && !weaker.length && !foreign.length, `schwächer: ${weaker.join(', ') || '–'}; nicht aus der Zusatzliste: ${foreign.join(', ') || '–'}`);
 }
 
 // ---------- 6. Kein stilles Speichern; Formel und verbundene Zellen ----------

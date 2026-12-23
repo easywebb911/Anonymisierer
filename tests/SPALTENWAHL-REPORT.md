@@ -204,11 +204,13 @@ Schlüsseldatei (Excel): Format-Version 3, 1607 Platzhalter (Name 369, Datum 55,
 - OK: stammdaten.xlsx: „Erläuterung“ auf „wie bisher“, „Nachname“ auf „ganz ersetzen“ und beide zurück = nie umgestellt (byte-gleich)
 - OK: stammdaten.xlsx: Schalter „Seltene Werte“ aus und wieder an = nie umgeschaltet (byte-gleich)
 - OK: stammdaten.xlsx: Schalter „Seltene Werte“ aus: der seltene Wert „d“ (Geschlecht) bleibt lesbar
-- OK: stammdaten.xlsx: alle Spalten „wie bisher“, „Seltene Werte“ aus = main mit allen Spalten „wie bisher“ (ohne Kopfzeile, Buchstaben neu gezählt), Kopfzeile unverändert
+- OK: stammdaten.xlsx: alle Spalten „wie bisher“, „Seltene Werte“ aus = main mit allen Spalten „wie bisher“ (ohne Zusatzliste Namen, ohne Kopfzeile, Buchstaben neu gezählt), Kopfzeile unverändert
+- OK: stammdaten.xlsx: dasselbe mit Zusatzliste Namen: nirgends schwächer als main; Unterschiede nur zusätzlich ersetzte Wörter der Zusatzliste (76: Mühlbach, Kirchberg, Gesche, Durban, Hinnerk, Áine, Niamh, Cathal, Lagos, Thees) – schwächer: –; nicht aus der Zusatzliste: –
 - OK: stammdaten.csv: „Erläuterung“ auf „wie bisher“, „Nachname“ auf „ganz ersetzen“ und beide zurück = nie umgestellt (byte-gleich)
 - OK: stammdaten.csv: Schalter „Seltene Werte“ aus und wieder an = nie umgeschaltet (byte-gleich)
 - OK: stammdaten.csv: Schalter „Seltene Werte“ aus: der seltene Wert „d“ (Geschlecht) bleibt lesbar
-- OK: stammdaten.csv: alle Spalten „wie bisher“, „Seltene Werte“ aus = main mit allen Spalten „wie bisher“ (ohne Kopfzeile, Buchstaben neu gezählt), Kopfzeile unverändert
+- OK: stammdaten.csv: alle Spalten „wie bisher“, „Seltene Werte“ aus = main mit allen Spalten „wie bisher“ (ohne Zusatzliste Namen, ohne Kopfzeile, Buchstaben neu gezählt), Kopfzeile unverändert
+- OK: stammdaten.csv: dasselbe mit Zusatzliste Namen: nirgends schwächer als main; Unterschiede nur zusätzlich ersetzte Wörter der Zusatzliste (83: Mühlbach, Kirchberg, Gesche, Durban, Quaas, Hinnerk, Áine, Niamh, Cathal, Lagos, Pfannkuch, Grünewald, Bauknecht, Thees, Wendrich) – schwächer: –; nicht aus der Zusatzliste: –
 
 ## 6. Kein stilles Speichern, Formeln und verbundene Zellen
 - OK: Übersicht nicht bestätigt: Punkt „Die Spalten sind noch nicht geprüft“ mit Knopf „Ansehen“ – Die Spalten sind noch nicht geprüft. Im Moment gilt die Auswahl in der Übersicht „Spalten“. Ansehen
@@ -252,7 +254,7 @@ Schlüsseldatei (Excel): Format-Version 3, 1607 Platzhalter (Name 369, Datum 55,
 - OK: g-p5.xlsx, reversible: Überschriften Nachname, Vorname bleiben stehen
 - OK: g-p5.xlsx, reversible: Rückbau ergibt das Original – passend
 - OK: g-p1.csv, person: nirgends schwächer als main
-- g-p1.csv, Person A: Zeile 1 gleich: main „Person A;Person B;Raum 12;Termin 3“ / jetzt „Person A;Person B;Raum 12;Termin 3“
+- g-p1.csv, Person A: Zeile 1 gleich: main „Person A;Person B;Raum 12;Termin 3“ / jetzt „Person A;Person B;Raum 12;Termin 3“; Zeile 2: main „Brandauer;Hilde;Raum 14;Termin 4“ / jetzt „Person C;Hilde;Raum 14;Termin 4“; Zeile 3: main „Liebknecht;Ottmar;Raum 15;Termin 5“ / jetzt „Person D;Person E;Raum 15;Termin 5“
 - OK: g-p1.csv, person, „Unsichere Treffer“ aus: nirgends schwächer als main
 - OK: g-p1.csv, reversible: nirgends schwächer als main
 - OK: g-p1.csv, reversible: Rückbau ergibt das Original – passend
@@ -309,7 +311,7 @@ Schlüsseldatei (Excel): Format-Version 3, 1607 Platzhalter (Name 369, Datum 55,
 - OK: g-c.xlsx, reversible: Überschriften Name bleiben stehen
 - OK: g-c.xlsx, reversible: Rückbau ergibt das Original – passend
 - OK: g-zweig.csv, person: nirgends schwächer als main
-- g-zweig.csv, Person A: Zeile 1 gleich: main „Zweig;Ottmar;Klasse 5a“ / jetzt „Zweig;Ottmar;Klasse 5a“
+- g-zweig.csv, Person A: Zeile 1: main „Zweig;Ottmar;Klasse 5a“ / jetzt „Zweig;Person A;Klasse 5a“; Zeile 2: main „Person A;Person B;Klasse 5b“ / jetzt „Person B;Person C;Klasse 5b“; Zeile 3: main „Vater;Person C;Klasse 6a“ / jetzt „Vater;Person D;Klasse 6a“; Zeile 4: main „Kranich;Person D;Klasse 6b“ / jetzt „Person E;Person F;Klasse 6b“
 - OK: g-zweig.csv, person, „Unsichere Treffer“ aus: nirgends schwächer als main
 - OK: g-zweig.csv, reversible: nirgends schwächer als main
 - OK: g-zweig.csv, reversible: Rückbau ergibt das Original – passend
@@ -327,8 +329,10 @@ Schlüsseldatei (Excel): Format-Version 3, 1607 Platzhalter (Name 369, Datum 55,
 - fixtures-spaltenwahl/g-p1.xlsx: 2 Kopf-Zelle(n) geprüft und ersetzt: „Kowalczyk“, „Bernd“
 - fixtures-spaltenwahl/g-p2.csv: 2 Kopf-Zelle(n) geprüft und ersetzt: „Frau Kowalczyk“, „Herr Brandauer“
 - fixtures-spaltenwahl/g-p2.xlsx: 2 Kopf-Zelle(n) geprüft und ersetzt: „Frau Kowalczyk“, „Herr Brandauer“
+- fixtures-spaltenwahl/g-zweig.csv: 1 Kopf-Zelle(n) geprüft und ersetzt: „Ottmar“
+- fixtures-spaltenwahl/g-zweig.xlsx: 1 Kopf-Zelle(n) geprüft und ersetzt: „Ottmar“
 - fixtures/mitarbeiter.xlsx: 1 Kopf-Zelle(n) geprüft und ersetzt: „Notizen zu Mehmet Yılmaz“
-- Summe: 13 ersetzte Kopf-Zellen in 37 Dateien
+- Summe: 15 ersetzte Kopf-Zellen in 37 Dateien
 - OK: Kopf-Zellen: keine Zelle aus reinen Spaltenkopf-Wörtern wird ersetzt (jede ersetzte Kopf-Zelle steht oben einzeln)
 
 ## Merkliste: Wahl je Überschrift
@@ -437,4 +441,4 @@ Schlüsseldatei (Excel): Format-Version 3, 1607 Platzhalter (Name 369, Datum 55,
 
 - OK: 0 Anfragen nach außen (alle Seiten dieses Laufs)
 
-Ergebnis: 210 von 210 Prüfungen bestanden
+Ergebnis: 212 von 212 Prüfungen bestanden

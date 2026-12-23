@@ -217,17 +217,19 @@ log('');
 // ---------- 3. Ohne Bedienung byte-gleich ----------
 log('## 3. Ohne Bedienung byte-gleich zu Version 2.4.1 (alle Testdokumente, alle Modi, alle Formate, Schlüsseldatei)');
 const FORMATS = { txt: ['txt', 'docx'], csv: ['csv', 'txt', 'docx'], docx: ['docx', 'txt'], xlsx: ['xlsx', 'txt'], pdf: ['txt', 'docx'] };
-async function outputs(html, file, mode, manual, groups = null, allBisher = false, headOff = null) {
+async function outputs(html, file, mode, manual, groups = null, allBisher = false, headOff = null, noGnd = false) {
   const { page, ctx } = await newPage(html);
   // Version 2.8.0 (Nachweis): gefundene Einrichtungen der neuen Version als von Hand markiert vorgeben, ihre Schreibweisen
   // zusammenführen (Regel c)
   const merges = {};
   for (const g of groups || []) for (const t of g.slice(1)) merges[orgTermTokens(t).key] = orgTermTokens(g[0]).key;
-  const res = await page.evaluate(async ([b, n, m, man, F, terms, mg, ab, ho]) => {
+  const res = await page.evaluate(async ([b, n, m, man, F, terms, mg, ab, ho, ng]) => {
     const A = window.__anon;
     A.app.state.settings.mode = m;
     // Version 2.11.0 (Nachweis): Kopfzeile wie 2.10.0 (Schutz der reinen Kopf-Zellen aus)
     if (ho) A.app.state.headKeep = false;
+    // Version 2.13.0 (Nachweis): ohne den letzten Schritt „Zusatzliste Namen“
+    if (ng) A.app.state.gnd = false;
     A.app.state.manualTerms = man;
     if (terms.length) A.app.state.orgTerms = terms;
     try { await A.openBytes(new Uint8Array(b), n); } catch (e) { return { err: e.message }; }
@@ -243,8 +245,9 @@ async function outputs(html, file, mode, manual, groups = null, allBisher = fals
     const head = r && r.headOnly ? [...r.headOnly] : [];
     // im Nachweis: Kopf-Zellen (aus dem Lauf ohne Nachweis), die ohne den Schutz ersetzt würden
     const headHit = ho ? [...new Set(r.hits.filter((h) => h.on !== false && ho.includes(h.unit)).map((h) => A.app.doc.units[h.unit].text))] : [];
-    return { o, kind: A.app.doc.kind, groups, cols, head, headHit };
-  }, [[...fs.readFileSync(file)], path.basename(file), mode, manual, FORMATS, (groups || []).flat(), merges, allBisher, headOff]);
+    const gnd = [...new Set(r.hits.filter((h) => h.on && h.origin === 'gnd').map((h) => r.fullText.slice(h.s, h.e)))];
+    return { o, kind: A.app.doc.kind, groups, cols, head, headHit, gnd };
+  }, [[...fs.readFileSync(file)], path.basename(file), mode, manual, FORMATS, (groups || []).flat(), merges, allBisher, headOff, noGnd]);
   let key = null;
   if (mode === 'reversible' && !res.err) {
     await page.evaluate(() => window.__anon.show('a3'));
@@ -267,25 +270,37 @@ const v210 = []; // Version 2.10.0: Änderung allein durch die Spalten-Behandlun
 const v210cols = new Map();
 const v211 = []; // Version 2.11.0: Änderung allein durch den Schutz reiner Kopf-Zellen (nachgewiesen, siehe oben)
 const v211cells = new Map();
+// Version 2.13.0: Ersetzt der Schritt „Zusatzliste Namen“ in einem Dokument Wörter, wird die neue Version OHNE diesen Schritt
+// mit der alten verglichen (alle Nachweise unten unverändert). Dann stammt jeder weitere Unterschied allein von ihm; dass er
+// nichts schwächer macht, prüft tests/schwaecher-test.mjs.
+const v213 = [];
+const v213words = new Map();
 for (const [file, manual] of allFiles) {
   for (const mode of ['person', 'name', 'reversible']) {
     const a = await outputs(oldHtml, file, mode, manual);
-    const b = await outputs(newHtml, file, mode, manual);
+    const full = await outputs(newHtml, file, mode, manual);
+    const ng = !full.err && full.gnd.length > 0;
+    const b = ng ? await outputs(newHtml, file, mode, manual, null, false, null, true) : full;
     if (a.err || b.err) { if (a.err !== b.err) diffs.push(`${path.basename(file)} ${mode}: Fehler ${a.err} / ${b.err}`); continue; }
     // Nachweis 2.8.0: die alte Version mit den gefundenen Einrichtungen als von Hand markiert (zusammengeführt)
     let c = null;
     const ref = async () => { if (!c) c = await outputs(oldHtml, file, mode, manual, b.groups); return c; };
     let cb = null;
-    const bisher = async () => { if (!cb) cb = await outputs(newHtml, file, mode, manual, null, true); return cb; };
+    const bisher = async () => { if (!cb) cb = await outputs(newHtml, file, mode, manual, null, true, null, ng); return cb; };
     // beides zusammen (gefundene Einrichtungen 2.8.0 und Spalten-Behandlung 2.10.0): alle Spalten „wie bisher“ = Vorversion
     // mit den dann gefundenen Einrichtungen als von Hand markiert
     let cr = null;
     // Version 2.11.0: alle Spalten „wie bisher“ und Kopfzeile wie 2.10.0 = Vorversion; die Abweichung liegt dann allein in
     // reinen Kopf-Zellen (Regel 1), die das Tool seit 2.11.0 nie ersetzt
     let ch = null;
-    const bisherHead = async () => { if (!ch) ch = await outputs(newHtml, file, mode, manual, null, true, b.head); return ch; };
+    const bisherHead = async () => { if (!ch) ch = await outputs(newHtml, file, mode, manual, null, true, b.head, ng); return ch; };
     const both = async () => { if (!cr) { const bb = await bisher(); cr = bb.groups.length ? await outputs(oldHtml, file, mode, manual, bb.groups) : { o: {}, key: null }; } return cr; };
     const label = `${path.basename(file)}${manual.length ? ' (mit eigenen Namen)' : ''}`;
+    if (ng) {
+      v213words.set(label, full.gnd);
+      for (const f of Object.keys(b.o)) if (JSON.stringify(full.o[f]) !== JSON.stringify(b.o[f])) v213.push(`${label}, ${mode}, .${f}`);
+      if (full.key !== b.key) v213.push(`${label}, Schlüsseldatei`);
+    }
     for (const f of Object.keys(a.o)) {
       nOut++;
       const same = JSON.stringify(a.o[f]) === JSON.stringify(b.o[f]);
@@ -331,9 +346,11 @@ for (const [doc, why] of Object.entries(CHANGED_260)) {
 log(`- Version 2.8.0: ${v28.length} Ausgabe(n) geändert allein durch selbst gefundene Einrichtungen (nachgewiesen: gleich der Vorversion mit diesen Einrichtungen als von Hand markiert, Schreibweisen zusammengeführt)${v28.length ? ': ' + v28.join('; ') : ''}`);
 log(`- Version 2.10.0: ${v210.length} Ausgabe(n) geändert allein durch die Spalten-Behandlung (nachgewiesen: mit allen Spalten „wie bisher“ gleich der Vorversion; „dazu 2.8.0“: gleich der Vorversion mit den dann gefundenen Einrichtungen als von Hand markiert)${v210.length ? ': ' + v210.join('; ') : ''}`);
 log(`- Version 2.11.0: ${v211.length} Ausgabe(n) geändert allein durch den Schutz reiner Kopf-Zellen (nachgewiesen: alle Spalten „wie bisher“ und Kopfzeile wie 2.10.0 gleich der Vorversion)${v211.length ? ': ' + v211.join('; ') : ''}`);
+log(`- Version 2.13.0: ${v213.length} Ausgabe(n) geändert durch die Zusatzliste Namen (nachgewiesen: ohne diesen Schritt gilt der Vergleich oben)${v213.length ? ': ' + v213.join('; ') : ''}`);
+for (const [doc, ws] of v213words) log(`  - ${doc}: zusätzlich ersetzt: ${ws.join(', ')}`);
 for (const [doc, cells] of v211cells) log(`  - ${doc}: Kopf-Zellen, die die Vorversion ersetzte und die jetzt stehen bleiben: ${cells.map((x) => '„' + x + '“').join(', ')}`);
 for (const [doc, cols] of v210cols) log(`  - ${doc}: Spalten mit Behandlung „Name“/„ganz ersetzen“: ${cols.map((x) => '„' + x + '“').join(', ')}`);
-check('Ohne Bedienung byte-gleich zur Vorversion (Kennung fest), außer den Dokumenten mit Grund aus Version 2.6.0 und den nachgewiesenen Änderungen durch gefundene Einrichtungen (2.8.0), durch die Spalten-Behandlung (2.10.0) und durch den Schutz reiner Kopf-Zellen (2.11.0)', unexplained.length === 0, unexplained.join('; '));
+check('Ohne Bedienung byte-gleich zur Vorversion (Kennung fest), außer den Dokumenten mit Grund aus Version 2.6.0 und den nachgewiesenen Änderungen durch gefundene Einrichtungen (2.8.0), durch die Spalten-Behandlung (2.10.0) durch den Schutz reiner Kopf-Zellen (2.11.0) und durch die Zusatzliste Namen (2.13.0)', unexplained.length === 0, unexplained.join('; '));
 log('');
 
 // ---------- 4. Sperren, Eigene Namen, 1366×768 ----------

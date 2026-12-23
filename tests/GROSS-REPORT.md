@@ -1030,7 +1030,7 @@ Gezählt wird nur bei bestätigten Namen (mindestens ein eingeschalteter Treffer
 - OK: Ersetzer außerhalb der Prüfansicht (reversible): „MÜLLERS“ ersetzt oder gemeldet
 
 ## Schlusscheck-Vergleich über alle Testdokumente (Modus „Person A“ und „rückbaufähig“; Ausgabe im eigenen Format)
-- 87 Dokumente, je zwei Modi: Meldungen vorher 298, nachher 32; neu 32, entfallen 298
+- 87 Dokumente, je zwei Modi: Meldungen vorher 298, nachher 36; neu 36, entfallen 298
   - neu: einrichtung-absatz-text.docx (person): „Musikschule am
 Stadtpark“ in Text – im Original – „Musikschule am Stadtpark Rundbrief an alle Eltern. Die“
   - neu: einrichtung-absatz-text.docx (reversible): „Musikschule am
@@ -1069,8 +1069,12 @@ Sonnenblume“ in Text – „Treffpunkt im Familienzentrum Sonnenblume, Saal 2.
   - neu: meta-falle.docx (reversible): „Spähmann“ in Bild (versteckte Bildangaben) – „;    �          Rüdiger Spähmann  �   �   ����“
   - neu: protokoll.docx (person): „Mai“ in Text – „(Leitung: Person U) bietet ab Mai wieder Suppe an. Auf dem Tisc“
   - neu: protokoll.docx (reversible): „Mai“ in Text – „rname U Nachname U) bietet ab Mai wieder Suppe an. Auf dem Tisc“
+  - neu: protokoll.docx (reversible): „Name“ in Text – „achname X und Ijeoma Uchendu. Name Y Name Z kommt als Praktikant“
+  - neu: protokoll.docx (reversible): „Name“ in Text – „achname X und Ijeoma Uchendu. Name Y Name Z kommt als Praktikant“
   - neu: protokoll.pdf (person): „Mai“ in Seite 1 – „(Leitung: Person U) bietet ab Mai wieder Suppe an. Auf dem Tisc“
   - neu: protokoll.pdf (reversible): „Mai“ in Seite 1 – „rname U Nachname U) bietet ab Mai wieder Suppe an. Auf dem Tisc“
+  - neu: protokoll.pdf (reversible): „Name“ in Seite 1 – „achname X und Ijeoma Uchendu. Name Y Name Z kommt als Praktikant“
+  - neu: protokoll.pdf (reversible): „Name“ in Seite 1 – „achname X und Ijeoma Uchendu. Name Y Name Z kommt als Praktikant“
   - neu: protokoll.txt (person): „Mai“ in Zeile 10 – „(Leitung: Person U) bietet ab Mai wieder Suppe an. Auf dem Tisc“
   - neu: protokoll.txt (reversible): „Mai“ in Zeile 10 – „rname U Nachname U) bietet ab Mai wieder Suppe an. Auf dem Tisc“
   - neu: sc-briefkopf-und-text.docx (person): „Musikschule am
