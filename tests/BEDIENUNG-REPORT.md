@@ -108,7 +108,7 @@ Für jedes Testdokument (tests/fixtures, tests/fixtures-pfade, tests/fixtures-be
   - einrichtung.csv: Spalten mit Behandlung „Name“/„ganz ersetzen“: „Ort“
   - mitarbeiter.csv: Spalten mit Behandlung „Name“/„ganz ersetzen“: „Vorname“, „Nachname“, „Abteilung“, „E-Mail“, „Bemerkung“
   - mitarbeiter.xlsx: Spalten mit Behandlung „Name“/„ganz ersetzen“: „Vorname“, „Nachname“, „Abteilung“, „Bemerkung“, „Formel“, „Notizen zu Mehmet Yılmaz“
-- OK: Ohne Bedienung byte-gleich zur Vorversion (Kennung fest), außer den Dokumenten mit Grund aus Version 2.6.0 und den nachgewiesenen Änderungen durch gefundene Einrichtungen (2.8.0), durch die Spalten-Behandlung (2.10.0) durch den Schutz reiner Kopf-Zellen (2.11.0) und durch die Zusatzliste Namen (2.13.0)
+- OK: Ohne Bedienung byte-gleich zur Vorversion (Kennung fest), außer den Dokumenten mit Grund aus Version 2.6.0 und den nachgewiesenen Änderungen durch gefundene Einrichtungen (2.8.0), durch die Spalten-Behandlung (2.10.0), durch den Schutz reiner Kopf-Zellen (2.11.0) und durch die Zusatzliste Namen (2.13.0)
 
 ## 4. Sperren, Liste „Eigene Namen“, Bildschirmhöhe
 - OK: Offener Punkt ohne Häkchen: nicht gespeichert – Schlusscheck: 2 Klarname(n) noch im Ergebnis. Speichern blockiert – bitte die Punkte oben ansehen und „Ich habe alle Punkte gesehen und speichere so.“ abhaken.
