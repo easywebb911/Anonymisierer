@@ -9,53 +9,53 @@ Soll: 0 Webadresse (auch Link-Ziel, Feldfunktion, Link-Hinweis), 0 Kontoname, 0 
 | Format | Modus | Ausgabe | Webadresse | Konto | Tannhofen, Brandner, lern und spiel | gleicher Buchstabe | bleiben stehen | Einrichtungs-Fragen | offen: GYMTH (kommt mit PR C) |
 |---|---|---|---|---|---|---|---|---|---|
 | txt | person | .txt | 0 (0) | 0 (0) | 0 (8) | ja (Einrichtung A) | 10/10 | 2 (0) | 1 (1) |
-- OK: txt/person/.txt: 0 Webadresse, 0 Konto, 0 Schule/Träger, ein Buchstabe, alles Stehende da, 2 Einrichtungs-Fragen
+- OK: txt/person/.txt: 0 Webadresse, 0 Konto, 0 Schule/Träger, ein Buchstabe, alles Stehende da, „Kirchberg“ ersetzt (seit 2.13.0), 2 Einrichtungs-Fragen
 | txt | name | .txt | 0 (0) | 0 (0) | 0 (8) | ja ([EINRICHTUNG]) | 10/10 | 2 (0) | 1 (1) |
-- OK: txt/name/.txt: 0 Webadresse, 0 Konto, 0 Schule/Träger, ein Buchstabe, alles Stehende da, 2 Einrichtungs-Fragen
+- OK: txt/name/.txt: 0 Webadresse, 0 Konto, 0 Schule/Träger, ein Buchstabe, alles Stehende da, „Kirchberg“ ersetzt (seit 2.13.0), 2 Einrichtungs-Fragen
 | txt | reversible | .txt | 0 (0) | 0 (0) | 0 (8) | ja (Einrichtung A) | 10/10 | 2 (0) | 1 (1) |
-- OK: txt/reversible/.txt: 0 Webadresse, 0 Konto, 0 Schule/Träger, ein Buchstabe, alles Stehende da, 2 Einrichtungs-Fragen
+- OK: txt/reversible/.txt: 0 Webadresse, 0 Konto, 0 Schule/Träger, ein Buchstabe, alles Stehende da, „Kirchberg“ ersetzt (seit 2.13.0), 2 Einrichtungs-Fragen
 | csv | person | .csv | 0 (0) | 0 (0) | 0 (8) | ja (Einrichtung A) | 10/10 | 2 (0) | 1 (1) |
-- OK: csv/person/.csv: 0 Webadresse, 0 Konto, 0 Schule/Träger, ein Buchstabe, alles Stehende da, 2 Einrichtungs-Fragen
+- OK: csv/person/.csv: 0 Webadresse, 0 Konto, 0 Schule/Träger, ein Buchstabe, alles Stehende da, „Kirchberg“ ersetzt (seit 2.13.0), 2 Einrichtungs-Fragen
 | csv | name | .csv | 0 (0) | 0 (0) | 0 (8) | ja ([EINRICHTUNG]) | 10/10 | 2 (0) | 1 (1) |
-- OK: csv/name/.csv: 0 Webadresse, 0 Konto, 0 Schule/Träger, ein Buchstabe, alles Stehende da, 2 Einrichtungs-Fragen
+- OK: csv/name/.csv: 0 Webadresse, 0 Konto, 0 Schule/Träger, ein Buchstabe, alles Stehende da, „Kirchberg“ ersetzt (seit 2.13.0), 2 Einrichtungs-Fragen
 | csv | reversible | .csv | 0 (0) | 0 (0) | 0 (8) | ja (Einrichtung A) | 10/10 | 2 (0) | 1 (1) |
-- OK: csv/reversible/.csv: 0 Webadresse, 0 Konto, 0 Schule/Träger, ein Buchstabe, alles Stehende da, 2 Einrichtungs-Fragen
+- OK: csv/reversible/.csv: 0 Webadresse, 0 Konto, 0 Schule/Träger, ein Buchstabe, alles Stehende da, „Kirchberg“ ersetzt (seit 2.13.0), 2 Einrichtungs-Fragen
 | docx | person | .docx | 0 (0) | 0 (0) | 0 (8) | ja (Einrichtung A) | 10/10 | 2 (0) | 1 (1) |
-- OK: docx/person/.docx: 0 Webadresse, 0 Konto, 0 Schule/Träger, ein Buchstabe, alles Stehende da, 2 Einrichtungs-Fragen
+- OK: docx/person/.docx: 0 Webadresse, 0 Konto, 0 Schule/Träger, ein Buchstabe, alles Stehende da, „Kirchberg“ ersetzt (seit 2.13.0), 2 Einrichtungs-Fragen
 | docx | name | .docx | 0 (0) | 0 (0) | 0 (8) | ja ([EINRICHTUNG]) | 10/10 | 2 (0) | 1 (1) |
-- OK: docx/name/.docx: 0 Webadresse, 0 Konto, 0 Schule/Träger, ein Buchstabe, alles Stehende da, 2 Einrichtungs-Fragen
+- OK: docx/name/.docx: 0 Webadresse, 0 Konto, 0 Schule/Träger, ein Buchstabe, alles Stehende da, „Kirchberg“ ersetzt (seit 2.13.0), 2 Einrichtungs-Fragen
 | docx | reversible | .docx | 0 (0) | 0 (0) | 0 (8) | ja (Einrichtung A) | 10/10 | 2 (0) | 1 (1) |
-- OK: docx/reversible/.docx: 0 Webadresse, 0 Konto, 0 Schule/Träger, ein Buchstabe, alles Stehende da, 2 Einrichtungs-Fragen
+- OK: docx/reversible/.docx: 0 Webadresse, 0 Konto, 0 Schule/Träger, ein Buchstabe, alles Stehende da, „Kirchberg“ ersetzt (seit 2.13.0), 2 Einrichtungs-Fragen
 | xlsx | person | .xlsx | 0 (0) | 0 (0) | 0 (8) | ja (Einrichtung A) | 10/10 | 2 (0) | 1 (1) |
-- OK: xlsx/person/.xlsx: 0 Webadresse, 0 Konto, 0 Schule/Träger, ein Buchstabe, alles Stehende da, 2 Einrichtungs-Fragen
+- OK: xlsx/person/.xlsx: 0 Webadresse, 0 Konto, 0 Schule/Träger, ein Buchstabe, alles Stehende da, „Kirchberg“ ersetzt (seit 2.13.0), 2 Einrichtungs-Fragen
 | xlsx | name | .xlsx | 0 (0) | 0 (0) | 0 (8) | ja ([EINRICHTUNG]) | 10/10 | 2 (0) | 1 (1) |
-- OK: xlsx/name/.xlsx: 0 Webadresse, 0 Konto, 0 Schule/Träger, ein Buchstabe, alles Stehende da, 2 Einrichtungs-Fragen
+- OK: xlsx/name/.xlsx: 0 Webadresse, 0 Konto, 0 Schule/Träger, ein Buchstabe, alles Stehende da, „Kirchberg“ ersetzt (seit 2.13.0), 2 Einrichtungs-Fragen
 | xlsx | reversible | .xlsx | 0 (0) | 0 (0) | 0 (8) | ja (Einrichtung A) | 10/10 | 2 (0) | 1 (1) |
-- OK: xlsx/reversible/.xlsx: 0 Webadresse, 0 Konto, 0 Schule/Träger, ein Buchstabe, alles Stehende da, 2 Einrichtungs-Fragen
+- OK: xlsx/reversible/.xlsx: 0 Webadresse, 0 Konto, 0 Schule/Träger, ein Buchstabe, alles Stehende da, „Kirchberg“ ersetzt (seit 2.13.0), 2 Einrichtungs-Fragen
 | pdf | person | .txt | 0 (0) | 0 (0) | 0 (8) | ja (Einrichtung A) | 10/10 | 2 (0) | 1 (1) |
-- OK: pdf/person/.txt: 0 Webadresse, 0 Konto, 0 Schule/Träger, ein Buchstabe, alles Stehende da, 2 Einrichtungs-Fragen
+- OK: pdf/person/.txt: 0 Webadresse, 0 Konto, 0 Schule/Träger, ein Buchstabe, alles Stehende da, „Kirchberg“ ersetzt (seit 2.13.0), 2 Einrichtungs-Fragen
 | pdf | person | .docx | 0 (0) | 0 (0) | 0 (8) | ja (Einrichtung A) | 10/10 | 2 (0) | 1 (1) |
-- OK: pdf/person/.docx: 0 Webadresse, 0 Konto, 0 Schule/Träger, ein Buchstabe, alles Stehende da, 2 Einrichtungs-Fragen
+- OK: pdf/person/.docx: 0 Webadresse, 0 Konto, 0 Schule/Träger, ein Buchstabe, alles Stehende da, „Kirchberg“ ersetzt (seit 2.13.0), 2 Einrichtungs-Fragen
 | pdf | name | .txt | 0 (0) | 0 (0) | 0 (8) | ja ([EINRICHTUNG]) | 10/10 | 2 (0) | 1 (1) |
-- OK: pdf/name/.txt: 0 Webadresse, 0 Konto, 0 Schule/Träger, ein Buchstabe, alles Stehende da, 2 Einrichtungs-Fragen
+- OK: pdf/name/.txt: 0 Webadresse, 0 Konto, 0 Schule/Träger, ein Buchstabe, alles Stehende da, „Kirchberg“ ersetzt (seit 2.13.0), 2 Einrichtungs-Fragen
 | pdf | name | .docx | 0 (0) | 0 (0) | 0 (8) | ja ([EINRICHTUNG]) | 10/10 | 2 (0) | 1 (1) |
-- OK: pdf/name/.docx: 0 Webadresse, 0 Konto, 0 Schule/Träger, ein Buchstabe, alles Stehende da, 2 Einrichtungs-Fragen
+- OK: pdf/name/.docx: 0 Webadresse, 0 Konto, 0 Schule/Träger, ein Buchstabe, alles Stehende da, „Kirchberg“ ersetzt (seit 2.13.0), 2 Einrichtungs-Fragen
 | pdf | reversible | .txt | 0 (0) | 0 (0) | 0 (8) | ja (Einrichtung A) | 10/10 | 2 (0) | 1 (1) |
-- OK: pdf/reversible/.txt: 0 Webadresse, 0 Konto, 0 Schule/Träger, ein Buchstabe, alles Stehende da, 2 Einrichtungs-Fragen
+- OK: pdf/reversible/.txt: 0 Webadresse, 0 Konto, 0 Schule/Träger, ein Buchstabe, alles Stehende da, „Kirchberg“ ersetzt (seit 2.13.0), 2 Einrichtungs-Fragen
 | pdf | reversible | .docx | 0 (0) | 0 (0) | 0 (8) | ja (Einrichtung A) | 10/10 | 2 (0) | 1 (1) |
-- OK: pdf/reversible/.docx: 0 Webadresse, 0 Konto, 0 Schule/Träger, ein Buchstabe, alles Stehende da, 2 Einrichtungs-Fragen
+- OK: pdf/reversible/.docx: 0 Webadresse, 0 Konto, 0 Schule/Träger, ein Buchstabe, alles Stehende da, „Kirchberg“ ersetzt (seit 2.13.0), 2 Einrichtungs-Fragen
 
 Erwarteter offener Punkt nach PR B (NICHT bestanden, kommt mit PR C): GYMTH, Vorkommen in der Ausgabe je Format: txt/txt 1, csv/csv 1, docx/docx 1, xlsx/xlsx 1, pdf/txt 1, pdf/docx 1. Sonst bleibt nichts offen.
 
 ## 2. Sperre beim Speichern
 
-anmeldung.txt, Schalter „Webadressen und Konten“ aus, 6 Fragen mit „Nein“ beantwortet, danach 0 Stellen ersetzt. Punkte:
-  - In dieser Datei wird nichts ersetzt. Bitte prüfe Schulname, Firma, Webadresse und Konto und markiere sie von Hand. Prüfen
+anmeldung.txt, Schalter „Webadressen und Konten“ aus, 6 Fragen mit „Nein“ beantwortet, danach 1 Stellen ersetzt. Punkte:
   - 5 Webadressen oder Konten stehen noch im Text. Der Schalter „Webadressen und Konten“ ist aus. „www.lern-und-spiel-tannhofen.de“ – Zeile 5 Im Text zeigen „https://www.lern-und-spiel-tannhofen.de“ – Zeile 5 Im Text zeigen „www.lern-und-spiel-tannhofen.de“ – Zeile 10 Im Text zeigen „https://www.lern-und-spiel-tannhofen.de“ – Zeile 10 Im Text zeigen „brandner_lern_und_spiel“ – Zeile 11 Im Text zeigen Ersetzen
+  - „Kirchberg“ steht noch in: Zeile 8 bestätigter Name · „…n Ganztagsschule am Gymnasium Kirchberg Tannhofen…“ Als Namen übernehmen
 - OK: Punkt 2 erscheint (Webadresse oder Konto steht noch im Text)
-- OK: Punkt 1 erscheint genau dann, wenn gar nichts ersetzt wird (0 ersetzt)
-- OK: Speichern ohne Häkchen gesperrt – Speichern blockiert – bitte zuerst die Punkte oben ansehen und „Ich habe alle Punkte gesehen und speichere so.“ abhaken.
-- OK: Speichern nach dem einen Häkchen möglich – Gespeichert: anonymisiert_text.txt – Schlusscheck ohne Fund.
+- OK: Punkt 1 erscheint genau dann, wenn gar nichts ersetzt wird (1 ersetzt)
+- OK: Speichern ohne Häkchen gesperrt – Schlusscheck: 1 Klarname(n) noch im Ergebnis. Speichern blockiert – bitte die Punkte oben ansehen und „Ich habe alle Punkte gesehen und speichere so.“ abhaken.
+- OK: Speichern nach dem einen Häkchen möglich – Gespeichert: anonymisiert_text.txt – mit bestätigten Restfunden.
 - OK: Schalter aus: Webadresse bleibt in der Ausgabe (so gewollt)
 nurweb.txt (nur Webadresse und Konto), Schalter aus. Punkte:
   - In dieser Datei wird nichts ersetzt. Bitte prüfe Schulname, Firma, Webadresse und Konto und markiere sie von Hand. Prüfen
@@ -72,8 +72,8 @@ Fragen: Ist „Gymnasium Tannhofen“ eine Einrichtung? | Ist „Brandner lern u
   - Eine Einrichtung steht noch im Text: „Gymnasium Tannhofen“ „Gymnasium Tannhofen“ – Zeile 1 Im Text zeigen „Gymnasium Kirchberg Tannhofen“ – Zeile 8 Im Text zeigen Ersetzen
   - Eine Einrichtung steht noch im Text: „Brandner lern und spiel“ „Brandner lern und spiel“ – Zeile 1 Im Text zeigen „Brandner lern und spiel“ – Zeile 5 Im Text zeigen „Brandner lern und spiel“ – Zeile 10 Im Text zeigen Ersetzen
 - OK: „Unsichere Treffer ersetzen“ aus: Punkt 3 für beide Einrichtungen (mit Fundort, „Im Text zeigen“, „Ersetzen“)
-- OK: … Speichern ohne Häkchen gesperrt – Speichern blockiert – bitte zuerst die Punkte oben ansehen und „Ich habe alle Punkte gesehen und speichere so.“ abhaken.
-- OK: … Speichern nach dem einen Häkchen möglich – Gespeichert: anonymisiert_text.txt – Schlusscheck ohne Fund.
+- OK: … Speichern ohne Häkchen gesperrt – Schlusscheck: 1 Klarname(n) noch im Ergebnis. Speichern blockiert – bitte die Punkte oben ansehen und „Ich habe alle Punkte gesehen und speichere so.“ abhaken.
+- OK: … Speichern nach dem einen Häkchen möglich – Gespeichert: anonymisiert_text.txt – mit bestätigten Restfunden.
 - OK: „Ersetzen“ beim Punkt 3: dieser Punkt verschwindet – 5 Fragen sind noch offen. Ohne Antwort bleibt jede Stelle so, wie sie im Moment ist. Beantworten | 3 Wörter sind noch nicht geprüft. Ist ein Name dabei? Ansehen | Eine Einrichtung steht noch im Text: „Brandner lern und spiel“ „Brandner lern und spiel“ – Zeile 1 Im Text zeigen „Brandner lern und spiel“ – Zeile 5 Im Text zeigen „Brandner lern und spiel“ – Zeile 10 Im Text zeigen Ersetzen
 
 ## 3. Warnpunkt „Hier könnte eine Einrichtung stehen“ (seit 2.8.0 nur schwache Funde: Anführungszeichen ohne Merkmal)
@@ -137,25 +137,25 @@ einrichtung-person.xlsx: Einrichtungen Kita Sonnenblume; Gymnasium Tannhofen
 
 ## 4. Rückbau (Modus rückbaufähig)
 
-txt: Schlüssel mit 10 Platzhaltern, davon Webadresse/Konto: [WEBADRESSE-1] = www.lern-und-spiel-tannhofen.de (2); [WEBADRESSE-2] = https://www.lern-und-spiel-tannhofen.de (2); [KONTO-1] = brandner_lern_und_spiel (1)
+txt: Schlüssel mit 11 Platzhaltern, davon Webadresse/Konto: [WEBADRESSE-1] = www.lern-und-spiel-tannhofen.de (2); [WEBADRESSE-2] = https://www.lern-und-spiel-tannhofen.de (2); [KONTO-1] = brandner_lern_und_spiel (1)
 - OK: txt: Ausgabe ohne Webadresse und Konto (auch Link-Ziel, Feldfunktion, Link-Hinweis)
 - OK: txt: Rückbau exakt (Texte, Link-Ziele, Feldfunktionen, Link-Hinweise) – passend
 - OK: txt: lockere Formen erkannt und gemeldet ([Webadresse 1], [Webadresse 2], Konto-1) – [Webadresse 1] → [WEBADRESSE-1]; [Webadresse 2] → [WEBADRESSE-2]; Konto-1 → [KONTO-1]
 - OK: txt: lockere Formen nicht geraten (bleiben im Ergebnis stehen, alles andere zurück)
 - OK: txt: nach Korrektur wie vorgeschlagen Rückbau exakt – passend
-csv: Schlüssel mit 10 Platzhaltern, davon Webadresse/Konto: [WEBADRESSE-1] = www.lern-und-spiel-tannhofen.de (2); [WEBADRESSE-2] = https://www.lern-und-spiel-tannhofen.de (2); [KONTO-1] = brandner_lern_und_spiel (1)
+csv: Schlüssel mit 11 Platzhaltern, davon Webadresse/Konto: [WEBADRESSE-1] = www.lern-und-spiel-tannhofen.de (2); [WEBADRESSE-2] = https://www.lern-und-spiel-tannhofen.de (2); [KONTO-1] = brandner_lern_und_spiel (1)
 - OK: csv: Ausgabe ohne Webadresse und Konto (auch Link-Ziel, Feldfunktion, Link-Hinweis)
 - OK: csv: Rückbau exakt (Texte, Link-Ziele, Feldfunktionen, Link-Hinweise) – passend
 - OK: csv: lockere Formen erkannt und gemeldet ([Webadresse 1], [Webadresse 2], Konto-1) – [Webadresse 1] → [WEBADRESSE-1]; [Webadresse 2] → [WEBADRESSE-2]; Konto-1 → [KONTO-1]
 - OK: csv: lockere Formen nicht geraten (bleiben im Ergebnis stehen, alles andere zurück)
 - OK: csv: nach Korrektur wie vorgeschlagen Rückbau exakt – passend
-docx: Schlüssel mit 11 Platzhaltern, davon Webadresse/Konto: [WEBADRESSE-1] = www.lern-und-spiel-tannhofen.de (2); [KONTO-1] = brandner_lern_und_spiel (1); [WEBADRESSE-2] = https://www.lern-und-spiel-tannhofen.de (0); [WEBADRESSE-3] = https://www.lern-und-spiel-tannhofen.de/anmeldung (0)
+docx: Schlüssel mit 12 Platzhaltern, davon Webadresse/Konto: [WEBADRESSE-1] = www.lern-und-spiel-tannhofen.de (2); [KONTO-1] = brandner_lern_und_spiel (1); [WEBADRESSE-2] = https://www.lern-und-spiel-tannhofen.de (0); [WEBADRESSE-3] = https://www.lern-und-spiel-tannhofen.de/anmeldung (0)
 - OK: docx: Ausgabe ohne Webadresse und Konto (auch Link-Ziel, Feldfunktion, Link-Hinweis)
 - OK: docx: Rückbau exakt (Texte, Link-Ziele, Feldfunktionen, Link-Hinweise) – passend
 - OK: docx: lockere Formen erkannt und gemeldet ([Webadresse 1], Konto-1) – [Webadresse 1] → [WEBADRESSE-1]; Konto-1 → [KONTO-1]
 - OK: docx: lockere Formen nicht geraten (bleiben im Ergebnis stehen, alles andere zurück)
 - OK: docx: nach Korrektur wie vorgeschlagen Rückbau exakt – passend
-xlsx: Schlüssel mit 10 Platzhaltern, davon Webadresse/Konto: [WEBADRESSE-1] = www.lern-und-spiel-tannhofen.de (3); [WEBADRESSE-2] = https://www.lern-und-spiel-tannhofen.de (2); [KONTO-1] = brandner_lern_und_spiel (1)
+xlsx: Schlüssel mit 11 Platzhaltern, davon Webadresse/Konto: [WEBADRESSE-1] = www.lern-und-spiel-tannhofen.de (3); [WEBADRESSE-2] = https://www.lern-und-spiel-tannhofen.de (2); [KONTO-1] = brandner_lern_und_spiel (1)
 - OK: xlsx: Ausgabe ohne Webadresse und Konto (auch Link-Ziel, Feldfunktion, Link-Hinweis)
 - OK: xlsx: Rückbau exakt (Texte, Link-Ziele, Feldfunktionen, Link-Hinweise) – passend
 - OK: xlsx: lockere Formen erkannt und gemeldet ([Webadresse 1], [Webadresse 2], Konto-1) – [Webadresse 1] → [WEBADRESSE-1]; [Webadresse 2] → [WEBADRESSE-2]; Konto-1 → [KONTO-1]

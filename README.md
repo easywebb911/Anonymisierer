@@ -370,6 +370,9 @@ gescannte PDFs ohne Textebene („PDF enthält keinen Text, evtl. gescannt“), 
 ## Wie erkennt das Tool Namen? (regelbasiert, deterministisch)
 
 - **Namenslisten** (siehe Lizenzen): rund 20 000 Vornamen- und 21 000 Nachnamen-Schreibweisen aus vielen Ländern, Vergleich ohne Akzente (Müller = Muller = Mueller, Yılmaz = Yilmaz). Unicode wird auf NFC normalisiert.
+- **Zusatzliste Namen (seit Version 2.13.0):** rund 37 000 weitere Schreibweisen, die in der Gemeinsamen Normdatei (GND) der Deutschen Nationalbibliothek häufig sind (mindestens 20 Einträge), z. B. „Thielemann“, „Albers“, „Gesine“. Sie wirken erst als **letzter Schritt**: Nur ein großgeschriebenes Wort, das bis dahin keine andere Regel belegt hat, wird ersetzt („sicher“), auch mit Genitiv-s („Thielemanns“). Anklicken schaltet es aus wie jeden Treffer.
+  - Alles, was die übrigen Regeln entscheiden, bleibt gleich. Einrichtungen behalten ihre Grenzen. Steht so ein Name in einer gefundenen Einrichtung, die **nicht** ersetzt wird (Antwort „Nein“, abgewählt oder „Unsichere Treffer“ aus), bleibt die Einrichtung ganz stehen. Dasselbe gilt, wenn eine Ausnahme die Einrichtung schützt.
+  - Häufige deutsche Wörter sind beim Bau aussortiert. Grenze: Die Liste enthält auch **Städte und Orte** („Nürnberg“, „Kassel“, „Kirchberg“), **gewöhnliche Wörter** („Prüfer“, „Ziffer“, „Zopf“, „Pappe“, „Fasching“) und Wörter mit ae/oe/ue statt Umlaut („Buecher“, „Maenner“). Sie werden mit ersetzt. Dagegen hilft ein Eintrag bei „Ausnahmen“.
 - **Anreden und Titel:** Herr, Frau, Dr., Prof., Dipl.-Ing., Mr., Mrs., Familie … → das folgende großgeschriebene Wort ist ein Name, auch wenn es in keiner Liste steht. Rollen wie „Kollegin“, „Mandant“, „Sohn“ sind schwächere Hinweise.
 - **Muster:** Vorname Nachname, „Nachname, Vorname“, Initialen („M. Müller“), Bindestrich-Namen, GROSSSCHREIBUNG, Namenszusätze (von, van der, de la, al-, bin, ibn …), typische Endungen (-ović, -ski, -oğlu, -ov/-ova, -enko, -escu, -poulos, -yan, -shvili, -zadeh …), nachgestellte Anreden („Ahmet Bey“).
 - **Endungen:** „Müllers“, „John’s“ werden mit dem Grundnamen erkannt.
@@ -561,15 +564,15 @@ Die Datei muss in einem Browser geöffnet werden (z. B. über „Teilen → in S
 
 ## Version und Prüfsumme
 
-Version **2.12.1**, Stand 2026-12-22 (steht auch im Fußbereich des Tools).
+Version **2.13.0**, Stand 2026-12-23 (steht auch im Fußbereich des Tools).
 
 SHA-256 der `index.html` dieser Version:
 
 ```
-90ae355b525bf2b7663eb11389629ae8792f4dc3fb7be642abae29d90c428b8d
+e4d495b33bc679526e0da0b2ae5e3799ab972ae8452b620b5c8c06f51831abff
 ```
 
-Seit 2.9.0 ist die Datei rund 8 MB groß (vorher 3,7 MB): Sie enthält die gepackte Wortliste für „Diese Wörter bleiben stehen“. Seit 2.12.0 kommt die eingebettete Schrift Inter dazu (rund 0,3 MB, zusammen 8,3 MB bzw. 8,75 Millionen Bytes).
+Seit 2.9.0 ist die Datei rund 8 MB groß (vorher 3,7 MB): Sie enthält die gepackte Wortliste für „Diese Wörter bleiben stehen“. Seit 2.12.0 kommt die eingebettete Schrift Inter dazu (rund 0,3 MB, zusammen 8,3 MB bzw. 8,75 Millionen Bytes), seit 2.13.0 die Zusatzliste Namen (rund 0,3 MB, zusammen 8,6 MB bzw. 9,05 Millionen Bytes).
 
 Seit 2.12.0 sieht das Tool anders aus (ruhiges Glas in Grau und Anthrazit, Schrift Inter). Nur das Aussehen ist neu: Texte, Abläufe, Erkennung, Platzhalter, Schlüsseldatei und Ausgabedateien sind wie in 2.11.2.
 
@@ -607,6 +610,7 @@ Bewusst **nicht** verwendet: SheetJS/`xlsx` (die npm-Version 0.18.5 ist veraltet
 | [esbuild](https://www.npmjs.com/package/esbuild) | 0.28.1 | MIT | Bündeln |
 | [@faker-js/faker](https://www.npmjs.com/package/@faker-js/faker) | 10.6.0 | MIT | **Quelle der Namenslisten** (nur die Daten werden übernommen, kein Faker-Code) |
 | [all-the-german-words](https://www.npmjs.com/package/all-the-german-words) | 1.1.0 | MIT (Urheber laut Paket: CreativeCouple, zeke; das Paket hat keine eigene Lizenzdatei) | **Wortliste** für „Diese Wörter bleiben stehen“ (seit 2.9.0; nur die Daten aus `woerter.json`, gepackt als Datenblock in `index.html`, kein Code; installiert mit `--ignore-scripts`). Quelle, Version, Lizenztext: `WORTLISTE-LIZENZ.md` |
+| [@zxcvbn-ts/language-de](https://www.npmjs.com/package/@zxcvbn-ts/language-de) | 4.1.2 | Paket MIT; Wortliste laut Paket aus OpenSubtitles 2024 über OPUS, Lizenz ODC-BY | **Häufige deutsche Wörter** (nur die Datendatei `src/commonWords.json`, 21 998 Wörter, kein Code): sortiert beim Bau Wörter aus der Zusatzliste Namen aus (seit 2.13.0). **Nicht in `index.html` enthalten** |
 
 Alle Pakete stammen aus der offiziellen npm-Registry, mit festen Versionen (`package.json`, `package-lock.json`).
 Absichtlich keine ganz frischen Releases (jszip 3.10.2 und pdfjs-dist 6.x waren zum Zeitpunkt erst wenige Tage bis Wochen alt).
@@ -618,6 +622,7 @@ Absichtlich keine ganz frischen Releases (jszip 3.10.2 und pdfjs-dist 6.x waren 
 | `src/data/names-extra.txt` | **selbst erstellt** für dieses Projekt | Ergänzungen, für die es keine saubere Paketquelle gab: arabische und persische Namen in **lateinischer Umschrift**, chinesische (Pinyin), japanische und koreanische Namen, ältere deutsche Vornamen, zusätzliche türkische, polnische, russische (Umschrift), südslawische, ungarische, rumänische, spanische, portugiesische, italienische, französische, vietnamesische, indische, nigerianische (Igbo, Yoruba, Hausa), ghanaische, ostafrikanische und westafrikanische Namen. Aus allgemeinem Wissen zusammengestellt, ohne Anspruch auf Vollständigkeit. |
 | `src/data/common-words.txt` | **selbst erstellt** | Allerweltswörter, die auch Namen sind („Rose“, „Winter“, „Koch“ …) → mehrdeutig |
 | `src/data/stopwords.txt` | **selbst erstellt** | Funktionswörter, die nie Namen sind |
+| `src/data/gnd-nachnamen.txt`, `src/data/gnd-vornamen.txt` | **CC0 1.0**, Gemeinsame Normdatei (GND) der Deutschen Nationalbibliothek, https://sparql.dnb.de/ | Zusatzliste Namen (seit 2.13.0): 41 079 Nachnamen und 12 749 Vornamen mit mindestens 20 Einträgen, einmal abgerufen am 2026-12-23. Abfragen und Prüfsummen: `src/data/GND-QUELLE.md` |
 
 **Offen gemeldet:** Für arabische Namen in lateinischer Schrift sowie für chinesische, japanische und koreanische Namen in Umschrift habe ich **keine saubere, frei lizenzierte Paketquelle** gefunden. Diese Listen sind selbst erstellt und deshalb kleiner.
 
@@ -651,6 +656,9 @@ node tests/bilder-test.mjs <index.html-2.1>  # Bilder: Liste, Kacheln, Sperre, B
 node tests/make-kennung.mjs  # Vertausch-Testpaar: gleiche Vorlage, andere (erfundene) Personen, vier Formate
 node tests/kennung-test.mjs <index.html-2.0>  # Kennung: Vertausch, Veraltet, Umbenennen, Alt-Schlüssel, LibreOffice, Zufall → tests/KENNUNG-REPORT.md
 node tests/korpus-test.mjs [--zellen] [--src <alter src-Ordner>]  # Messkorpus (seit 2.4.0): Fehltreffer und echte Namen je Wort, Vergleich mit tests/korpus/erwartung.json → tests/KORPUS-REPORT.md
+node build/fetch-gnd.mjs <Ordner außerhalb>  # NICHT Teil des Builds: einmaliger Abruf der Zusatzliste Namen (GND) → src/data/gnd-*.txt, GND-QUELLE.md
+node tests/korpus2-test.mjs <src-Ordner 2.12.1> [--update]  # Zweiter Messkorpus und Zusatzliste Namen (seit 2.13.0) → tests/KORPUS2-REPORT.md
+node tests/schwaecher-test.mjs <src-Ordner 2.12.1>  # nichts schwächer als die Vorversion, Einrichtungen und Fragen gleich → tests/SCHWAECHER-REPORT.md
 node tests/wortliste-test.mjs <src-Ordner 2.3.4>  # Wortliste „mehrdeutig“ und Wochentag vor Uhrzeit: Einzelprüfungen, Zusammenspiel → tests/WORTLISTE-REPORT.md
 node tests/make-pfade.mjs    # Teile an ungewöhnlicher Stelle (seit 2.4.1): Excel/Word, üblich/ungewöhnlich/Hauptteil, Phase-0-Datei, Gegenprobe (erfunden) → tests/fixtures-pfade/
 node tests/pfade-test.mjs <index.html-2.4.0>  # Namen je Teil vorher/nachher, Kreislauf, Gegenprobe, Sicherheitsbeweis Schlusscheck, Doppellauf → tests/PFADE-REPORT.md

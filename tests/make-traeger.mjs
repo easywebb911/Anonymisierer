@@ -176,7 +176,8 @@ export const LINES = [
 ];
 // Was nach dem Anonymisieren (ohne Antwort) nicht mehr in der Ausgabe stehen darf bzw. stehen bleiben muss
 export const MUST_GO = ['Tannhofen', 'Brandner', 'lern und spiel', 'lern-und-spiel', 'brandner_lern_und_spiel', 'GYMTH'];
-export const MUST_STAY = ['Freistaat Bayern', 'Stadt Kirchberg', 'Offene Ganztagsschule', 'OGTS', 'Montag', 'Donnerstag', '„Suchmaschinen“', 'Schuljahr', 'Website', 'Instagram'];
+// Version 2.13.0: „Kirchberg“ steht in der Zusatzliste Namen und wird jetzt ersetzt (vorher blieb „Stadt Kirchberg“ stehen)
+export const MUST_STAY = ['Freistaat Bayern', 'von der Stadt', 'Offene Ganztagsschule', 'OGTS', 'Montag', 'Donnerstag', '„Suchmaschinen“', 'Schuljahr', 'Website', 'Instagram'];
 const textLine = (l) => l.replace(/\{link\}/g, `[${WEB}](${URL})`);
 
 async function save(name, files) {

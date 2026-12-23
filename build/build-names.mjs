@@ -3,6 +3,10 @@
 //  (2) src/data/names-extra.txt (selbst erstellt)
 //  (3) src/data/common-words.txt (selbst erstellt, mehrdeutige Wörter)
 //  (4) src/data/stopwords.txt (selbst erstellt, nie Namen)
+//  (5) src/data/gnd-vornamen.txt, gnd-nachnamen.txt (GND der Deutschen Nationalbibliothek, CC0 1.0; siehe GND-QUELLE.md) –
+//      seit Version 2.13.0, eigene Listen GND_FIRST und GND_LAST; die bisherigen Listen bleiben unverändert
+//  (6) @zxcvbn-ts/language-de, nur die Datei src/commonWords.json (häufige deutsche Wörter): sortiert Wörter aus (5) aus,
+//      wird NICHT eingebettet
 // Deterministisch: sortierte Ausgabe, keine Zeitstempel.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -115,6 +119,19 @@ for (const line0 of fs.readFileSync(path.join(root, 'src/data/names-extra.txt'),
   }
 }
 
+// Version 2.13.0: Zusatzliste aus der GND. Gleiche Normalisierung (add); ohne Schlüssel, die schon in den bisherigen Listen
+// stehen, und ohne häufige deutsche Wörter.
+const common = new Set(JSON.parse(fs.readFileSync(path.join(root, 'node_modules/@zxcvbn-ts/language-de/src/commonWords.json'), 'utf8')).map((w) => fold(w)));
+const readGnd = (file) => fs.readFileSync(path.join(root, file), 'utf8').split('\n').filter(Boolean).map((l) => l.split('\t')[0]);
+const gndF = new Map();
+const gndL = new Map();
+for (const n of readGnd('src/data/gnd-vornamen.txt')) add(gndF, n, 'gnd');
+for (const n of readGnd('src/data/gnd-nachnamen.txt')) add(gndL, n, 'gnd');
+const gndNew = [...new Set([...gndF.keys(), ...gndL.keys()])].filter((k) => !first.has(k) && !last.has(k)).sort();
+const gndUse = gndNew.filter((k) => !common.has(k));
+const GF = gndUse.filter((k) => gndF.has(k));
+const GL = gndUse.filter((k) => !gndF.has(k));
+
 const allKeys = [...new Set([...first.keys(), ...last.keys()])].sort();
 const F = allKeys.filter((k) => first.has(k));
 const L = allKeys.filter((k) => last.has(k));
@@ -122,15 +139,18 @@ const AMB = [...amb].filter((k) => first.has(k) || last.has(k)).sort();
 const SHORT = allKeys.filter((k) => [...k].length <= 2).sort();
 
 const out = `// AUTOMATISCH ERZEUGT von build/build-names.mjs – nicht von Hand ändern.
-// Quellen: @faker-js/faker (MIT), src/data/*.txt (selbst erstellt).
+// Quellen: @faker-js/faker (MIT), src/data/*.txt (selbst erstellt); GND_FIRST und GND_LAST: Gemeinsame Normdatei (GND) der
+// Deutschen Nationalbibliothek (CC0 1.0).
 export const FIRST = ${JSON.stringify(F.join('|'))};
 export const LAST = ${JSON.stringify(L.join('|'))};
 export const AMBIGUOUS = ${JSON.stringify([...amb].sort().join('|'))};
 export const STOP = ${JSON.stringify([...stop].sort().join('|'))};
 export const STOP_RAW = ${JSON.stringify([...new Set(readWords('src/data/stopwords.txt').map((w) => w.normalize('NFC').toLowerCase()))].sort().join('|'))};
+export const GND_FIRST = ${JSON.stringify(GF.join('|'))};
+export const GND_LAST = ${JSON.stringify(GL.join('|'))};
 `;
 fs.mkdirSync(path.join(root, 'src/generated'), { recursive: true });
 fs.writeFileSync(path.join(root, 'src/generated/names.js'), out);
-const report = { vornamen: F.length, nachnamen: L.length, gesamtSchluessel: allKeys.length, mehrdeutigInListen: AMB.length, kurz: SHORT, locales: stats };
+const report = { vornamen: F.length, nachnamen: L.length, gesamtSchluessel: allKeys.length, mehrdeutigInListen: AMB.length, kurz: SHORT, gnd: { vornamen: GF.length, nachnamen: GL.length, haeufigeWoerterVerworfen: gndNew.length - gndUse.length }, locales: stats };
 fs.writeFileSync(path.join(root, 'src/generated/names-report.json'), JSON.stringify(report, null, 1));
-console.log(`Namen: ${F.length} Vornamen-Schlüssel, ${L.length} Nachnamen-Schlüssel, ${AMB.length} mehrdeutig, Datei ${(out.length / 1024).toFixed(0)} KB`);
+console.log(`Namen: ${F.length} Vornamen-Schlüssel, ${L.length} Nachnamen-Schlüssel, ${AMB.length} mehrdeutig, Zusatzliste GND ${GF.length} + ${GL.length} (${gndNew.length - gndUse.length} häufige Wörter verworfen), Datei ${(out.length / 1024).toFixed(0)} KB`);

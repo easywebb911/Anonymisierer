@@ -36,7 +36,7 @@ export const RESTE = [
   'Frau Okonkwo vom Gymnasium Kirchberg Tannhofen',
   'Herr Dorfner vom Förderverein Lindenblick',
   'Wir freuen uns über unsere Arbeit am GYMTH.',
-  'Es kommen Hallmayer und Sonnleitner.',
+  'Es kommen Sonnleitner und Hallmayer.',
   'Der Elternabend beginnt um 19 Uhr in der Aula.',
   'Bitte bringen Sie das ausgefüllte Formular mit.',
   'Für Getränke und kleine Speisen ist gesorgt.',
@@ -44,7 +44,9 @@ export const RESTE = [
   'Fragen beantwortet gerne das Sekretariat.',
 ];
 // Soll: Wort -> Knopf
-const SOLL = { Rautenbach: 'name', Kortlang: 'name', Dobbeling: 'name', Tannhofen: 'einr', Lindenblick: 'einr', GYMTH: 'einr', Hallmayer: 'name', Sonnleitner: 'name' };
+// Version 2.13.0: „Rautenbach“ und „Sonnleitner“ stehen in der Zusatzliste Namen und werden schon von selbst ersetzt (GONE_213)
+const SOLL = { Kortlang: 'name', Dobbeling: 'name', Tannhofen: 'einr', Lindenblick: 'einr', GYMTH: 'einr', Hallmayer: 'name' };
+const GONE_213 = ['Rautenbach', 'Sonnleitner'];
 const ZO = { date: new Date(Date.UTC(2026, 0, 1, 12)), createFolders: false };
 const X = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
 const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
@@ -227,7 +229,7 @@ for (const ext of ['txt', 'docx', 'xlsx']) {
     const { outPath, keyPath } = await exportFile(page, ext, mode, tag);
     await ctx.close();
     const t = await allText(fs.readFileSync(outPath), ext);
-    const left = sollKeys.filter((w) => countCI(t, w) > 0);
+    const left = [...sollKeys, ...GONE_213].filter((w) => countCI(t, w) > 0);
     check(`${tag}: nach „Name“/„Einrichtung“ je Wort steht keines mehr in der Ausgabe`, !left.length, left.length ? 'noch da: ' + left.map((w) => `${w} (${countCI(t, w)})`).join(', ') : `Liste danach: ${after ? after.words.map((w) => w.word).join(', ') : 'leer'}`);
     let rb = '';
     if (mode === 'reversible') {
@@ -236,7 +238,7 @@ for (const ext of ['txt', 'docx', 'xlsx']) {
       check(`${tag}: Rückbau exakt`, ok, r.verdict);
       rb = ok ? 'exakt' : 'NICHT exakt';
     }
-    table.push(`| 1 reste | ${ext} | ${mode}${unsureOff ? ', Unsichere aus' : ''} | Liste = 8 Soll-Wörter; danach 0 in der Ausgabe${mode === 'reversible' ? '; Rückbau exakt' : ''} | ${words.length} Wörter${extra.length || missing.length ? ' (abweichend)' : ''}; danach ${left.length ? left.join(', ') : '0'}${rb ? '; Rückbau ' + rb : ''} |`);
+    table.push(`| 1 reste | ${ext} | ${mode}${unsureOff ? ', Unsichere aus' : ''} | Liste = ${sollKeys.length} Soll-Wörter; danach 0 in der Ausgabe${mode === 'reversible' ? '; Rückbau exakt' : ''} | ${words.length} Wörter${extra.length || missing.length ? ' (abweichend)' : ''}; danach ${left.length ? left.join(', ') : '0'}${rb ? '; Rückbau ' + rb : ''} |`);
   }
 }
 log('');
@@ -298,7 +300,7 @@ for (const ext of ['txt', 'docx', 'xlsx']) {
   const pts = async () => page.$$eval('#points > li', (l) => l.map((x) => x.innerText.replace(/\s+/g, ' ').trim()));
   const p1 = await pts();
   const pt = p1.find((x) => /Wörter sind noch nicht geprüft\. Ist ein Name dabei\?/.test(x));
-  check(`${ext}: offene Sammelfrage -> Punkt „8 Wörter sind noch nicht geprüft. Ist ein Name dabei?“ mit „Ansehen“`, !!pt && /^8 Wörter/.test(pt) && /Ansehen/.test(pt), pt || p1.join(' | '));
+  check(`${ext}: offene Sammelfrage -> Punkt „6 Wörter sind noch nicht geprüft. Ist ein Name dabei?“ mit „Ansehen“`, !!pt && /^6 Wörter/.test(pt) && /Ansehen/.test(pt), pt || p1.join(' | '));
   // ohne Häkchen wird nicht gespeichert
   const blocked = await page.isVisible('#ack-all-row') && !(await page.isChecked('#ack-all'));
   check(`${ext}: Speichern braucht das eine Häkchen (Punkt läuft darüber)`, blocked);
@@ -330,7 +332,7 @@ for (const ext of ['txt', 'docx', 'xlsx']) {
   await goTo(page, 'a3');
   await waitCheck(page);
   const p3 = await pts();
-  check(`${ext}: Punkt wieder da`, p3.some((x) => /^9 Wörter sind noch nicht geprüft/.test(x)), p3.find((x) => /geprüft/.test(x)) || p3.join(' | '));
+  check(`${ext}: Punkt wieder da`, p3.some((x) => /^7 Wörter sind noch nicht geprüft/.test(x)), p3.find((x) => /geprüft/.test(x)) || p3.join(' | '));
   await ctx.close();
   table.push(`| 4 stilles Speichern | ${ext} | person | Punkt da; nach „Kein Name dabei“ weg; neues Wort -> wieder offen | ${pt ? 'Punkt da' : 'kein Punkt'}; danach ${p2.some((x) => /geprüft/.test(x)) ? 'noch da' : 'weg'}; neues Wort ${open ? 'offen' : 'NICHT offen'} |`);
 }
@@ -362,15 +364,15 @@ for (const ext of ['txt', 'docx', 'xlsx']) {
       await clickWord(page, await keyOf(page, 'Lindenblick'), 'einr');
       await switchOff(page, 'Lindenblick');
     }, tag + '-einr');
-    // c) „bleibt immer stehen“ für „Sonnleitner“, dann aus „Ausnahmen“ wieder entfernen
+    // c) „bleibt immer stehen“ für „Hallmayer“, dann aus „Ausnahmen“ wieder entfernen
     let inExc = false;
     const c = await outputOf(ext, mode, async (page) => {
-      await clickWord(page, await keyOf(page, 'Sonnleitner'), 'immer');
-      inExc = await page.evaluate(() => window.__anon.app.state.exceptions.includes('Sonnleitner'));
+      await clickWord(page, await keyOf(page, 'Hallmayer'), 'immer');
+      inExc = await page.evaluate(() => window.__anon.app.state.exceptions.includes('Hallmayer'));
       // Ausnahmen stehen auf dem Bildschirm „Datei“ unter „Einstellungen und eigene Namen“
       await goTo(page, 'a1');
       if (await page.isHidden('#advanced')) await page.click('#tgl-adv');
-      await page.click('#exc-chips button[aria-label="Sonnleitner entfernen"]');
+      await page.click('#exc-chips button[aria-label="Hallmayer entfernen"]');
       await goTo(page, 'a2');
     }, tag + '-immer');
     const same = (x) => x.c === never.c && JSON.stringify(x.words) === JSON.stringify(never.words);
@@ -393,7 +395,7 @@ for (const ext of ['txt', 'docx', 'xlsx']) {
   await loadIn(page, path.join(FX, 'reste.' + ext));
   await goTo(page, 'a2');
   await showRestQ(page);
-  await page.click('#rest-list li[data-key="sonnleitner"] button.restword');
+  await page.click('#rest-list li[data-key="hallmayer"] button.restword');
   await page.waitForTimeout(700);
   const st = await page.evaluate(() => {
     const m = document.querySelector('#docview mark.restmark.cur');
@@ -402,7 +404,7 @@ for (const ext of ['txt', 'docx', 'xlsx']) {
     const top = document.querySelector('.top').getBoundingClientRect().bottom;
     return { found: true, text: m.textContent, vis: r.top >= top - 0.5 && r.bottom <= innerHeight + 0.5, bold: getComputedStyle(m).fontWeight };
   });
-  check(`${ext}: Klick auf „Sonnleitner“ zeigt die erste Stelle (kräftig markiert, im Bild)`, st.found && st.text === 'Sonnleitner' && st.vis && Number(st.bold) >= 700, JSON.stringify(st));
+  check(`${ext}: Klick auf „Hallmayer“ zeigt die erste Stelle (kräftig markiert, im Bild)`, st.found && st.text === 'Hallmayer' && st.vis && Number(st.bold) >= 700, JSON.stringify(st));
   await page.keyboard.press('n');
   const ans = await page.evaluate(() => { const A = window.__anon; const q = A.questions().find((x) => x.kind === 'rest'); return A.answerOf(q); });
   check(`${ext}: Taste N = „Kein Name dabei“`, ans === 'nein', String(ans));

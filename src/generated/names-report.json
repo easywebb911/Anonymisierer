@@ -29,6 +29,11 @@
   "yi",
   "yu"
  ],
+ "gnd": {
+  "vornamen": 5765,
+  "nachnamen": 31436,
+  "haeufigeWoerterVerworfen": 2127
+ },
  "locales": {
   "af_ZA": [
    220,
