@@ -61,7 +61,7 @@
 - OK: AMBIGUOUS Zeichen für Zeichen wie 2.12.1
 - OK: STOP Zeichen für Zeichen wie 2.12.1
 - OK: STOP_RAW Zeichen für Zeichen wie 2.12.1
-- OK: Zusatzliste (5765 + 31436 Schlüssel) ohne Schlüssel der bisherigen Listen und ohne Doppelte
+- OK: Zusatzliste (5697 + 28880 Schlüssel) ohne Schlüssel der bisherigen Listen und ohne Doppelte
 
 ## Einzelfälle
 
@@ -81,6 +81,10 @@
 - OK: Einrichtungen in „Wir besuchen das Gymnasium Kirchberg Tannhofen.“ wie 2.12.1 („Unsichere Treffer“ an)
 - OK: Ausgabe „Wir besuchen das Gymnasium Kirchberg Tannhofen.“ wie 2.12.1 („Unsichere Treffer“ an): „Wir besuchen das Einrichtung A.“
 - OK: „Wir besuchen das Gymnasium Kirchberg Tannhofen.“ nach „Nein“ bleibt ganz stehen, wie 2.12.1 („Unsichere Treffer“ an)
+- OK: 2.12.1 findet eine Einrichtung in „Wir besuchen das Gymnasium Mühlbach Tannhofen.“ („Unsichere Treffer“ an)
+- OK: Einrichtungen in „Wir besuchen das Gymnasium Mühlbach Tannhofen.“ wie 2.12.1 („Unsichere Treffer“ an)
+- OK: Ausgabe „Wir besuchen das Gymnasium Mühlbach Tannhofen.“ wie 2.12.1 („Unsichere Treffer“ an): „Wir besuchen das Einrichtung A.“
+- OK: „Wir besuchen das Gymnasium Mühlbach Tannhofen.“ nach „Nein“ bleibt ganz stehen, wie 2.12.1 („Unsichere Treffer“ an)
 - OK: 2.12.1 findet eine Einrichtung in „Die offene Ganztagsschule mit „Brandner lern und spiel“ …“ („Unsichere Treffer“ an)
 - OK: Einrichtungen in „Die offene Ganztagsschule mit „Brandner lern und spiel“ …“ wie 2.12.1 („Unsichere Treffer“ an)
 - OK: Ausgabe „Die offene Ganztagsschule mit „Brandner lern und spiel“ …“ wie 2.12.1 („Unsichere Treffer“ an): „Die offene Ganztagsschule mit „Einrichtung A“ ⏎ Weitere Informationen zur OGTS von Einrichtung A finden Sie hier.“
@@ -93,6 +97,9 @@
 - OK: Ausnahme „Gymnasium Kirchberg Tannhofen“ in „Wir besuchen das Gymnasium Kirchberg Tannhofen.“: bleibt ganz stehen, wie 2.12.1 („Unsichere Treffer“ an)
 - OK: Ausnahme „Tannhofen“ in „Wir besuchen das Gymnasium Kirchberg Tannhofen.“: bleibt ganz stehen, wie 2.12.1 („Unsichere Treffer“ an)
 - OK: Ausnahme „Kirchberg“ in „Wir besuchen das Gymnasium Kirchberg Tannhofen.“: bleibt ganz stehen, wie 2.12.1 („Unsichere Treffer“ an)
+- OK: Ausnahme „Gymnasium Mühlbach Tannhofen“ in „Wir besuchen das Gymnasium Mühlbach Tannhofen.“: bleibt ganz stehen, wie 2.12.1 („Unsichere Treffer“ an)
+- OK: Ausnahme „Tannhofen“ in „Wir besuchen das Gymnasium Mühlbach Tannhofen.“: bleibt ganz stehen, wie 2.12.1 („Unsichere Treffer“ an)
+- OK: Ausnahme „Mühlbach“ in „Wir besuchen das Gymnasium Mühlbach Tannhofen.“: bleibt ganz stehen, wie 2.12.1 („Unsichere Treffer“ an)
 - OK: Ausnahme „Brandner lern und spiel“ in „Die offene Ganztagsschule mit „Brandner lern und spiel“ …“: bleibt ganz stehen, wie 2.12.1 („Unsichere Treffer“ an)
 - OK: Ausnahme „Brandner lern und spiel“ in „Die Seite von Brandner lern und spiel ist neu.“: bleibt ganz stehen, wie 2.12.1 („Unsichere Treffer“ an)
 - OK: Ausnahme gilt nicht für den Namen an anderer Stelle („Unsichere Treffer“ an)
@@ -100,8 +107,8 @@
 - OK: Hinweis auf mögliche Einrichtung bleibt: 2 („Unsichere Treffer“ an)
 - OK: Hinweis bei „Winter Mühlbach“, Frage „Nein“: wie 2.12.1 („Unsichere Treffer“ an)
 - OK: Hinweis bei „Winter Mühlbach“, Frage „Ja“: wie 2.12.1 („Unsichere Treffer“ an)
-- OK: Hinweis bei „Kirchberg Koch“, Frage „Nein“: wie 2.12.1 („Unsichere Treffer“ an)
-- OK: Hinweis bei „Kirchberg Koch“, Frage „Ja“: wie 2.12.1 („Unsichere Treffer“ an)
+- OK: Hinweis bei „Mühlbach Koch“, Frage „Nein“: wie 2.12.1 („Unsichere Treffer“ an)
+- OK: Hinweis bei „Mühlbach Koch“, Frage „Ja“: wie 2.12.1 („Unsichere Treffer“ an)
 - OK: Abwählen einer Stelle gilt nur dort („Unsichere Treffer“ an)
 - OK: Zusammenführen wirkt („Unsichere Treffer“ an)
 - OK: 2.12.1 findet eine Einrichtung in „Grundschule am Mühlbach“ („Unsichere Treffer“ aus)
@@ -120,6 +127,10 @@
 - OK: Einrichtungen in „Wir besuchen das Gymnasium Kirchberg Tannhofen.“ wie 2.12.1 („Unsichere Treffer“ aus)
 - OK: Ausgabe „Wir besuchen das Gymnasium Kirchberg Tannhofen.“ wie 2.12.1 („Unsichere Treffer“ aus): „Wir besuchen das Gymnasium Kirchberg Tannhofen.“
 - OK: „Wir besuchen das Gymnasium Kirchberg Tannhofen.“ nach „Nein“ bleibt ganz stehen, wie 2.12.1 („Unsichere Treffer“ aus)
+- OK: 2.12.1 findet eine Einrichtung in „Wir besuchen das Gymnasium Mühlbach Tannhofen.“ („Unsichere Treffer“ aus)
+- OK: Einrichtungen in „Wir besuchen das Gymnasium Mühlbach Tannhofen.“ wie 2.12.1 („Unsichere Treffer“ aus)
+- OK: Ausgabe „Wir besuchen das Gymnasium Mühlbach Tannhofen.“ wie 2.12.1 („Unsichere Treffer“ aus): „Wir besuchen das Gymnasium Mühlbach Tannhofen.“
+- OK: „Wir besuchen das Gymnasium Mühlbach Tannhofen.“ nach „Nein“ bleibt ganz stehen, wie 2.12.1 („Unsichere Treffer“ aus)
 - OK: 2.12.1 findet eine Einrichtung in „Die offene Ganztagsschule mit „Brandner lern und spiel“ …“ („Unsichere Treffer“ aus)
 - OK: Einrichtungen in „Die offene Ganztagsschule mit „Brandner lern und spiel“ …“ wie 2.12.1 („Unsichere Treffer“ aus)
 - OK: Ausgabe „Die offene Ganztagsschule mit „Brandner lern und spiel“ …“ wie 2.12.1 („Unsichere Treffer“ aus): „Die offene Ganztagsschule mit „Brandner lern und spiel“ ⏎ Weitere Informationen zur OGTS von Brandner lern und spiel finden Sie hier.“
@@ -132,6 +143,9 @@
 - OK: Ausnahme „Gymnasium Kirchberg Tannhofen“ in „Wir besuchen das Gymnasium Kirchberg Tannhofen.“: bleibt ganz stehen, wie 2.12.1 („Unsichere Treffer“ aus)
 - OK: Ausnahme „Tannhofen“ in „Wir besuchen das Gymnasium Kirchberg Tannhofen.“: bleibt ganz stehen, wie 2.12.1 („Unsichere Treffer“ aus)
 - OK: Ausnahme „Kirchberg“ in „Wir besuchen das Gymnasium Kirchberg Tannhofen.“: bleibt ganz stehen, wie 2.12.1 („Unsichere Treffer“ aus)
+- OK: Ausnahme „Gymnasium Mühlbach Tannhofen“ in „Wir besuchen das Gymnasium Mühlbach Tannhofen.“: bleibt ganz stehen, wie 2.12.1 („Unsichere Treffer“ aus)
+- OK: Ausnahme „Tannhofen“ in „Wir besuchen das Gymnasium Mühlbach Tannhofen.“: bleibt ganz stehen, wie 2.12.1 („Unsichere Treffer“ aus)
+- OK: Ausnahme „Mühlbach“ in „Wir besuchen das Gymnasium Mühlbach Tannhofen.“: bleibt ganz stehen, wie 2.12.1 („Unsichere Treffer“ aus)
 - OK: Ausnahme „Brandner lern und spiel“ in „Die offene Ganztagsschule mit „Brandner lern und spiel“ …“: bleibt ganz stehen, wie 2.12.1 („Unsichere Treffer“ aus)
 - OK: Ausnahme „Brandner lern und spiel“ in „Die Seite von Brandner lern und spiel ist neu.“: bleibt ganz stehen, wie 2.12.1 („Unsichere Treffer“ aus)
 - OK: Ausnahme gilt nicht für den Namen an anderer Stelle („Unsichere Treffer“ aus)
@@ -139,18 +153,18 @@
 - OK: Hinweis auf mögliche Einrichtung bleibt: 2 („Unsichere Treffer“ aus)
 - OK: Hinweis bei „Winter Mühlbach“, Frage „Nein“: wie 2.12.1 („Unsichere Treffer“ aus)
 - OK: Hinweis bei „Winter Mühlbach“, Frage „Ja“: wie 2.12.1 („Unsichere Treffer“ aus)
-- OK: Hinweis bei „Kirchberg Koch“, Frage „Nein“: wie 2.12.1 („Unsichere Treffer“ aus)
-- OK: Hinweis bei „Kirchberg Koch“, Frage „Ja“: wie 2.12.1 („Unsichere Treffer“ aus)
+- OK: Hinweis bei „Mühlbach Koch“, Frage „Nein“: wie 2.12.1 („Unsichere Treffer“ aus)
+- OK: Hinweis bei „Mühlbach Koch“, Frage „Ja“: wie 2.12.1 („Unsichere Treffer“ aus)
 - OK: Abwählen einer Stelle gilt nur dort („Unsichere Treffer“ aus)
 - OK: Zusammenführen wirkt („Unsichere Treffer“ aus)
 
 ## Rückbau (rückbaufähig)
 
-- OK: 2.13.0 → 2.13.0: 12 Texte exakt wie das Original (132 Platzhalter, „Unsichere Treffer“ an)
-- OK: Schlüssel aus 2.12.1 → 2.13.0: 12 Texte exakt wie das Original (120 Platzhalter, „Unsichere Treffer“ an)
-- OK: Schlüssel aus 2.13.0 → 2.12.1: 12 Texte exakt wie das Original (132 Platzhalter, „Unsichere Treffer“ an)
-- OK: 2.13.0 → 2.13.0: 12 Texte exakt wie das Original (111 Platzhalter, „Unsichere Treffer“ aus)
-- OK: Schlüssel aus 2.12.1 → 2.13.0: 12 Texte exakt wie das Original (98 Platzhalter, „Unsichere Treffer“ aus)
-- OK: Schlüssel aus 2.13.0 → 2.12.1: 12 Texte exakt wie das Original (111 Platzhalter, „Unsichere Treffer“ aus)
+- OK: jetzt → jetzt: 12 Texte exakt wie das Original (132 Platzhalter, „Unsichere Treffer“ an)
+- OK: Schlüssel aus 2.12.1 → jetzt: 12 Texte exakt wie das Original (120 Platzhalter, „Unsichere Treffer“ an)
+- OK: Schlüssel von jetzt → 2.12.1: 12 Texte exakt wie das Original (132 Platzhalter, „Unsichere Treffer“ an)
+- OK: jetzt → jetzt: 12 Texte exakt wie das Original (111 Platzhalter, „Unsichere Treffer“ aus)
+- OK: Schlüssel aus 2.12.1 → jetzt: 12 Texte exakt wie das Original (98 Platzhalter, „Unsichere Treffer“ aus)
+- OK: Schlüssel von jetzt → 2.12.1: 12 Texte exakt wie das Original (111 Platzhalter, „Unsichere Treffer“ aus)
 
-**Ergebnis: bestanden** (97/97)
+**Ergebnis: bestanden** (111/111)

@@ -1,5 +1,5 @@
 // Nachschlagen in den eingebetteten Namenslisten.
-import { FIRST, LAST, AMBIGUOUS, STOP, STOP_RAW, GND_FIRST, GND_LAST } from '../generated/names.js';
+import { FIRST, LAST, AMBIGUOUS, STOP, STOP_RAW, GND_FIRST, GND_LAST, GND_ASK, GND_HERKUNFT } from '../generated/names.js';
 import { fold } from './fold.js';
 
 const F = new Set(FIRST.split('|'));
@@ -7,6 +7,9 @@ const L = new Set(LAST.split('|'));
 // Version 2.13.0: Zusatzliste aus der Gemeinsamen Normdatei (GND, CC0). Getrennt von F und L, nur für den letzten Schritt
 // der Erkennung (gndRule in detect.js). Alle bisherigen Regeln kennen sie nicht.
 const G = new Set([...GND_FIRST.split('|'), ...GND_LAST.split('|')].filter(Boolean));
+// Version 2.13.1: Namen, die auch Wort oder Ort sind (nur Sammelfrage), und Herkunftswörter („Nürnberger“)
+const GA = new Set(GND_ASK.split('|').filter(Boolean));
+const GH = new Set(GND_HERKUNFT.split('|').filter(Boolean));
 const A = new Set(AMBIGUOUS.split('|'));
 // Version 2.4.0 (Weg a″): Gewöhnliche Wörter, die zugleich in den Namenslisten stehen, zusätzlich als „mehrdeutig“.
 // Von Hand geprüfte, feste Liste (Schlüssel wie fold(): klein, ohne Akzente). Entstehung siehe README; beim Messen
@@ -70,6 +73,8 @@ export function inLists(key) { return F.has(key) || L.has(key); }
 export function isFirst(key) { return F.has(key); }
 export function isLast(key) { return L.has(key); }
 export function inGnd(key) { return G.has(key); }
+export function inGndAsk(key) { return GA.has(key); }
+export function isGndHerkunft(key) { return GH.has(key); }
 export function isAmbiguous(key) { return A.has(key); }
 export function isStop(key) { return S.has(key); }
 export function isShaped(key) { return key.length >= 5 && SHAPE.test(key); }

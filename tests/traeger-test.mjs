@@ -72,7 +72,9 @@ async function measure(html, ext, mode) {
     // beide Schreibweisen der Schule in derselben Einrichtung (ein Buchstabe)?
     const og = [...(r.orgs || new Map()).values()].find((x) => [...x.forms.keys()].some((f) => /^Gymnasium Tannhofen$/i.test(f)));
     const same = !!og && [...og.forms.keys()].some((f) => /^Gymnasium Kirchberg Tannhofen$/i.test(f));
-    return { o, same, letter: og ? og.label : '', orgQ: A.questions().filter((q) => q.kind === 'org').length, q: A.questions().length };
+    const rq = A.questions().find((x) => x.kind === 'rest');
+    const kirchberg = !!rq && rq.words.some((w) => w.word === 'Kirchberg');
+    return { o, same, kirchberg, letter: og ? og.label : '', orgQ: A.questions().filter((q) => q.kind === 'org').length, q: A.questions().length };
   }, [[...fs.readFileSync(path.join(FXT, 'anmeldung.' + ext))], 'anmeldung.' + ext, mode, OUTF[ext]]);
   await ctx.close();
   const rows = [];
@@ -80,7 +82,7 @@ async function measure(html, ext, mode) {
     const t = await allText(v);
     // auch über einen Zeilenumbruch getrennt („www.lern-⏎und-spiel…“, PDF) zählen
     const tj = t.replace(/-\r?\n/g, '-');
-    rows.push({ f, web: count(tj.toLowerCase(), HOST) + count(tj.toLowerCase(), 'www.lern-'), acc: count(t, ACCOUNT), gone: GONE.map((w) => count(tj, w)), open: OPEN.map((w) => count(t, w)), kirchberg: count(t, 'Kirchberg'),
+    rows.push({ f, web: count(tj.toLowerCase(), HOST) + count(tj.toLowerCase(), 'www.lern-'), acc: count(t, ACCOUNT), gone: GONE.map((w) => count(tj, w)), open: OPEN.map((w) => count(t, w)), kirchberg: res.kirchberg,
       stay: MUST_STAY.filter((w) => t.includes(w)).length, same: res.same, letter: res.letter, orgQ: res.orgQ, q: res.q });
   }
   return rows;
@@ -105,7 +107,7 @@ for (const ext of FORMATS) for (const mode of MODES) {
     openTotals[ext + '/' + r.f] = r.open[0];
     const v = (x, y) => `${x}${o ? ` (${y})` : ''}`;
     log(`| ${ext} | ${mode} | .${r.f} | ${v(r.web, o && o.web)} | ${v(r.acc, o && o.acc)} | ${v(goneN, o && o.gone.reduce((a, b) => a + b, 0))} | ${r.same ? 'ja (' + r.letter + ')' : 'NEIN'} | ${r.stay}/${MUST_STAY.length} | ${v(r.orgQ, o && o.orgQ)} | ${v(r.open[0], o && o.open[0])} |`);
-    check(`${ext}/${mode}/.${r.f}: 0 Webadresse, 0 Konto, 0 Schule/Träger, ein Buchstabe, alles Stehende da, „Kirchberg“ ersetzt (seit 2.13.0), 2 Einrichtungs-Fragen`, r.web === 0 && r.acc === 0 && goneN === 0 && r.same && r.stay === MUST_STAY.length && r.kirchberg === 0 && r.orgQ === 2);
+    check(`${ext}/${mode}/.${r.f}: 0 Webadresse, 0 Konto, 0 Schule/Träger, ein Buchstabe, alles Stehende da, „Kirchberg“ in der Sammelfrage (seit 2.13.1), 2 Einrichtungs-Fragen`, r.web === 0 && r.acc === 0 && goneN === 0 && r.same && r.stay === MUST_STAY.length && r.kirchberg && r.orgQ === 2);
   });
 }
 log('');

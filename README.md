@@ -228,11 +228,12 @@ Bevor gespeichert wird, zeigt das Tool **eine kurze Liste** mit Wörtern, die **
 - mindestens 3 Buchstaben, groß geschrieben oder ganz in GROSSBUCHSTABEN, nur Buchstaben (Teile mit Bindestrich einzeln; Wörter mit Ziffern nicht),
 - wird im Moment **nicht ersetzt**, steht nicht in „Ausnahmen“,
 - steht **nicht in der Wortliste** (klein verglichen, in der Schreibweise der Liste und in der des Tools, z. B. ohne Akzente). Es zählt die genaue Wortform: keine Zerlegung („Rautenbach“ ist nicht „Rauten“ + „Bach“), kein Abschneiden von Endungen.
+- **Ausnahme seit 2.13.1:** Wörter und Orte, die zugleich häufige Namen sind („Binder“, „Rosenberg“, „Bamberg“), stehen in der Liste, obwohl die Wortliste sie kennt (siehe „Zusatzliste Namen“, Einstufung Sammelfrage; nicht hinter Artikel oder Ortswort).
 - Ein Wortteil mit Ergänzungsstrich („**Förder-** oder Instrumentalunterricht“) zählt als bekannt, wenn ein Wort der Liste so beginnt.
 - Gelesen werden alle Textteile, die das Tool liest: Text, Kopf- und Fußzeilen, Fußnoten, Kommentare, Zellen, Blattnamen, Bildbeschreibungen, PDF-Text.
 - Jedes Wort steht einmal da, mit der Zahl seiner Stellen, in der Reihenfolge des ersten Vorkommens.
 
-**Was die Liste nicht zeigt:** Namen, die auch gewöhnliche Wörter sind oder in der Wortliste stehen (z. B. „Schuster“, „Regenbogen“, „Kirchberg“, viele Vornamen wie „Gesine“). Sie bleiben Sache der Prüfung im Text. Kleingeschriebene Wörter und Wörter mit 1 oder 2 Buchstaben kommen nie in die Liste.
+**Was die Liste nicht zeigt:** Namen, die auch gewöhnliche Wörter sind oder in der Wortliste stehen (z. B. „Schuster“, „Regenbogen“, viele Vornamen wie „Gesine“). Sie bleiben Sache der Prüfung im Text (Ausnahme: siehe oben, seit 2.13.1). Kleingeschriebene Wörter und Wörter mit 1 oder 2 Buchstaben kommen nie in die Liste.
 
 **Die Frage** ist immer die **letzte Frage** in der Fragekarte und zählt im Zähler mit. Gibt es keine solchen Wörter, gibt es auch keine Frage.
 - Text: **„Diese Wörter bleiben stehen. Ist ein Name dabei?“**, darunter die Wörter (ab 40 Wörtern rollt die Liste; es gibt kein „alle übernehmen“).
@@ -372,7 +373,21 @@ gescannte PDFs ohne Textebene („PDF enthält keinen Text, evtl. gescannt“), 
 - **Namenslisten** (siehe Lizenzen): rund 20 000 Vornamen- und 21 000 Nachnamen-Schreibweisen aus vielen Ländern, Vergleich ohne Akzente (Müller = Muller = Mueller, Yılmaz = Yilmaz). Unicode wird auf NFC normalisiert.
 - **Zusatzliste Namen (seit Version 2.13.0):** rund 37 000 weitere Schreibweisen, die in der Gemeinsamen Normdatei (GND) der Deutschen Nationalbibliothek häufig sind (mindestens 20 Einträge), z. B. „Thielemann“, „Albers“, „Gesine“. Sie wirken erst als **letzter Schritt**: Nur ein großgeschriebenes Wort, das bis dahin keine andere Regel belegt hat, wird ersetzt („sicher“), auch mit Genitiv-s („Thielemanns“). Anklicken schaltet es aus wie jeden Treffer.
   - Alles, was die übrigen Regeln entscheiden, bleibt gleich. Einrichtungen behalten ihre Grenzen. Steht so ein Name in einer gefundenen Einrichtung, die **nicht** ersetzt wird (Antwort „Nein“, abgewählt oder „Unsichere Treffer“ aus), bleibt die Einrichtung ganz stehen. Dasselbe gilt, wenn eine Ausnahme die Einrichtung schützt.
-  - Häufige deutsche Wörter sind beim Bau aussortiert. Grenze: Die Liste enthält auch **Städte und Orte** („Nürnberg“, „Kassel“, „Kirchberg“), **gewöhnliche Wörter** („Prüfer“, „Ziffer“, „Zopf“, „Pappe“, „Fasching“) und Wörter mit ae/oe/ue statt Umlaut („Buecher“, „Maenner“). Sie werden mit ersetzt. Dagegen hilft ein Eintrag bei „Ausnahmen“.
+  - **Drei Einstufungen (seit Version 2.13.1):** Häufige deutsche Wörter sind beim Bau aussortiert. Die übrigen 37 201 Schlüssel stuft der Bau mit der Wortliste all-the-german-words ein:
+    - **ersetzen** (34 577): kein gewöhnliches Wort und kein Ort, oder als Name deutlich häufiger, z. B. „Thielemann“, „Albers“, „Mühlbach“.
+    - **Sammelfrage** (1 096): Wort oder Ort **und** häufiger Name (ab 100 Einträgen), z. B. „Binder“, „Rosenberg“, „Kühne“, „Bamberg“; dazu seltene Nachnamen, die in der Wortliste stehen („Zucchini“). Das Tool ersetzt sie nicht. Es zeigt sie in der Frage „Diese Wörter bleiben stehen. Ist ein Name dabei?“.
+    - **weglassen** (1 528): Wort oder Ort und als Name selten (unter 100 Einträgen), z. B. „Zähler“, „Möhren“, „Fasching“, „Mainz“, „Buecher“.
+  - **Regeln dazu (seit Version 2.13.1):**
+    - **C1 Abkürzungen:** Ein Wort ganz in Großbuchstaben mit höchstens 4 Buchstaben („DIN“, „ISO“, „BAG“) ersetzt dieser Schritt nie. Längere gehen („THIELEMANN“).
+    - **C2 Straßen:** Folgt ein Straßenwort (Straße, Str., Weg, Platz, Gasse, Allee, Ring, Damm, Ufer, Chaussee, Steig, Pfad), bleibt das Wort stehen („Kirchberger Straße 5“).
+    - **C3 Herkunft:** 138 von Orten abgeleitete Wörter bleiben vor einem großgeschriebenen Wort stehen („Nürnberger Christkindlesmarkt“). Sonst gelten sie als Name („Anwesend: Zeller, Nürnberger“).
+    - **C4 Sammelfrage:** Nicht gezeigt wird ein solches Wort hinter einem Artikel oder Begleiter („der Binder“) und hinter „in“, „nach“, „aus“, „über“, „bis“, „ab“ („nach Bamberg“), in einer abgelehnten Einrichtung und unter einer Ausnahme. Wählst du dort „Name“, wird es überall ersetzt, auch hinter einem Artikel.
+  - **Grenzen:**
+    - Ein Name, dessen Schlüssel auch ein Wort mit Umlaut trifft, steht in der Sammelfrage und wird nicht ersetzt („Hartung“ wegen „Härtung“).
+    - Häufige Nachnamen, die auch Wörter oder Orte sind, stehen in der Sammelfrage („Binder“, „Rosenberg“, „Kühne“, „Wunderlich“, „Hirschfeld“). Hinter einem Artikel oder Ortswort werden sie nicht gezeigt.
+    - Seltene solche Namen (unter 100 Einträgen) findet das Tool nicht, wie in 2.12.1.
+    - Orte ab 100 Einträgen („Bonn“, „Bamberg“, „Nürnberg“) erscheinen in der Sammelfrage, wenn kein Ortswort davorsteht.
+    - Wörter mit Einstufung „ersetzen“, die doch gewöhnliche Wörter sind, bleiben möglich („Mangold“, „Birnbaum“). Dagegen hilft ein Klick oder ein Eintrag bei „Ausnahmen“.
 - **Anreden und Titel:** Herr, Frau, Dr., Prof., Dipl.-Ing., Mr., Mrs., Familie … → das folgende großgeschriebene Wort ist ein Name, auch wenn es in keiner Liste steht. Rollen wie „Kollegin“, „Mandant“, „Sohn“ sind schwächere Hinweise.
 - **Muster:** Vorname Nachname, „Nachname, Vorname“, Initialen („M. Müller“), Bindestrich-Namen, GROSSSCHREIBUNG, Namenszusätze (von, van der, de la, al-, bin, ibn …), typische Endungen (-ović, -ski, -oğlu, -ov/-ova, -enko, -escu, -poulos, -yan, -shvili, -zadeh …), nachgestellte Anreden („Ahmet Bey“).
 - **Endungen:** „Müllers“, „John’s“ werden mit dem Grundnamen erkannt.
@@ -564,12 +579,12 @@ Die Datei muss in einem Browser geöffnet werden (z. B. über „Teilen → in S
 
 ## Version und Prüfsumme
 
-Version **2.13.0**, Stand 2026-12-23 (steht auch im Fußbereich des Tools).
+Version **2.13.1**, Stand 2026-12-23 (steht auch im Fußbereich des Tools).
 
 SHA-256 der `index.html` dieser Version:
 
 ```
-e4d495b33bc679526e0da0b2ae5e3799ab972ae8452b620b5c8c06f51831abff
+e74c0e80baaf159af1740ac24a7ae00f88bcd82188fdac87c881200ad055a46e
 ```
 
 Seit 2.9.0 ist die Datei rund 8 MB groß (vorher 3,7 MB): Sie enthält die gepackte Wortliste für „Diese Wörter bleiben stehen“. Seit 2.12.0 kommt die eingebettete Schrift Inter dazu (rund 0,3 MB, zusammen 8,3 MB bzw. 8,75 Millionen Bytes), seit 2.13.0 die Zusatzliste Namen (rund 0,3 MB, zusammen 8,6 MB bzw. 9,05 Millionen Bytes).
@@ -609,7 +624,7 @@ Bewusst **nicht** verwendet: SheetJS/`xlsx` (die npm-Version 0.18.5 ist veraltet
 |---|---|---|---|
 | [esbuild](https://www.npmjs.com/package/esbuild) | 0.28.1 | MIT | Bündeln |
 | [@faker-js/faker](https://www.npmjs.com/package/@faker-js/faker) | 10.6.0 | MIT | **Quelle der Namenslisten** (nur die Daten werden übernommen, kein Faker-Code) |
-| [all-the-german-words](https://www.npmjs.com/package/all-the-german-words) | 1.1.0 | MIT (Urheber laut Paket: CreativeCouple, zeke; das Paket hat keine eigene Lizenzdatei) | **Wortliste** für „Diese Wörter bleiben stehen“ (seit 2.9.0; nur die Daten aus `woerter.json`, gepackt als Datenblock in `index.html`, kein Code; installiert mit `--ignore-scripts`). Quelle, Version, Lizenztext: `WORTLISTE-LIZENZ.md` |
+| [all-the-german-words](https://www.npmjs.com/package/all-the-german-words) | 1.1.0 | MIT (Urheber laut Paket: CreativeCouple, zeke; das Paket hat keine eigene Lizenzdatei) | **Wortliste** für „Diese Wörter bleiben stehen“ (seit 2.9.0; nur die Daten aus `woerter.json`, gepackt als Datenblock in `index.html`, kein Code; installiert mit `--ignore-scripts`); seit 2.13.1 beim Bau auch für die Einstufung der Zusatzliste Namen. Quelle, Version, Lizenztext: `WORTLISTE-LIZENZ.md` |
 | [@zxcvbn-ts/language-de](https://www.npmjs.com/package/@zxcvbn-ts/language-de) | 4.1.2 | Paket MIT; Wortliste laut Paket aus OpenSubtitles 2024 über OPUS, Lizenz ODC-BY | **Häufige deutsche Wörter** (nur die Datendatei `src/commonWords.json`, 21 998 Wörter, kein Code): sortiert beim Bau Wörter aus der Zusatzliste Namen aus (seit 2.13.0). **Nicht in `index.html` enthalten** |
 
 Alle Pakete stammen aus der offiziellen npm-Registry, mit festen Versionen (`package.json`, `package-lock.json`).
@@ -658,6 +673,8 @@ node tests/kennung-test.mjs <index.html-2.0>  # Kennung: Vertausch, Veraltet, Um
 node tests/korpus-test.mjs [--zellen] [--src <alter src-Ordner>]  # Messkorpus (seit 2.4.0): Fehltreffer und echte Namen je Wort, Vergleich mit tests/korpus/erwartung.json → tests/KORPUS-REPORT.md
 node build/fetch-gnd.mjs <Ordner außerhalb>  # NICHT Teil des Builds: einmaliger Abruf der Zusatzliste Namen (GND) → src/data/gnd-*.txt, GND-QUELLE.md
 node tests/korpus2-test.mjs <src-Ordner 2.12.1> [--update]  # Zweiter Messkorpus und Zusatzliste Namen (seit 2.13.0) → tests/KORPUS2-REPORT.md
+node tests/korpus3-test.mjs <src-Ordner 2.12.1> <src-Ordner 2.13.0> [--update]  # Dritter Messkorpus, Einstufungen und Regeln C1 bis C4 (seit 2.13.1) → tests/KORPUS3-REPORT.md
+node tests/einstufung-test.mjs <src-Ordner 2.13.0>  # Jeder Unterschied zu 2.13.0 begründet, Länge der Sammelfrage, Rückbau (seit 2.13.1) → tests/EINSTUFUNG-REPORT.md
 node tests/schwaecher-test.mjs <src-Ordner 2.12.1>  # nichts schwächer als die Vorversion, Einrichtungen und Fragen gleich → tests/SCHWAECHER-REPORT.md
 node tests/wortliste-test.mjs <src-Ordner 2.3.4>  # Wortliste „mehrdeutig“ und Wochentag vor Uhrzeit: Einzelprüfungen, Zusammenspiel → tests/WORTLISTE-REPORT.md
 node tests/make-pfade.mjs    # Teile an ungewöhnlicher Stelle (seit 2.4.1): Excel/Word, üblich/ungewöhnlich/Hauptteil, Phase-0-Datei, Gegenprobe (erfunden) → tests/fixtures-pfade/

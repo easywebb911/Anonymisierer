@@ -1,12 +1,11 @@
 // „Nicht schwächer“ (Version 2.13.0): Jedes Wort, das src/core der Vorversion ersetzt (Treffer mit on), ist auch jetzt ersetzt.
-// Texte: jeder Abschnitt beider Messkorpora (einzeln) und jede .txt- und .csv-Datei unter tests/ (ohne out*, referenz),
-// gelesen wie im Tool (readTxt, readCsv). „Unsichere Treffer“ an und aus, Modus „Person A“ und rückbaufähig.
+// Texte: tests/testtexte.mjs. „Unsichere Treffer“ an und aus, Modus „Person A“ und rückbaufähig.
 // Dazu: Einrichtungen (Stelle, Länge, an/aus) und Fragen genau wie in der Vorversion; häufigste Wörter des neuen Schritts.
 // Aufruf: node tests/schwaecher-test.mjs <Ordner src der Vorversion>   (Ergebnis: tests/SCHWAECHER-REPORT.md)
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { readTxt, readCsv } from '../src/formats/text.js';
+import { testDocs } from './testtexte.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const OLD_SRC = process.argv[2];
@@ -15,21 +14,7 @@ const load = (src) => import(pathToFileURL(path.join(path.resolve(src), 'core/de
 const neu = await load(path.resolve(here, '../src'));
 const alt = await load(OLD_SRC);
 
-const docs = [];
-for (const [k, f] of [['korpus', './korpus/korpus-quelle.mjs'], ['korpus2', './korpus2/korpus2-quelle.mjs']]) {
-  for (const [sec, txt] of Object.entries((await import(f)).SECTIONS)) docs.push([`${k}/${sec}`, txt.replace(/[⟦⟧]/g, '').split('\n').map((text) => ({ text }))]);
-}
-(function walk(dir) {
-  for (const e of fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : 1))) {
-    const p = path.join(dir, e.name);
-    if (e.isDirectory()) { if (!/^out/.test(e.name) && e.name !== 'referenz') walk(p); continue; }
-    if (!/\.(txt|csv)$/i.test(e.name)) continue;
-    const doc = (/\.csv$/i.test(e.name) ? readCsv : readTxt)(new Uint8Array(fs.readFileSync(p)));
-    docs.push([path.relative(here, p), doc.units.map((u, i) => ({ text: u.text, ...(u.tcells ? { tcells: u.tcells } : {}), ...(doc.eols ? { joinNext: i + 1 < doc.units.length, eol: doc.eols[i] || '\n' } : {}) }))]);
-    // CSV zusätzlich als reine Zeilen (ohne Tabellen-Regeln, wie eingefügter Text)
-    if (/\.csv$/i.test(e.name)) docs.push([path.relative(here, p) + ' (als Zeilen)', readTxt(new Uint8Array(fs.readFileSync(p))).units.map((u) => ({ text: u.text }))]);
-  }
-})(here);
+const docs = await testDocs();
 
 const out = ['# Nicht schwächer als die Vorversion', '', `${docs.length} Durchgänge (CSV-Dateien zweimal: als Tabelle und als reine Zeilen).`, '', '| „Unsichere Treffer“ | Modus | ersetzte Wörter vorher | schwächer | zusätzlich ersetzt | davon nicht durch die Zusatzliste | Einrichtungen anders | Fragen vorher → jetzt |', '|---|---|---|---|---|---|---|---|'];
 const problems = [];

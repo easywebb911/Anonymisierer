@@ -1,0 +1,78 @@
+{
+  "an": {
+    "2.12.1": {
+      "woerter": 626,
+      "namenswoerter": 36,
+      "ersetzt_sicher": 8,
+      "ersetzt_mit_Frage": 0,
+      "nur_Frage_aus": 0,
+      "uebersehen": 28,
+      "fehl_sicher": 3,
+      "fehl_unsicher_an": 6,
+      "fehl_unsicher_aus": 5,
+      "Fragen": 11
+    },
+    "2.13.0": {
+      "woerter": 626,
+      "namenswoerter": 36,
+      "ersetzt_sicher": 32,
+      "ersetzt_mit_Frage": 0,
+      "nur_Frage_aus": 0,
+      "uebersehen": 4,
+      "fehl_sicher": 70,
+      "fehl_unsicher_an": 6,
+      "fehl_unsicher_aus": 5,
+      "Fragen": 11
+    },
+    "jetzt": {
+      "woerter": 626,
+      "namenswoerter": 36,
+      "ersetzt_sicher": 25,
+      "ersetzt_mit_Frage": 0,
+      "nur_Frage_aus": 0,
+      "uebersehen": 11,
+      "fehl_sicher": 3,
+      "fehl_unsicher_an": 6,
+      "fehl_unsicher_aus": 5,
+      "Fragen": 11
+    }
+  },
+  "aus": {
+    "2.12.1": {
+      "woerter": 626,
+      "namenswoerter": 36,
+      "ersetzt_sicher": 8,
+      "ersetzt_mit_Frage": 0,
+      "nur_Frage_aus": 0,
+      "uebersehen": 28,
+      "fehl_sicher": 3,
+      "fehl_unsicher_an": 0,
+      "fehl_unsicher_aus": 11,
+      "Fragen": 11
+    },
+    "2.13.0": {
+      "woerter": 626,
+      "namenswoerter": 36,
+      "ersetzt_sicher": 32,
+      "ersetzt_mit_Frage": 0,
+      "nur_Frage_aus": 0,
+      "uebersehen": 4,
+      "fehl_sicher": 70,
+      "fehl_unsicher_an": 0,
+      "fehl_unsicher_aus": 11,
+      "Fragen": 11
+    },
+    "jetzt": {
+      "woerter": 626,
+      "namenswoerter": 36,
+      "ersetzt_sicher": 25,
+      "ersetzt_mit_Frage": 0,
+      "nur_Frage_aus": 0,
+      "uebersehen": 11,
+      "fehl_sicher": 3,
+      "fehl_unsicher_an": 0,
+      "fehl_unsicher_aus": 11,
+      "Fragen": 11
+    }
+  }
+}

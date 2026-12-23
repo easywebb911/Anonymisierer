@@ -7,9 +7,12 @@
 //      seit Version 2.13.0, eigene Listen GND_FIRST und GND_LAST; die bisherigen Listen bleiben unverändert
 //  (6) @zxcvbn-ts/language-de, nur die Datei src/commonWords.json (häufige deutsche Wörter): sortiert Wörter aus (5) aus,
 //      wird NICHT eingebettet
+//  (7) all-the-german-words (MIT), seit Version 2.13.1: stuft die Wörter aus (5) ein (ersetzen, Sammelfrage, weglassen); hier nur
+//      beim Bau
 // Deterministisch: sortierte Ausgabe, keine Zeitstempel.
 import fs from 'node:fs';
 import path from 'node:path';
+import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { fold, umlautVariant } from '../src/core/fold.js';
 
@@ -129,8 +132,39 @@ for (const n of readGnd('src/data/gnd-vornamen.txt')) add(gndF, n, 'gnd');
 for (const n of readGnd('src/data/gnd-nachnamen.txt')) add(gndL, n, 'gnd');
 const gndNew = [...new Set([...gndF.keys(), ...gndL.keys()])].filter((k) => !first.has(k) && !last.has(k)).sort();
 const gndUse = gndNew.filter((k) => !common.has(k));
-const GF = gndUse.filter((k) => gndF.has(k));
-const GL = gndUse.filter((k) => !gndF.has(k));
+// Version 2.13.1: Einteilung der Zusatzliste mit der deutschen Wortliste (nur beim Bau)
+const readCnt = (file, into) => { for (const l of fs.readFileSync(path.join(root, file), 'utf8').split('\n')) { const [n, c] = l.split('\t'); if (!n) continue; const t = new Map(); add(t, n, 'gnd'); for (const k of t.keys()) into.set(k, Math.max(into.get(k) || 0, Number(c))); } };
+const cntF = new Map(); const cntL = new Map();
+readCnt('src/data/gnd-vornamen.txt', cntF); readCnt('src/data/gnd-nachnamen.txt', cntL);
+const dictWords = createRequire(import.meta.url)('all-the-german-words');
+const lowSet = new Set(); const capSet = new Set(); const allForms = new Map();
+for (const w of dictWords) { const l = w.normalize('NFC').toLowerCase(); (w[0] !== w[0].toLowerCase() ? capSet : lowSet).add(l); const k = fold(w); let e = allForms.get(k); if (!e) allForms.set(k, e = new Set()); e.add(l); }
+const formsOf = (k) => { const r = new Set(allForms.get(k) || []); const k2 = k.replace(/ae/g, 'a').replace(/oe/g, 'o').replace(/ue/g, 'u'); if (k2 !== k) for (const f of allForms.get(k2) || []) if (/[äöü]/.test(f)) r.add(f); return [...r]; };
+const wanted = new Set(); for (const k of gndUse) for (const f of formsOf(k)) wanted.add(f);
+const FUGE = ['', 's', 'es', 'n', 'en', 'e', 'er'];
+const isWord = (x) => x.length >= 3 && (lowSet.has(x) || capSet.has(x));
+const comp = new Map();
+for (const w of new Set([...lowSet, ...capSet])) { const n = w.length;
+  for (let i = 3; i <= n - 3; i++) {
+    const tail = w.slice(i); if (wanted.has(tail)) { const head = w.slice(0, i); if (FUGE.some((g) => head.endsWith(g) && isWord(head.slice(0, head.length - g.length)))) comp.set(tail, (comp.get(tail) || 0) + 1); }
+    const head2 = w.slice(0, i); if (wanted.has(head2)) { const tail2 = w.slice(i); if (FUGE.some((g) => tail2.startsWith(g) && isWord(tail2.slice(g.length)))) comp.set(head2, (comp.get(head2) || 0) + 1); }
+  } }
+const klasse = (k) => {
+  const forms = formsOf(k); if (!forms.length) return 'auto';
+  let c = 0; let low = false; let er = false;
+  for (const f of forms) { c = Math.max(c, comp.get(f) || 0); if (lowSet.has(f)) low = true; if (capSet.has(f + 'er') || capSet.has(f + 'erin')) er = true; }
+  const v = cntF.get(k) || 0; const n = Math.max(v, cntL.get(k) || 0);
+  const ort = er && !low && c < 20;
+  const wort = low || (!(v >= 100) && c >= 3 && n / c < 60);
+  if (!ort && !wort) return n < 30 && v === 0 ? 'frage' : 'auto';
+  return n >= 100 ? 'frage' : 'aus';
+};
+const kl = new Map(gndUse.map((k) => [k, klasse(k)]));
+// abgeleitet von einem großgeschriebenen Wort der Wortliste (Nürnberg -> Nürnberger): vor einem großgeschriebenen Wort Eigenschaftswort, nicht Name
+const GH = gndUse.filter((k) => kl.get(k) === 'auto' && formsOf(k).some((f) => f.endsWith('er') && f.length >= 6 && capSet.has(f.slice(0, -2)) && !lowSet.has(f.slice(0, -2))));
+const GF = gndUse.filter((k) => kl.get(k) === 'auto' && gndF.has(k));
+const GL = gndUse.filter((k) => kl.get(k) === 'auto' && !gndF.has(k));
+const GA = gndUse.filter((k) => kl.get(k) === 'frage');
 
 const allKeys = [...new Set([...first.keys(), ...last.keys()])].sort();
 const F = allKeys.filter((k) => first.has(k));
@@ -139,7 +173,7 @@ const AMB = [...amb].filter((k) => first.has(k) || last.has(k)).sort();
 const SHORT = allKeys.filter((k) => [...k].length <= 2).sort();
 
 const out = `// AUTOMATISCH ERZEUGT von build/build-names.mjs – nicht von Hand ändern.
-// Quellen: @faker-js/faker (MIT), src/data/*.txt (selbst erstellt); GND_FIRST und GND_LAST: Gemeinsame Normdatei (GND) der
+// Quellen: @faker-js/faker (MIT), src/data/*.txt (selbst erstellt); GND_…: Gemeinsame Normdatei (GND) der
 // Deutschen Nationalbibliothek (CC0 1.0).
 export const FIRST = ${JSON.stringify(F.join('|'))};
 export const LAST = ${JSON.stringify(L.join('|'))};
@@ -148,9 +182,11 @@ export const STOP = ${JSON.stringify([...stop].sort().join('|'))};
 export const STOP_RAW = ${JSON.stringify([...new Set(readWords('src/data/stopwords.txt').map((w) => w.normalize('NFC').toLowerCase()))].sort().join('|'))};
 export const GND_FIRST = ${JSON.stringify(GF.join('|'))};
 export const GND_LAST = ${JSON.stringify(GL.join('|'))};
+export const GND_ASK = ${JSON.stringify(GA.join('|'))};
+export const GND_HERKUNFT = ${JSON.stringify(GH.join('|'))};
 `;
 fs.mkdirSync(path.join(root, 'src/generated'), { recursive: true });
 fs.writeFileSync(path.join(root, 'src/generated/names.js'), out);
-const report = { vornamen: F.length, nachnamen: L.length, gesamtSchluessel: allKeys.length, mehrdeutigInListen: AMB.length, kurz: SHORT, gnd: { vornamen: GF.length, nachnamen: GL.length, haeufigeWoerterVerworfen: gndNew.length - gndUse.length }, locales: stats };
+const report = { vornamen: F.length, nachnamen: L.length, gesamtSchluessel: allKeys.length, mehrdeutigInListen: AMB.length, kurz: SHORT, gnd: { vornamen: GF.length, nachnamen: GL.length, sammelfrage: GA.length, weggelassen: gndUse.length - GF.length - GL.length - GA.length, herkunft: GH.length, haeufigeWoerterVerworfen: gndNew.length - gndUse.length }, locales: stats };
 fs.writeFileSync(path.join(root, 'src/generated/names-report.json'), JSON.stringify(report, null, 1));
-console.log(`Namen: ${F.length} Vornamen-Schlüssel, ${L.length} Nachnamen-Schlüssel, ${AMB.length} mehrdeutig, Zusatzliste GND ${GF.length} + ${GL.length} (${gndNew.length - gndUse.length} häufige Wörter verworfen), Datei ${(out.length / 1024).toFixed(0)} KB`);
+console.log(`Namen: ${F.length} Vornamen-Schlüssel, ${L.length} Nachnamen-Schlüssel, ${AMB.length} mehrdeutig, Zusatzliste GND ${GF.length} + ${GL.length}, Sammelfrage ${GA.length}, weggelassen ${gndUse.length - GF.length - GL.length - GA.length}, Herkunft ${GH.length} (${gndNew.length - gndUse.length} häufige Wörter verworfen), Datei ${(out.length / 1024).toFixed(0)} KB`);

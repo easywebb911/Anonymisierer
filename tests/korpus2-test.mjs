@@ -110,7 +110,7 @@ for (const on of [true, false]) {
   const orgsOf = (r) => JSON.stringify(r.hits.filter((h) => h.type === 'org').map((h) => [h.s, h.e, h.on, h.label]));
   // Texte, in denen 2.12.1 eine Einrichtung findet
   const B = 'Die offene Ganztagsschule mit „Brandner lern und spiel“\nWeitere Informationen zur OGTS von Brandner lern und spiel finden Sie hier.';
-  for (const t of ['Grundschule am Mühlbach', 'Wir sind an der Grundschule am Mühlbach.', 'Gymnasium Kirchberg Tannhofen', 'Wir besuchen das Gymnasium Kirchberg Tannhofen.', B]) {
+  for (const t of ['Grundschule am Mühlbach', 'Wir sind an der Grundschule am Mühlbach.', 'Gymnasium Kirchberg Tannhofen', 'Wir besuchen das Gymnasium Kirchberg Tannhofen.', 'Wir besuchen das Gymnasium Mühlbach Tannhofen.', B]) {
     const a = render(alt, t, state(alt.d, on));
     const n = render(neu, t, state(neu.d, on));
     const short = t.replace(/\n[^]*/, ' …');
@@ -133,22 +133,24 @@ for (const on of [true, false]) {
   check(`Ausnahme gilt auch für den Genitiv (${sw})`, render(neu, 'Thielemann und Thielemanns hund', ex).text === 'Thielemann und Thielemanns hund');
   // Ausnahme aus mehreren Wörtern oder ein Wort einer Einrichtung (Guardian-Lauf 1, Fund 1): alles bleibt stehen wie in 2.12.1
   for (const [t, e] of [['Wir besuchen das Gymnasium Kirchberg Tannhofen.', 'Gymnasium Kirchberg Tannhofen'], ['Wir besuchen das Gymnasium Kirchberg Tannhofen.', 'Tannhofen'],
-    ['Wir besuchen das Gymnasium Kirchberg Tannhofen.', 'Kirchberg'], [B, 'Brandner lern und spiel'], ['Die Seite von Brandner lern und spiel ist neu.', 'Brandner lern und spiel']]) {
+    ['Wir besuchen das Gymnasium Kirchberg Tannhofen.', 'Kirchberg'],
+    ...['Gymnasium Mühlbach Tannhofen', 'Tannhofen', 'Mühlbach'].map((e) => ['Wir besuchen das Gymnasium Mühlbach Tannhofen.', e]), [B, 'Brandner lern und spiel'], ['Die Seite von Brandner lern und spiel ist neu.', 'Brandner lern und spiel']]) {
     const [a, n] = [alt, neu].map((v) => { const st = state(v.d, on); st.exceptions = [e]; return render(v, t, st).text; });
     check(`Ausnahme „${e}“ in „${t.replace(/\n[^]*/, ' …')}“: bleibt ganz stehen, wie 2.12.1 (${sw})`, n === t && a === t, n);
   }
-  const ex2 = state(neu.d, on); ex2.exceptions = ['Gymnasium Kirchberg Tannhofen'];
-  check(`Ausnahme gilt nicht für den Namen an anderer Stelle (${sw})`, /^Gymnasium Kirchberg Tannhofen\nSpäter rief Person A an\.$/.test(render(neu, 'Gymnasium Kirchberg Tannhofen\nSpäter rief Kirchberg an.', ex2).text));
+  // seit 2.13.1 mit „Mühlbach“ (Einstufung „ersetzen“); „Kirchberg“ steht jetzt nur noch in der Sammelfrage
+  const ex2 = state(neu.d, on); ex2.exceptions = ['Gymnasium Mühlbach Tannhofen'];
+  check(`Ausnahme gilt nicht für den Namen an anderer Stelle (${sw})`, /^Gymnasium Mühlbach Tannhofen\nSpäter rief Person A an\.$/.test(render(neu, 'Gymnasium Mühlbach Tannhofen\nSpäter rief Mühlbach an.', ex2).text));
   // Hinweis „Hier könnte eine Einrichtung stehen“ bleibt, wenn nur ein Teil ersetzt ist (Guardian-Lauf 1, Fund 2). Zählt wie die
   // Oberfläche (orgHintPlaces, freeSpans): blocked bleibt, solange keine Einrichtung die Stelle ersetzt
   const hints = (r) => r.orgWeak.filter((w) => { const a = r.unitStarts[w.unit] + w.s; const b = r.unitStarts[w.unit] + w.e; return !r.hits.some((h) => h.on && h.s < b && h.e > a && (!w.blocked || h.type === 'org')); }).length;
-  for (const [t, want] of [['Heute gehen wir in den „Kirchberg Pavillon“ und essen dort.', 1], ['Heute trafen wir uns bei „Brandner Quirlzimt“ im Hof.\nDie Kinder mögen „Kirchberg Quirlzimt Pavillon“ sehr.', 2]]) {
+  for (const [t, want] of [['Heute gehen wir in den „Mühlbach Pavillon“ und essen dort.', 1], ['Heute trafen wir uns bei „Brandner Quirlzimt“ im Hof.\nDie Kinder mögen „Mühlbach Quirlzimt Pavillon“ sehr.', 2]]) {
     const a = hints(render(alt, t, state(alt.d, on)).r);
     const n = render(neu, t, state(neu.d, on));
     check(`Hinweis auf mögliche Einrichtung bleibt: ${want} (${sw})`, a === want && hints(n.r) === want && n.r.hits.some((h) => h.origin === 'gnd'), `${a} / ${hints(n.r)}`);
   }
   // dasselbe mit einem mehrdeutigen Wort daneben (Guardian-Lauf 2, Fund 1): „Nein“ schaltet dessen Treffer aus, ohne neu zu rechnen
-  for (const t of ['Heute gehen wir in den „Winter Mühlbach“ und essen dort.', 'Heute gehen wir in den „Kirchberg Koch“ und essen dort.']) for (const val of [false, true]) {
+  for (const t of ['Heute gehen wir in den „Winter Mühlbach“ und essen dort.', 'Heute gehen wir in den „Mühlbach Koch“ und essen dort.']) for (const val of [false, true]) {
     const [a, n] = [alt, neu].map((v) => { const { r } = render(v, t, state(v.d, on)); for (const h of r.hits) if (/^(Winter|Koch)$/.test(r.fullText.slice(h.s, h.e))) h.on = val; return hints(r); });
     check(`Hinweis bei ${t.match(/„.*“/)[0]}, Frage ${val ? '„Ja“' : '„Nein“'}: wie 2.12.1 (${sw})`, n === a && a === (val ? 0 : 1), `${a} / ${n}`);
   }
@@ -158,7 +160,7 @@ for (const on of [true, false]) {
   check(`Zusammenführen wirkt (${sw})`, render(neu, 'Gesine und Thielemann', mg).r.entities.size === 1);
 }
 
-// ---------- 4. Rückbau exakt; Schlüssel aus 2.12.1 baut mit 2.13.0 zurück und umgekehrt ----------
+// ---------- 4. Rückbau exakt; Schlüssel aus 2.12.1 baut mit der jetzigen Version zurück und umgekehrt ----------
 out.push('', '## Rückbau (rückbaufähig)', '');
 // a anonymisiert (rückbaufähig) und schreibt den Schlüssel, b baut zurück
 function buildRoundtrip(a, b, orig, on) {
@@ -172,7 +174,7 @@ function buildRoundtrip(a, b, orig, on) {
   const plan = b.restore.planRestore(anon.map((text) => ({ text })), parsed.key);
   return { anon, entries: parsed.key.entries.size, exact: !plan.needsConfirm && !plan.rests.length, back: anon.map((t, i) => b.d.applyReplacements(t, plan.repsPerUnit[i])) };
 }
-for (const on of [true, false]) for (const [a, b, name] of [[neu, neu, '2.13.0 → 2.13.0'], [alt, neu, 'Schlüssel aus 2.12.1 → 2.13.0'], [neu, alt, 'Schlüssel aus 2.13.0 → 2.12.1']]) {
+for (const on of [true, false]) for (const [a, b, name] of [[neu, neu, 'jetzt → jetzt'], [alt, neu, 'Schlüssel aus 2.12.1 → jetzt'], [neu, alt, 'Schlüssel von jetzt → 2.12.1']]) {
   const bad = [];
   let phs = 0;
   for (const [sec, txt] of Object.entries(SECTIONS)) {

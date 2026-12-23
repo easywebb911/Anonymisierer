@@ -88,6 +88,7 @@ export function restWords(units, result, exceptions, known) {
   const exc = new Set();
   // wie die Erkennung: nur ein ganzer Eintrag zählt (eine Ausnahme „Haus Wenzelhof“ blendet „Wenzelhof“ allein nicht aus)
   for (const e of exceptions || []) exc.add(fold(String(e).trim().normalize('NFC')));
+  const asks = new Set((result.gndAsk || []).map((x) => `${x.s}:${x.e}`));
   const onBy = new Map();
   for (const x of result.hits) {
     if (!x.on) continue;
@@ -102,7 +103,8 @@ export function restWords(units, result, exceptions, known) {
       const key = fold(c.t.normalize('NFC'));
       if (on.some((o) => o.s < base + c.e && o.e > base + c.s)) { replaced.add(key); continue; }
       if (exc.has(key)) continue;
-      if (known(c.t, c.fragment)) continue;
+      // Version 2.13.1: Wort oder Ort und zugleich häufiger Name (Zusatzliste, result.gndAsk): trotz Wortliste zeigen
+      if (known(c.t, c.fragment) && !asks.has(`${base + c.s}:${base + c.e}`)) continue;
       const r = map.get(key);
       if (r) r.count++;
       else map.set(key, { key, word: c.t, count: 1, first: { unit: ui, s: c.s, e: c.e } });
