@@ -729,10 +729,11 @@ function questions() {
     const taken = (org ? app.state.orgTerms : app.state.manualTerms).some((t) => fold(t) === fold(m.name));
     qs.push({ id: 'm:' + fold(m.name), kind: 'meta', org, name: m.name, where: m.where, taken });
   }
-  // Version 2.9.0: Sammelfrage „Diese Wörter bleiben stehen“ – immer die letzte Frage. Die Kennung enthält die Wörter:
-  // ändert sich die Liste, ist die Frage wieder offen.
+  // Version 2.9.0: Sammelfrage „Diese Wörter bleiben stehen“ – immer die letzte Frage. Die Kennung enthält die Wörter
+  // und seit Version 2.15.2 alle ihre Stellen: ändert sich die Liste oder kommt eine Stelle dazu (etwa weil eine Ausnahme ein
+  // Doppelwort freigibt), ist die Frage wieder offen. „Kein Name dabei“ gilt nur für die gezeigten Stellen.
   const rest = restList();
-  if (rest.length) qs.push({ id: 'r:' + rest.map((w) => w.key).join('|'), kind: 'rest', words: rest });
+  if (rest.length) qs.push({ id: restCache.id, kind: 'rest', words: rest });
   return qs;
 }
 // ---------- Version 2.9.0: Wörter, die stehen bleiben (Wortliste all-the-german-words 1.1.0, MIT) ----------
@@ -752,7 +753,7 @@ function getDict() {
   wordDict = makeDict(text);
   return wordDict;
 }
-const restCache = { doc: null, known: new Map(), sig: null, list: [] };
+const restCache = { doc: null, known: new Map(), sig: null, list: [], id: '' };
 function restList() {
   const r = app.result;
   if (!r || !app.doc) return [];
@@ -768,6 +769,7 @@ function restList() {
     return v;
   };
   restCache.list = restWords(app.doc.units, r, app.state.exceptions, known);
+  restCache.id = 'r:' + restCache.list.map((w) => w.key + '@' + w.where.join(',')).join('|'); // Kennung der Sammelfrage
   restCache.sig = sig;
   restCache.result = r;
   return restCache.list;
@@ -1830,9 +1832,22 @@ function caretOffsetAt(x, y) {
   }
   return null;
 }
+// Version 2.15.2: „Als Name/Einrichtung markieren“ rechnet bis zu dreimal. Ein Zwischenstand mit anderen Stellen darf die Antwort
+// auf die Sammelfrage nicht verwerfen: Sind Wörter und Stellen am Ende dieselben wie vorher, gilt sie weiter.
+function heldRest() {
+  const q = questions().find((x) => x.kind === 'rest');
+  return q && app.answers.has(q.id) ? { id: q.id, val: app.answers.get(q.id), rec: app.answerLog.get(q.id) } : null;
+}
+function restoreRest(held) {
+  if (!held || app.answers.has(held.id) || !questions().some((q) => q.id === held.id)) return;
+  app.answers.set(held.id, held.val);
+  if (held.rec) app.answerLog.set(held.id, held.rec);
+  render();
+}
 function addManual(term) {
   const t = cleanTerm(term || '');
   if (!t || !/\p{L}{2,}/u.test(t)) { showMarkBar(null); return; }
+  const held = heldRest();
   app.addedSinceLoad = true;
   app.state.orgTerms = app.state.orgTerms.filter((m) => fold(m) !== fold(t)); // Art: Person (nicht beides)
   if (!app.state.manualTerms.some((m) => fold(m) === fold(t))) app.state.manualTerms.push(t);
@@ -1858,6 +1873,7 @@ function addManual(term) {
     if (x.type === 'person' && !x.on && !x.capsManual && norm(app.result.fullText.slice(x.s, x.e)).includes(norm(t))) { app.state.overrides[x.key] = true; n++; }
   }
   if (n) runAnalysis();
+  restoreRest(held);
 }
 // Version 2.8.1 (Teil 2): ausgeschaltete Stellen (Umschaltung „aus“) der gerade von Hand markierten Sache wieder auf Standard
 function markWins(test) {
@@ -1870,6 +1886,7 @@ function markWins(test) {
 function addOrg(term) {
   const t = cleanOrgTerm(term || '');
   if (!t || !/\p{L}{2,}/u.test(t)) { showMarkBar(null); return; }
+  const held = heldRest();
   app.addedSinceLoad = true;
   app.state.manualTerms = app.state.manualTerms.filter((m) => fold(m) !== fold(t)); // Art: Einrichtung (nicht beides)
   if (!app.state.orgTerms.some((m) => fold(m) === fold(t))) app.state.orgTerms.push(t);
@@ -1883,6 +1900,7 @@ function addOrg(term) {
   // vorher geantwortet oder geschaltet war
   const key = orgKeyOf(t);
   if (markWins((x) => x.type === 'org' && x.entity === key && !x.auto)) runAnalysis();
+  restoreRest(held);
 }
 // Wie cleanTerm, aber ein Punkt am Ende bleibt (z. B. „e.V.“)
 function cleanOrgTerm(s) {

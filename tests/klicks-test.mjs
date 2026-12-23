@@ -63,12 +63,16 @@ async function parallel(list, n, fn) {
   return res;
 }
 // Zustand: Stellen, Antworten, Reihenfolge samt gemerkter Wirkung (für die Rücknahme), Umschaltungen, Listen
+// Seit 2.15.2 enthält die Kennung der Sammelfrage auch die Stellen („r:zeller@0:10“); für den Vergleich mit alten Versionen
+// wird sie auf ihre Wörter gekürzt („r:zeller“). Alle anderen Kennungen bleiben unverändert.
+const kurz = (id) => (id.startsWith('r:') ? id.replace(/@[\d:,]+(?=\||$)/g, '') : id);
 const state = (page) => page.evaluate(() => {
   const { app } = window.__anon;
+  const kurz = (id) => (id.startsWith('r:') ? id.replace(/@[\d:,]+(?=\||$)/g, '') : id);
   const s = (o) => JSON.stringify(Object.entries(o).sort((a, b) => (a[0] < b[0] ? -1 : 1)));
   return { stellen: app.result.hits.map((h) => h.key + (h.on ? '+' : '-')).join(' '),
-    antworten: [...app.answers].sort((a, b) => (a[0] < b[0] ? -1 : 1)).map((x) => x.join('=')).join(' '),
-    log: JSON.stringify([...app.answerLog].sort((a, b) => a[1].seq - b[1].seq)),
+    antworten: [...app.answers].map(([id, v]) => [kurz(id), v]).sort((a, b) => (a[0] < b[0] ? -1 : 1)).map((x) => x.join('=')).join(' '),
+    log: JSON.stringify([...app.answerLog].sort((a, b) => a[1].seq - b[1].seq).map(([id, x]) => [kurz(id), x])),
     umschaltungen: s(app.state.overrides), listen: JSON.stringify([app.state.manualTerms, app.state.orgTerms, app.state.exceptions]) };
 });
 const diffOf = (a, b, keys = Object.keys(a)) => keys.filter((k) => JSON.stringify(a[k]) !== JSON.stringify(b[k]));
@@ -184,7 +188,7 @@ async function play(html, d, unsure) {
   const c = await answerRight(page);
   const st = await state(page);
   const ersetzt = await page.evaluate(() => { const r = window.__anon.app.result; const on = r.hits.filter((h) => h.on); return [...r.fullText.matchAll(/[\p{L}\p{M}]+/gu)].filter((m) => on.some((h) => h.s < m.index + m[0].length && h.e > m.index)).map((m) => `${m.index}:${m[0]}`); });
-  const ans = new Map(await page.evaluate(() => [...window.__anon.app.answers]));
+  const ans = new Map((await page.evaluate(() => [...window.__anon.app.answers])).map(([id, v]) => [kurz(id), v]));
   const order = JSON.parse(st.log).map(([id]) => [id, ans.get(id)]);
   const out = await outputs(page);
   await ctx.close();
@@ -260,7 +264,7 @@ log('');
 {
   const list = res.filter((r) => r.neu.klicks.listen);
   // Antworten einzeln geben (2.14.0): genau die Reihenfolge, in der die neue Version sie gespeichert hat
-  const single = (page, steps) => page.evaluate((s) => { const A = window.__anon; for (const [id, v] of s) { const q = A.questions().find((x) => x.id === id); if (!q) throw new Error('Frage fehlt: ' + id + ' statt ' + A.questions().map((x) => x.id).join(' ') + ' Listen ' + JSON.stringify([A.app.state.manualTerms, [...A.app.answers]])); A.answer(q, v === 'ja'); } }, steps);
+  const single = (page, steps) => page.evaluate((s) => { const A = window.__anon; const kurz = (id) => (id.startsWith('r:') ? id.replace(/@[\d:,]+(?=\||$)/g, '') : id); for (const [id, v] of s) { const q = A.questions().find((x) => kurz(x.id) === id); if (!q) throw new Error('Frage fehlt: ' + id + ' statt ' + A.questions().map((x) => x.id).join(' ') + ' Listen ' + JSON.stringify([A.app.state.manualTerms, [...A.app.answers]])); A.answer(q, v === 'ja'); } }, steps);
   const flipOf = (order) => order.filter(([id]) => /^[ph]:/.test(id)).filter((x, i) => i % 2 === 0);
   const rows = await parallel(list, 4, async (r) => {
     const n = await open(NEW, r.d.file, { unsure: r.unsure });
