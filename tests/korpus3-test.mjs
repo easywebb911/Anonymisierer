@@ -104,7 +104,8 @@ for (const k of ['FIRST', 'LAST', 'AMBIGUOUS', 'STOP', 'STOP_RAW']) check(`${k} 
 out.push('', '## Einzelfälle', '');
 for (const on of [true, false]) {
   const sw = `„Unsichere Treffer“ ${on ? 'an' : 'aus'}`;
-  const run = (text) => { const units = text.split('\n').map((t) => ({ text: t })); const r = V.jetzt.d.analyze(units, state(V.jetzt.d, on)); const w = (x) => r.fullText.slice(x.s, x.e); return { gnd: r.hits.filter((h) => h.origin === 'gnd').map(w).join(), ask: r.gndAsk.map(w).join() }; };
+  const run = (text) => { const units = [{ text }]; // ein Absatz, auch mit Umbruch darin (Word)
+    const r = V.jetzt.d.analyze(units, state(V.jetzt.d, on)); const w = (x) => r.fullText.slice(x.s, x.e); return { gnd: r.hits.filter((h) => h.origin === 'gnd').map(w).join(), ask: r.gndAsk.map(w).join() }; };
   // Beispiele des Guardians: kein einziges Wort wird vom Schritt ersetzt
   for (let i = 1; i <= 10; i++) { const x = run(SECTIONS['g' + i]); check(`g${i}: kein Wort durch die Zusatzliste ersetzt (${sw})`, x.gnd === '', x.gnd); }
   for (const [text, gnd, askW] of [
@@ -114,10 +115,14 @@ for (const on of [true, false]) {
     ['Treffpunkt Thielemann Weg', '', ''], ['Treffpunkt: Kirchberger Straße 5', '', ''], ['Treffpunkt: Mühlbacher Str. 5', '', ''], ['Es kommen Thielemann, Weg frei', 'Thielemann', ''],
     // C3 Herkunft
     ['Wir besuchen den Nürnberger Christkindlesmarkt', '', ''], ['Die Regensburger Beratungsstelle hilft', '', ''], ['Anwesend: Zeller, Nürnberger, Unterberger', 'Zeller,Nürnberger,Unterberger', ''],
-    // C4 Sammelfrage
+    // C2/C3 nur nach einem Leerzeichen, nicht nach Zeilenumbruch oder Tabulator (Guardian, Fund 1)
+    ['Anwesend:\nNürnberger\nRegensburger\nUnterberger\nZeller', 'Nürnberger,Regensburger,Unterberger,Zeller', ''], ['Nürnberger\tKlasse 3b', 'Nürnberger', ''],
+    ['Heute hat Reisinger\nWeg zum Bus erklärt', 'Reisinger', ''], ['Reisinger\tPlatz 4', 'Reisinger', ''], ['Heute kommt Binder\nWeg zum Bus', '', 'Binder'], ['Nürnberger\u00a0Christkindlesmarkt', '', ''],
+    // C4 Sammelfrage; „an“ und „außer“ sind keine Artikel (Guardian, Fund 2)
+    ['Rückfrage an Hirschfeld wegen der Aufsicht', '', 'Hirschfeld'], ['Brief an Kühne', '', 'Kühne'], ['Alle außer Binder kommen', '', 'Binder'], ['Brief an den Binder', '', ''], ['Alle Binder kommen', '', ''],
     ['Mit Binder ist alles geklärt', '', 'Binder'], ['Heute fehlt Binders kleiner hund', '', 'Binders'], ['Der Binder liegt da', '', ''], ['Der neue Binder liegt da', '', ''],
     ...['in', 'nach', 'aus', 'über', 'bis', 'ab'].map((p) => [`Wir fahren ${p} Bamberg`, '', '']), ['Treffpunkt ist Bamberg', '', 'Bamberg'], ['Es kommt BONN an', '', ''],
-  ]) { const x = run(text); check(`„${text}“: ersetzt ${gnd || '–'}, gemerkt ${askW || '–'} (${sw})`, x.gnd === gnd && x.ask === askW, `${x.gnd || '–'} / ${x.ask || '–'}`); }
+  ]) { const x = run(text); check(`„${text.replace(/\n/g, '⏎').replace(/\t/g, '⇥')}“: ersetzt ${gnd || '–'}, gemerkt ${askW || '–'} (${sw})`, x.gnd === gnd && x.ask === askW, `${x.gnd || '–'} / ${x.ask || '–'}`); }
 }
 
 out.push('', `**Ergebnis: ${ok === total ? 'bestanden' : 'NICHT bestanden'}** (${ok}/${total})`);

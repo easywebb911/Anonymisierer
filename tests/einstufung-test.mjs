@@ -28,7 +28,7 @@ const set = (s) => new Set(s.split('|'));
 const auto = set(neu.names.GND_FIRST + '|' + neu.names.GND_LAST);
 const ask = set(neu.names.GND_ASK);
 const her = set(neu.names.GND_HERKUNFT);
-const STREET = /^ (?:stra(?:ß|ss)e|str|weg|platz|gasse|allee|ring|damm|ufer|chaussee|steig|pfad)(?![\p{L}\p{N}])/iu;
+const STREET = /^[ \u00a0](?:stra(?:ß|ss)e|str|weg|platz|gasse|allee|ring|damm|ufer|chaussee|steig|pfad)(?![\p{L}\p{N}])/iu;
 // Einstufung eines weggefallenen Treffers (h aus 2.13.0), unabhängig vom Code des Schritts bestimmt
 function why(h, full) {
   const w = full.slice(h.s, h.e);
@@ -38,7 +38,7 @@ function why(h, full) {
   if ([...w].length <= 4 && w === w.toUpperCase()) return 'C1 Abkürzung';
   const rest = full.slice(h.e);
   if (STREET.test(rest)) return 'C2 Straße';
-  if (her.has(k) && /^ \p{Lu}/u.test(rest)) return 'C3 Herkunftswort';
+  if (her.has(k) && /^[ \u00a0]\p{Lu}/u.test(rest)) return 'C3 Herkunftswort';
   return null;
 }
 const docs = await testDocs();

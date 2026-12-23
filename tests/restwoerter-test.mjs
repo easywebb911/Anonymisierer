@@ -468,7 +468,7 @@ log('');
       check(`Korpus 3 „${sec}“${sw}: Sammelfrage = ${soll.join(', ')}`, w.join() === soll.join(), w.join(', '));
       await ctx.close();
     }
-    const T = 'Rückfrage bei Binder wegen der Aufsicht.\nDer Binder kommt heute, Binders Zettel fehlt.\nAnwesend: Rosenberg, Binder';
+    const T = 'Rückfrage an Binder wegen der Aufsicht.\nDer Binder kommt heute, Binders Zettel fehlt.\nAnwesend: Rosenberg, Binder';
     {
       // als Namen übernehmen: überall ersetzt, auch hinter einem Artikel; Rückbau exakt
       const { page, ctx } = await open(T, 'ask-name', { mode: 'reversible', unsureOff });

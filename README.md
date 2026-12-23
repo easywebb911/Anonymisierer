@@ -379,15 +379,16 @@ gescannte PDFs ohne Textebene („PDF enthält keinen Text, evtl. gescannt“), 
     - **weglassen** (1 528): Wort oder Ort und als Name selten (unter 100 Einträgen), z. B. „Zähler“, „Möhren“, „Fasching“, „Mainz“, „Buecher“.
   - **Regeln dazu (seit Version 2.13.1):**
     - **C1 Abkürzungen:** Ein Wort ganz in Großbuchstaben mit höchstens 4 Buchstaben („DIN“, „ISO“, „BAG“) ersetzt dieser Schritt nie. Längere gehen („THIELEMANN“).
-    - **C2 Straßen:** Folgt ein Straßenwort (Straße, Str., Weg, Platz, Gasse, Allee, Ring, Damm, Ufer, Chaussee, Steig, Pfad), bleibt das Wort stehen („Kirchberger Straße 5“).
-    - **C3 Herkunft:** 138 von Orten abgeleitete Wörter bleiben vor einem großgeschriebenen Wort stehen („Nürnberger Christkindlesmarkt“). Sonst gelten sie als Name („Anwesend: Zeller, Nürnberger“).
+    - **C2 Straßen:** Folgt ein Straßenwort (Straße, Str., Weg, Platz, Gasse, Allee, Ring, Damm, Ufer, Chaussee, Steig, Pfad), bleibt das Wort stehen („Kirchberger Straße 5“). C2 und C3 gelten nur nach einem Leerzeichen, nicht nach Zeilenumbruch oder Tabulator.
+    - **C3 Herkunft:** 138 Wörter auf -er, die von einem anderen großgeschriebenen Wort abgeleitet sein können (meist Orte, auch Nachnamen wie „Zeller“ oder „Hofbauer“), bleiben vor einem großgeschriebenen Wort stehen („Nürnberger Christkindlesmarkt“). Sonst gelten sie als Name („Anwesend: Zeller, Nürnberger“).
     - **C4 Sammelfrage:** Nicht gezeigt wird ein solches Wort hinter einem Artikel oder Begleiter („der Binder“) und hinter „in“, „nach“, „aus“, „über“, „bis“, „ab“ („nach Bamberg“), in einer abgelehnten Einrichtung und unter einer Ausnahme. Wählst du dort „Name“, wird es überall ersetzt, auch hinter einem Artikel.
   - **Grenzen:**
     - Ein Name, dessen Schlüssel auch ein Wort mit Umlaut trifft, steht in der Sammelfrage und wird nicht ersetzt („Hartung“ wegen „Härtung“).
     - Häufige Nachnamen, die auch Wörter oder Orte sind, stehen in der Sammelfrage („Binder“, „Rosenberg“, „Kühne“, „Wunderlich“, „Hirschfeld“). Hinter einem Artikel oder Ortswort werden sie nicht gezeigt.
     - Seltene solche Namen (unter 100 Einträgen) findet das Tool nicht, wie in 2.12.1.
     - Orte ab 100 Einträgen („Bonn“, „Bamberg“, „Nürnberg“) erscheinen in der Sammelfrage, wenn kein Ortswort davorsteht.
-    - Wörter mit Einstufung „ersetzen“, die doch gewöhnliche Wörter sind, bleiben möglich („Mangold“, „Birnbaum“). Dagegen hilft ein Klick oder ein Eintrag bei „Ausnahmen“.
+    - Durch C2 und C3 bleibt auch ein Name stehen, ohne Frage: „Heute hat Zeller Dienst.“, „Hofbauer Klasse 3b“, „Heute ist Reisinger weg.“. Bitte von Hand markieren.
+    - Wörter mit Einstufung „ersetzen“, die doch gewöhnliche Wörter oder Orte sind, bleiben möglich („Mangold“, „Birnbaum“, „Worms“). Dagegen hilft ein Klick oder ein Eintrag bei „Ausnahmen“.
 - **Anreden und Titel:** Herr, Frau, Dr., Prof., Dipl.-Ing., Mr., Mrs., Familie … → das folgende großgeschriebene Wort ist ein Name, auch wenn es in keiner Liste steht. Rollen wie „Kollegin“, „Mandant“, „Sohn“ sind schwächere Hinweise.
 - **Muster:** Vorname Nachname, „Nachname, Vorname“, Initialen („M. Müller“), Bindestrich-Namen, GROSSSCHREIBUNG, Namenszusätze (von, van der, de la, al-, bin, ibn …), typische Endungen (-ović, -ski, -oğlu, -ov/-ova, -enko, -escu, -poulos, -yan, -shvili, -zadeh …), nachgestellte Anreden („Ahmet Bey“).
 - **Endungen:** „Müllers“, „John’s“ werden mit dem Grundnamen erkannt.
@@ -584,7 +585,7 @@ Version **2.13.1**, Stand 2026-12-23 (steht auch im Fußbereich des Tools).
 SHA-256 der `index.html` dieser Version:
 
 ```
-e74c0e80baaf159af1740ac24a7ae00f88bcd82188fdac87c881200ad055a46e
+9adf62319d46c558d13c02074528527701ac3709f0ace7c549b5a6d50933fd46
 ```
 
 Seit 2.9.0 ist die Datei rund 8 MB groß (vorher 3,7 MB): Sie enthält die gepackte Wortliste für „Diese Wörter bleiben stehen“. Seit 2.12.0 kommt die eingebettete Schrift Inter dazu (rund 0,3 MB, zusammen 8,3 MB bzw. 8,75 Millionen Bytes), seit 2.13.0 die Zusatzliste Namen (rund 0,3 MB, zusammen 8,6 MB bzw. 9,05 Millionen Bytes).

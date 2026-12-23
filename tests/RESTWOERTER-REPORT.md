@@ -140,7 +140,7 @@ Geprüfte Datei: index.html. Nur Chromium, Firefox prüft Easy. Alle Namen erfun
 - OK: Korpus 3 „liste“: Sammelfrage = Binder, Rosenberg, Brunnhuber – Binder, Rosenberg, Brunnhuber
 - OK: Korpus 3 „notiz“: Sammelfrage = Hirschfeld, Kühne, Wunderlich, Hartung, Yevhen – Hirschfeld, Kühne, Wunderlich, Hartung, Yevhen
 - OK: Binder, Binders und Rosenberg in der Liste, vorher nichts ersetzt – Binder, Binders, Rosenberg
-- OK: „Name“ bei Binder: überall ersetzt, auch hinter dem Artikel; Rosenberg bleibt in der Liste –  Rückfrage bei Name A wegen der Aufsicht. Der Name A kommt heute, Name As Zettel fehlt. Anwesend: Rosenberg, Name A 
+- OK: „Name“ bei Binder: überall ersetzt, auch hinter dem Artikel; Rosenberg bleibt in der Liste –  Rückfrage an Name A wegen der Aufsicht. Der Name A kommt heute, Name As Zettel fehlt. Anwesend: Rosenberg, Name A 
 - OK: „Name“ bei Binder: Rückbau exakt – passend
 - OK: „bleibt immer stehen“ bei Binder: Ausnahme, nicht mehr in der Liste, nichts ersetzt – Binder / Rosenberg
 - OK: Zähler beim Speichern: 1 Wort offen – In dieser Datei wird nichts ersetzt. Bitte prüfe Schulname, Firma, Webadresse und Konto und markiere sie von Hand. Prüfen | Ein Wort ist noch nicht geprüft. Ist ein Name dabei? Ansehen
@@ -152,7 +152,7 @@ Geprüfte Datei: index.html. Nur Chromium, Firefox prüft Easy. Alle Namen erfun
 - OK: Korpus 3 „liste“ (Unsichere Treffer aus): Sammelfrage = Binder, Rosenberg, Brunnhuber – Binder, Rosenberg, Brunnhuber
 - OK: Korpus 3 „notiz“ (Unsichere Treffer aus): Sammelfrage = Hirschfeld, Kühne, Wunderlich, Hartung, Yevhen – Hirschfeld, Kühne, Wunderlich, Hartung, Yevhen
 - OK: Binder, Binders und Rosenberg in der Liste (Unsichere Treffer aus), vorher nichts ersetzt – Binder, Binders, Rosenberg
-- OK: „Name“ bei Binder (Unsichere Treffer aus): überall ersetzt, auch hinter dem Artikel; Rosenberg bleibt in der Liste –  Rückfrage bei Name A wegen der Aufsicht. Der Name A kommt heute, Name As Zettel fehlt. Anwesend: Rosenberg, Name A 
+- OK: „Name“ bei Binder (Unsichere Treffer aus): überall ersetzt, auch hinter dem Artikel; Rosenberg bleibt in der Liste –  Rückfrage an Name A wegen der Aufsicht. Der Name A kommt heute, Name As Zettel fehlt. Anwesend: Rosenberg, Name A 
 - OK: „Name“ bei Binder (Unsichere Treffer aus): Rückbau exakt – passend
 - OK: „bleibt immer stehen“ bei Binder (Unsichere Treffer aus): Ausnahme, nicht mehr in der Liste, nichts ersetzt – Binder / Rosenberg
 - OK: Zähler beim Speichern (Unsichere Treffer aus): 1 Wort offen – In dieser Datei wird nichts ersetzt. Bitte prüfe Schulname, Firma, Webadresse und Konto und markiere sie von Hand. Prüfen | Ein Wort ist noch nicht geprüft. Ist ein Name dabei? Ansehen

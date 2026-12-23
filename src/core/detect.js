@@ -332,11 +332,16 @@ function gndKey(word, inList = lex.inGnd) {
 const shortCaps = (tk) => { const n = [...tk.t.normalize('NFC')].filter((c) => /\p{L}/u.test(c)).length; return n <= 4 && tk.t === tk.t.toUpperCase(); };
 // Straßenwort nach genau einem Leerzeichen („Kirchberger Straße 5“)
 const STREET = new Set(['strasse', 'str', 'weg', 'platz', 'gasse', 'allee', 'ring', 'damm', 'ufer', 'chaussee', 'steig', 'pfad']);
-const nextWord = (toks, k) => { const nx = toks[k + 1]; return nx && nx.word && nx.s - toks[k].e === 1 ? nx : null; };
-const streetNext = (toks, k) => { const nx = nextWord(toks, k); return !!nx && STREET.has(fold(nx.t)); };
+// (auch geschütztes Leerzeichen; Zeilenumbruch und Tabulator zählen nicht: „Nürnberger⏎Regensburger“ sind zwei Namen)
+const nextWord = (toks, k, gap) => { const nx = toks[k + 1]; return nx && nx.word && /^[ \u00a0]$/.test(gap(toks[k].e, nx.s)) ? nx : null; };
+const streetNext = (toks, k, gap) => { const nx = nextWord(toks, k, gap); return !!nx && STREET.has(fold(nx.t)); };
+// Artikel oder Begleiter davor (nur Sammelfrage). „an“ steht in der Liste DETERMINERS als englischer Artikel, „außer“ gälte nach
+// „alle“ als Eigenschaftswort; beide sind hier Präpositionen („Rückfrage an Hirschfeld“, „alle außer Binder“)
+const NOT_ARTICLE = new Set(['an', 'ausser']);
+const articleBefore = (toks, k) => { const pv = toks[k - 1]; return !(pv && pv.word && NOT_ARTICLE.has(fold(pv.t))) && nounContext(toks, k, false); };
 const PLACE_PREP = new Set(['in', 'nach', 'aus', 'uber', 'bis', 'ab']); // Ortswörter, nur für die Sammelfrage
 // Liefert die Stellen für die Sammelfrage (Wort oder Ort und zugleich häufiger Name, GND_ASK): nie ersetzt, nur gemerkt
-function gndRule(units, unitToks, covered, tokHit, hits, exceptions, overrides, resolve, kept) {
+function gndRule(units, unitToks, unitStarts, covered, tokHit, hits, exceptions, overrides, resolve, kept) {
   const askSpans = [];
   // Einrichtung vom Nutzer ausgeschaltet („Nein“ oder abgewählt) oder gefunden, aber nicht ersetzt („Unsichere Treffer“
   // aus, die Frage dazu gibt es weiterhin): Ihre Wörter bleiben stehen wie in 2.12.1, nie wird nur ein Teil ersetzt
@@ -348,9 +353,10 @@ function gndRule(units, unitToks, covered, tokHit, hits, exceptions, overrides, 
   }
   units.forEach((u, ui) => {
     const toks = unitToks[ui];
+    const gap = (a, b) => u.text.slice(a - unitStarts[ui], b - unitStarts[ui]);
     toks.forEach((tk, k) => {
       if (!tk.word || !tk.cap || covered[ui][k]) return;
-      if (shortCaps(tk) || streetNext(toks, k)) return;
+      if (shortCaps(tk) || streetNext(toks, k, gap)) return;
       let g = gndKey(tk.t);
       let ask = false;
       if (!g) { g = gndKey(tk.t, lex.inGndAsk); ask = !!g; }
@@ -360,12 +366,12 @@ function gndRule(units, unitToks, covered, tokHit, hits, exceptions, overrides, 
       if (refused.some(([a, b]) => tk.s < b && tk.e > a)) return;
       if (ask) {
         const pv = toks[k - 1];
-        if (nounContext(toks, k, false) || (pv && pv.word && PLACE_PREP.has(fold(pv.t)))) return;
+        if (articleBefore(toks, k) || (pv && pv.word && PLACE_PREP.has(fold(pv.t)))) return;
         askSpans.push({ s: tk.s, e: tk.e, key: g.key });
         return;
       }
       // Herkunftswort vor einem großgeschriebenen Wort („Nürnberger Christkindlesmarkt“): Eigenschaftswort
-      const nx = nextWord(toks, k);
+      const nx = nextWord(toks, k, gap);
       if (nx && nx.cap && lex.isGndHerkunft(g.key)) return;
       const own = 'S|' + g.key;
       const h = { s: tk.s, e: tk.e, type: 'person', cert: 'sicher', origin: 'gnd', unit: ui, suffix: g.suffix, origEntity: own, entity: resolve(own),
@@ -793,7 +799,7 @@ export function analyze(units, state, extra = {}) {
   // (st.gnd === false nur für den Nachweis in regression.mjs und spaltenwahl-test.mjs: ohne diesen Schritt wie 2.12.1)
   let gndAsk = [];
   if (!extra.noAutoOrgs && st.gnd !== false) {
-    gndAsk = gndRule(units, unitToks, covered, tokHit, hits, exceptions, st.overrides || {}, resolve, kept);
+    gndAsk = gndRule(units, unitToks, unitStarts, covered, tokHit, hits, exceptions, st.overrides || {}, resolve, kept);
     auto.weak = keepWeak(auto.weak, unitToks, unitStarts, hits);
   }
 
