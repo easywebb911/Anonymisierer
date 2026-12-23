@@ -389,7 +389,7 @@ gescannte PDFs ohne Textebene („PDF enthält keinen Text, evtl. gescannt“), 
     - **C3 Herkunft:** 139 Wörter auf -er, die von einem anderen großgeschriebenen Wort abgeleitet sein können (meist Orte, auch Nachnamen wie „Zeller“ oder „Hofbauer“), bleiben vor einem großgeschriebenen Wort stehen („Nürnberger Christkindlesmarkt“). Sonst gelten sie als Name („Anwesend: Zeller, Nürnberger“), ebenso im Genitiv („Zellers Mutter“) und vor einem Vornamen („Zeller Anna“).
     - **C2 und C3, Frage oder nicht (neu in 2.15.0):** Zuerst zählt der Vorname danach („Termin mit Zeller Anna“ wird ersetzt). Folgt nach dem Vornamen noch ein großgeschriebenes Wort und steht ein Artikel, Begleiter oder eine Präposition davor, wird das Wort nicht ersetzt, sondern gezeigt („im Augsburger Paul Klee Haus“, „Termin mit Zeller Anna Müller“). Ohne Vornamen danach bleibt das Wort ohne Frage stehen, wenn ein Artikel, Begleiter oder eine Präposition **direkt** davor steht, mit genau einem Leerzeichen („im Nürnberger Zoo“, „an der Kirchberger Straße“). In allen anderen Fällen steht es in der Sammelfrage („Heute hat Zeller Dienst.“, „Das machte Zeller Dienst.“, „Hat Reisinger Platz im Bus?“).
     - **C4 Sammelfrage:** Nicht gemerkt wird ein solches Wort direkt hinter einem Artikel oder Begleiter („der Binder“; nicht nach „an“ und nicht nach groß geschriebenem „Ihr…“ wie in „Ihre Rosenberg“) und direkt hinter „in“, „nach“, „aus“, „über“, „bis“, „ab“ („nach Bamberg“), in einer abgelehnten Einrichtung und unter einer Ausnahme. „Direkt“ heißt: genau ein Leerzeichen, kein Wort dazwischen („Das machte Hartung.“ wird gezeigt), kein Zeilenumbruch oder Tabulator. Ist das Wort an einer anderen Stelle gemerkt, zählen alle seine Stellen mit. Wählst du dort „Name“, wird es überall ersetzt, auch hinter einem Artikel. Ausnahme seit 2.15.0: Die 46 zurückgeholten Vornamen der Sammelfrage erscheinen auch hinter Artikel und Ortswort („Die Susi kommt.“), außer vor einem Straßenwort (C2 geht vor: „Für Susi Platz machen“ bleibt ohne Frage stehen).
-  - **Weitere Regeln dieses Schritts (seit Version 2.15.0):** Auch sie gelten nur für Wörter, die keine frühere Regel belegt hat, nie in einer abgelehnten oder geschützten Einrichtung und nie bei einer Ausnahme.
+  - **Weitere Regeln dieses Schritts (seit Version 2.15.0):** Auch sie gelten nur für Wörter, die keine frühere Regel belegt hat, nie in einer abgelehnten oder geschützten Einrichtung und nie bei einer Ausnahme (Ausnahme nur bei einem Teil eines Doppelnamens: siehe Grenzen).
     - **Ben:** „Ben“ und „Bens“, genau so geschrieben, werden ersetzt. Folgt auf „Ben“ direkt ein großgeschriebenes Wort („Ben Gurion“, „Ben Schubert GmbH“) oder steht „Big“ davor, kommt das Wort nur in die Sammelfrage.
     - **Doppelnamen** aus genau zwei Namen (je mindestens 3 Buchstaben, großgeschrieben, mindestens einer aus der Zusatzliste): Sind beide eindeutig und steht mindestens einer in den bisherigen Namenslisten, wird das ganze Wort ersetzt („Zeller-Müller“). Sonst stehen beide Teile in der Sammelfrage („Zeller-Hofbauer“, „Kühne-Binder“, auch „Hewlett-Packard“). Wählst du bei einem Teil „Name“, wird das ganze Wort ersetzt. Drei und mehr Teile bleiben wie bisher („Hans-Sachs-Preis“).
     - **Richter** steht in der Sammelfrage, wenn davor kein Artikel oder Ortswort und danach kein großgeschriebenes Wort steht („Heute fehlt Richter.“). „Der Richter“ und „Richter Meier“ bleiben wie bisher.
@@ -401,7 +401,7 @@ gescannte PDFs ohne Textebene („PDF enthält keinen Text, evtl. gescannt“), 
     - Die 46 Vornamen der Sammelfrage sind zum Teil auch Marken, Figuren oder Wörter anderer Sprachen („Bing“, „Burton“, „Mickey“, „Gretel“, „Rich“). Sie werden gefragt, nicht ersetzt.
     - Ein Herkunftswort vor Vorname und weiterem Namen erscheint in der Sammelfrage, auch wenn es ein Ort ist („im Augsburger Paul Klee Haus“).
     - Steht einer der 16 Vornamen oder „Ben“ in einer Einrichtung, die das Tool nicht (ganz) erkennt, wird nur er ersetzt („Kindergarten Ben“, „Jochen Bergmann Stiftung“). Dagegen hilft die ganze Bezeichnung als Ausnahme.
-    - Sagst du bei einem Teil eines Doppelnamens „bleibt immer stehen“, verschwindet auch der andere Teil ohne eigene Antwort aus der Sammelfrage („Zeller-Hofbauer“). Ist der andere Teil ein Name, bitte von Hand markieren.
+    - Sagst du bei einem Teil eines Doppelnamens „bleibt immer stehen“, bleibt der andere Teil in der Sammelfrage, bis er beantwortet ist (seit 2.15.1). Antwortest du dort „Name“, wird das ganze Wort ersetzt; die Ausnahme gilt weiter für alle anderen Stellen des ersten Teils. Haben beide Teile oder das ganze Wort eine Ausnahme, bleibt es ohne Frage stehen. Auch ein Doppelname, der sonst von selbst ersetzt wird („Zeller-Müller“), wird mit einer Ausnahme bei einem Teil nur noch gefragt.
     - Ein Herkunftswort wird weiter ersetzt, wenn nach dem Vornamen kein einzelnes Leerzeichen mit großgeschriebenem Wort folgt („die Nürnberger Peter 2. Grundschule“).
     - „Ben“ und die 16 Vornamen werden auch in Marken und Titeln ersetzt („Ben & Jerry“, „Hilde Domin Schule“).
     - Doppelnamen kennen keinen Genitiv („Kühne-Binders“ bleibt stehen); „BEN“ in Großbuchstaben bleibt stehen.
@@ -608,12 +608,12 @@ Die Datei muss in einem Browser geöffnet werden (z. B. über „Teilen → in S
 
 ## Version und Prüfsumme
 
-Version **2.15.0**, Stand 2026-12-23 (steht auch im Fußbereich des Tools).
+Version **2.15.1**, Stand 2026-12-23 (steht auch im Fußbereich des Tools).
 
 SHA-256 der `index.html` dieser Version:
 
 ```
-e13030c3626c0c0c8ab306f80baacc5fdad0c69a20f3ecb334d7209a84ba83f7
+568121ab3b54829df1b00809d86a4cc31afc91a13053cb1ab1f4c3e564671c83
 ```
 
 Seit 2.9.0 ist die Datei rund 8 MB groß (vorher 3,7 MB): Sie enthält die gepackte Wortliste für „Diese Wörter bleiben stehen“. Seit 2.12.0 kommt die eingebettete Schrift Inter dazu (rund 0,3 MB, zusammen 8,3 MB bzw. 8,75 Millionen Bytes), seit 2.13.0 die Zusatzliste Namen (rund 0,3 MB, zusammen 8,6 MB bzw. 9,05 Millionen Bytes).
@@ -706,6 +706,7 @@ node tests/korpus3-test.mjs <src-Ordner 2.12.1> <src-Ordner 2.13.0> [--update]  
 node tests/einstufung-test.mjs <src-Ordner 2.13.0>  # Jeder Unterschied zu 2.13.0 begründet, Länge der Sammelfrage, Rückbau (seit 2.13.1) → tests/EINSTUFUNG-REPORT.md
 node tests/korpus4-test.mjs <src-Ordner 2.12.1> <src-Ordner 2.13.0> <src-Ordner 2.13.1> [--update]  # Vierter Messkorpus: stille Namen, Beispiele aus den Guardian-Hinweisen (seit 2.13.2) → tests/KORPUS4-REPORT.md
 node tests/korpus5-test.mjs <src-Ordner 2.14.0> [--update]  # Fünfter Messkorpus, Namen-Prüfbank, Alltagstext ohne Namen, zurückgeholte Namen (seit 2.15.0) → tests/KORPUS5-REPORT.md, tests/ZURUECKGEHOLT-REPORT.md
+node tests/doppel-test.mjs <src-Ordner 2.15.0> <index.html-2.15.0>  # Doppelnamen mit Ausnahme bei einem Teil, ohne Ausnahmen gleich wie 2.15.0, Klickfolgen, Rückbau (seit 2.15.1) → tests/DOPPEL-REPORT.md
 node tests/vorversion-test.mjs <src-Ordner 2.14.0>  # nichts schwächer als 2.14.0, Länge der Sammelfrage, Rückbau (seit 2.13.2) → tests/VORVERSION-REPORT.md
 node tests/schwaecher-test.mjs <src-Ordner 2.12.1>  # nichts schwächer als die Vorversion, Einrichtungen und Fragen gleich → tests/SCHWAECHER-REPORT.md
 node tests/wortliste-test.mjs <src-Ordner 2.3.4>  # Wortliste „mehrdeutig“ und Wochentag vor Uhrzeit: Einzelprüfungen, Zusammenspiel → tests/WORTLISTE-REPORT.md

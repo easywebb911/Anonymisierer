@@ -353,6 +353,7 @@ function doubleKind(p, tk, exceptions) {
   if (!lex.inLists(f) && !lex.inGnd(f) && !lex.inGndAsk(f)) return null;
   return lex.isAmbiguous(f) || lex.inGndAsk(f) ? 'ask' : 'name';
 }
+const NO_EXC = new Set();
 const PLACE_PREP = new Set(['in', 'nach', 'aus', 'uber', 'bis', 'ab']); // Ortswörter, nur für die Sammelfrage
 // Liefert die Stellen für die Sammelfrage: Wörter aus GND_ASK (Wort oder Ort und zugleich häufiger Name) und seit 2.13.2 auch
 // Wörter vor einem Straßenwort (C2) und Herkunftswörter (C3), die ohne Artikel, Begleiter oder Präposition davor stehen bleiben
@@ -395,8 +396,17 @@ function gndRule(units, unitToks, unitStarts, covered, tokHit, hits, exceptions,
       if (/[-‐‑]/.test(tk.t) && !exceptions.has(fold(tk.t)) && !gndKey(tk.t)) {
         const parts = []; let off = 0;
         for (const p of tk.t.split(/[-‐‑]/)) { parts.push({ t: p, s: tk.s + off, e: tk.s + off + p.length }); off += p.length + 1; }
-        const kinds = parts.length === 2 ? parts.map((p) => doubleKind(p, tk, exceptions)) : [null];
+        // Version 2.15.1: Hat genau ein Teil eine Ausnahme („bleibt immer stehen“), bleibt der andere in der Frage, bis er
+        // beantwortet ist; „Name“ ersetzt das ganze Wort. Deshalb werden die Teile dann ohne Blick auf die Ausnahme eingestuft.
+        const exc = parts.map((p) => exceptions.has(fold(p.t)));
+        const oneExc = parts.length === 2 && exc[0] !== exc[1];
+        const kinds = parts.length === 2 ? parts.map((p) => doubleKind(p, tk, oneExc ? NO_EXC : exceptions)) : [null];
         if (kinds.every(Boolean) && parts.some((p) => lex.inGnd(fold(p.t)) || lex.inGndAsk(fold(p.t)))) {
+          if (oneExc) {
+            const p = parts[exc[0] ? 1 : 0];
+            if (marked.has(fold(p.t))) person(fold(tk.t)); else askSpans.push({ s: p.s, e: p.e, key: fold(p.t) });
+            return;
+          }
           // hat der Nutzer einen Teil als Name markiert, wird das ganze Wort ersetzt (sonst bliebe sein „Name“ ohne Wirkung)
           // von selbst ersetzen nur, wenn ein Teil in den bisherigen Namenslisten steht („Zeller-Müller“); zwei Teile nur aus der
           // Zusatzliste („Zeller-Hofbauer“, aber auch „Hewlett-Packard“) werden für die Sammelfrage gemerkt
