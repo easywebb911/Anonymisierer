@@ -9,6 +9,7 @@ import {
   isPerCellColumn,
 } from '../core/detect.js';
 import { fold } from '../core/fold.js';
+import { DETERMINERS } from '../core/lexicon.js';
 import { readTxt, writeTxt, readCsv, writeCsv, encodeText, encodeTextPlain } from '../formats/text.js';
 import { collectLinkTexts } from '../formats/links.js';
 import { findContacts } from '../core/patterns.js';
@@ -108,6 +109,12 @@ const app = {
   persist: false,
   screen: 'start',
   modeChosen: false,
+  batchPick: new Map(), // Version 2.14.0: Namensliste, noch nicht übernommene Haken (Frage-Kennung -> an/aus)
+  batchSel: null, // gewählte Zeile (Frage-Kennung); null = erste offene
+  batchAuto: new Set(), // Stellen, deren Haken mit dem Haken ihres Worts verschwunden ist
+  batchSeen: null, // Stand der Liste (Kennungen), der bis zum Ende zu sehen war (Voraussetzung für „Übernehmen“)
+  batchTop: 0, // Rollposition der Liste
+  batchBusy: false, // während „Übernehmen“: nicht nach jeder Zeile neu zeichnen
   answers: new Map(), // Frage-Kennung -> 'ja' | 'nein'
   // Version 2.6.1: Antworten änderbar. Je Antwort: Reihenfolge und was sie verändert hat (zum genauen Zurücknehmen).
   answerLog: new Map(), // Frage-Kennung -> {seq, hits: [{key, had, val, set}], meta: {...} | null}
@@ -325,6 +332,7 @@ async function applyColumns() {
   app.answers = new Map();
   app.answerLog = new Map();
   app.qCurrent = null;
+  batchReset();
   if (app.doc.kind === 'xlsx') {
     const nd = await rereadXlsx(app.doc);
     if (seq !== app.colSeq) return; // eine neuere Änderung läuft schon
@@ -815,7 +823,188 @@ function restTake(w, act) {
   renderQuestions();
   renderA2Info();
 }
-function answerOf(q) { return app.answers.get(q.id) || (q.kind === 'meta' && q.taken ? 'ja' : null); }
+// ---------- Version 2.14.0: Namensliste ----------
+// Ab drei Fragen zu Wörtern und Stellen („Ist „X“ ein Name?“, „Ist hier die Person gemeint?“) zeigt die Fragekarte sie
+// gemeinsam als EINE Liste: Namen anhaken, einmal übernehmen. Nur die Anzeige ändert sich: Jede Zeile bleibt eine eigene
+// Frage mit eigener Antwort (questions(), Antworten, Rücknahme wie bisher).
+const BATCH_MIN = 3;
+const BATCH_ID = 'b:namen';
+const isNameQ = (q) => q.kind === 'word' || q.kind === 'place';
+function viewQuestions() {
+  const qs = questions();
+  const items = qs.filter(isNameQ);
+  if (items.length < BATCH_MIN) return qs;
+  const out = [];
+  let done = false;
+  for (const q of qs) {
+    if (!isNameQ(q)) out.push(q);
+    else if (!done) { out.push({ id: BATCH_ID, kind: 'batch', items }); done = true; }
+  }
+  return out;
+}
+const batchHit = (it) => (it.kind === 'place' ? it.hit : it.first);
+// Steht die Stelle direkt nach einem Artikel oder Begleiter („im Winter“, „die Tür“)? Dort ist fast nie ein Name gemeint.
+// „an“ ist hier eine Präposition („Info an Sommer“); groß geschriebenes „Ihr…“ ist meist der Gruß („Ihre Vogel“), wie im Kern.
+function afterArticle(it) {
+  const x = batchHit(it);
+  if (!x.sachkontext) return false;
+  const m = /([\p{L}\p{M}]+)[ \u00a0]$/u.exec(app.result.fullText.slice(Math.max(0, x.s - 40), x.s));
+  return !!m && DETERMINERS.has(fold(m[1])) && fold(m[1]) !== 'an' && !/^Ihr/.test(m[1]);
+}
+function batchState(it) { return app.batchPick.has(it.id) ? app.batchPick.get(it.id) : app.answers.get(it.id) === 'ja'; }
+// Zeilen der Liste: offene, offene direkt nach einem Artikel, schon entschiedene
+function batchGroups(items) {
+  const open = items.filter((it) => !app.answers.get(it.id));
+  return { likely: open.filter((it) => !afterArticle(it)), art: open.filter(afterArticle), done: items.filter((it) => app.answers.get(it.id)) };
+}
+// Immer eine Zeile gewählt (ihre Stellen sind im Text kräftig markiert): zuerst die erste offene
+function batchSelected(items) {
+  const g = batchGroups(items);
+  return items.find((it) => it.id === app.batchSel) || g.likely[0] || g.art[0] || g.done[0];
+}
+// Haken, die noch nicht übernommen sind (gegenüber der gespeicherten Antwort geändert)
+function batchPending() {
+  return questions().filter((q) => isNameQ(q) && app.batchPick.has(q.id) && app.batchPick.get(q.id) !== (app.answers.get(q.id) === 'ja'));
+}
+function batchReset() {
+  app.batchPick = new Map();
+  app.batchAuto = new Set();
+  app.batchSel = null;
+  app.batchSeen = null;
+  app.batchTop = 0;
+}
+// Haken setzen oder wegnehmen. Mit „Nein“ zum Wort entfallen die Antworten seiner Stellen (wie bei „Antwort ändern“ der
+// Einzelfrage): Schon übernommene Haken dieser Stellen gehen deshalb sichtbar mit weg und kommen mit dem Wort zurück.
+// Wer eine Stelle danach selbst wieder anhakt, bekommt sie ersetzt: Was beim Übernehmen angehakt ist, gilt immer.
+function batchPickSet(items, it, on) {
+  app.batchPick.set(it.id, on);
+  app.batchAuto.delete(it.id);
+  if (it.kind !== 'word') return;
+  for (const p of items) {
+    if (p.kind !== 'place' || p.en !== it.en) continue;
+    if (!on && app.answers.get(p.id) === 'ja' && batchState(p)) { app.batchPick.set(p.id, false); app.batchAuto.add(p.id); }
+    else if (on && app.batchAuto.delete(p.id)) app.batchPick.delete(p.id);
+  }
+}
+function answerQuiet(q, yes) {
+  const val = yes ? 'ja' : 'nein';
+  const before = app.answers.get(q.id);
+  if (before === val) return;
+  if (before === undefined) applyAnswer(q, val, ++app.answerSeq); else changeAnswer(q, val);
+}
+// Jede Zeile in der Reihenfolge der Fragen beantworten, wie ein Klick auf „Ja, Name“ oder „Nein“
+function batchApply() {
+  // Entscheidungen VOR der ersten Antwort festhalten: Antworten verändern die Fragen und den Stand der Haken
+  const rows = questions().filter(isNameQ).map((q) => ({ id: q.id, yes: batchState(q), key: q.kind === 'place' ? q.hit.key : null }));
+  const shown = new Set(rows.map((x) => x.id));
+  const find = (id) => questions().find((x) => x.id === id);
+  app.qNote = false;
+  app.batchBusy = true;
+  try {
+    for (const { id, yes } of rows) {
+      const it = find(id);
+      if (!it) continue;
+      answerQuiet(it, yes);
+      // Wort ohne freie Stelle mit genau einer Stelle („Info an Sommer“): „Name“ gilt gleich für diese Stelle (keine zweite
+      // Frage). Stand die Stelle schon als eigene Zeile in der Liste, gilt ihre eigene Entscheidung.
+      if (yes && it.kind === 'word' && !it.hits.length && it.neinHits.length === 1) {
+        const pq = find('h:' + it.neinHits[0].key);
+        if (pq && !shown.has(pq.id) && !app.answers.get(pq.id)) answerQuiet(pq, true);
+      }
+    }
+    // Stelle angehakt, ihr Wort aber nicht: Mit „Nein“ zum Wort gibt es die Stellen-Frage nicht mehr. Der Haken geht nicht
+    // still verloren, die Stelle wird wie mit einem Klick im Text eingeschaltet.
+    const ids = new Set(questions().map((q) => q.id));
+    const lost = new Set(rows.filter((x) => x.yes && x.key && !ids.has(x.id)).map((x) => x.key));
+    const off = app.result.hits.filter((x) => lost.has(x.key) && !x.on);
+    if (off.length) setHits(off, true);
+  } finally { app.batchBusy = false; }
+  const seen = app.batchSeen;
+  batchReset();
+  app.batchSeen = seen; // dieselbe Liste noch einmal öffnen: schon gesehen; mit neuen Zeilen gilt sie als neu
+  advanceAfter(BATCH_ID);
+  refreshMarks();
+  renderQuestions();
+  renderA2Info();
+}
+// Klick auf einen Satz: Stelle im Text zeigen (Excel: vorher das Blatt wechseln)
+function batchShow(it) {
+  app.batchSel = it.id;
+  showHitSheet(batchHit(it));
+  refreshMarks();
+  for (const r of document.querySelectorAll('#batch-list .batchrow')) r.classList.toggle('sel', r.dataset.id === it.id);
+  requestAnimationFrame(() => scrollToHit(batchHit(it)));
+}
+const batchSig = (items) => items.map((it) => it.id).join('|');
+// „Übernehmen“ erst, wenn das Ende der Liste zu sehen war, damit kein Wort ungesehen als „kein Name“ gilt. Zählt nur, wenn
+// die Liste wirklich gezeigt wird (nicht auf einem verborgenen Bildschirm) und ihr Ende im Fenster liegt.
+function batchCheckSeen() {
+  const list = $('#batch-list');
+  const btn = $('#q-batch');
+  if (!list || !btn || app.screen !== 'a2') return;
+  const r = list.getBoundingClientRect();
+  const end = Math.min(window.innerHeight, list.closest('.side').getBoundingClientRect().bottom); // die rechte Spalte rollt selbst
+  if (list.clientHeight > 0 && r.bottom > 0 && r.bottom <= end + 4 && list.scrollTop + list.clientHeight >= list.scrollHeight - 4) app.batchSeen = list.dataset.sig;
+  const ok = app.batchSeen === list.dataset.sig;
+  btn.disabled = !ok;
+  $('#batch-more').hidden = ok;
+}
+function renderBatch(box, q, idx, total, note) {
+  const { likely, art, done } = batchGroups(q.items);
+  const sel = batchSelected(q.items);
+  const old = $('#batch-list');
+  const focus = old && old.contains(document.activeElement) ? document.activeElement.closest('.batchrow').dataset.id : document.activeElement && document.activeElement.id === 'batch-all' ? 'batch-all' : null;
+  const row = (it) => {
+    const x = batchHit(it);
+    const cb = h('input', { type: 'checkbox', 'aria-label': `„${hitText(x)}“ ist ein Name` });
+    cb.checked = batchState(it);
+    cb.addEventListener('change', () => { batchPickSet(q.items, it, cb.checked); renderQuestions(); });
+    // Tastatur: Zeile ganz zeigen (die Maus lässt die Rollposition, wie sie ist)
+    cb.addEventListener('focus', () => { if (cb.matches(':focus-visible')) cb.closest('.batchrow').scrollIntoView({ block: 'nearest' }); });
+    const ctx = contextOf(x);
+    ctx.classList.add('batchctx');
+    ctx.addEventListener('click', () => batchShow(it));
+    // dieselben Hinweise wie bei der Einzelfrage
+    const notes = [];
+    if (it.kind === 'word' && it.hits.length > 1) notes.push(`Gilt für ${it.hits.length} Stellen.`);
+    const sk = it.kind === 'word' && it.hits.length ? it.neinHits.length - it.hits.length : it.kind === 'word' && it.neinHits.length > 1 ? it.neinHits.length : 0;
+    if (it.kind === 'place' && it.hit.capsManual && !it.hit.on) notes.push('Bleibt im Moment stehen.');
+    if (sk > 0 && !app.answers.get(it.id)) notes.push(`${sk === 1 ? 'Eine Stelle' : sk + ' Stellen'} wie „im Winter“ oder „die Rosen“ ${sk === 1 ? 'wird' : 'werden'} danach einzeln gefragt.`);
+    return h('li', { class: 'batchrow' + (it === sel ? ' sel' : '') + (cb.checked ? ' on' : ''), 'data-id': it.id }, h('label', { class: 'batchpick', title: 'Name' }, cb),
+      h('div', {}, ctx, notes.length ? h('small', { class: 'batchnote' }, notes.join(' ')) : null));
+  };
+  const kids = [qHead(`Frage ${idx + 1} von ${total}`, idx > 0, !likely.length && !art.length), note,
+    h('p', { class: 'qask' }, 'Welche dieser Wörter sind Namen?'),
+    h('p', { class: 'hint' }, 'Hake nur die Namen an. Alles andere bleibt stehen. Klick auf einen Satz zeigt die Stelle.')];
+  // „Alle anhaken“ (ab drei Zeilen): für Listen, in denen fast alles Namen sind; gilt nicht für die Zeilen nach einem Artikel
+  if (likely.length >= 3) {
+    const allOn = likely.every(batchState);
+    kids.push(h('button', { type: 'button', class: 'textlink', id: 'batch-all', onclick: () => { for (const it of likely) batchPickSet(q.items, it, !allOn); renderQuestions(); } }, allOn ? 'Alle Haken entfernen' : `Alle ${likely.length} anhaken`));
+  }
+  const list = h('ul', { class: 'batchlist', id: 'batch-list', 'data-sig': batchSig(q.items) });
+  if (likely.length) list.append(...likely.map(row));
+  if (art.length) list.append(h('li', { class: 'batchsep' }, 'Nach „der“, „die“, „im“ … (fast nie ein Name)'), ...art.map(row));
+  if (done.length) list.append(h('li', { class: 'batchsep' }, `Schon entschieden (${done.length})`), ...done.map(row));
+  const names = q.items.filter(batchState).length;
+  kids.push(list,
+    h('p', { class: 'hint', id: 'batch-more' }, 'Rolle die Liste bis zum Ende. Dann kannst du übernehmen.'),
+    h('div', { class: 'qbtns' }, h('button', { type: 'button', class: 'secondary', id: 'q-batch', onclick: batchApply },
+      names ? `Übernehmen: ${names} ${names === 1 ? 'Name' : 'Namen'}, ${q.items.length - names} kein Name` : 'Kein Name dabei')),
+    h('p', { class: 'qkeys' }, 'Tasten: N = übernehmen, ← vorige, → nächste Frage'));
+  fill(box, ...kids);
+  // Rollposition und Fokus bleiben beim Anhaken erhalten
+  list.scrollTop = app.batchTop;
+  list.addEventListener('scroll', () => { if (list.isConnected) { app.batchTop = list.scrollTop; batchCheckSeen(); } });
+  const back = focus === 'batch-all' ? $('#batch-all') : focus ? [...list.querySelectorAll('.batchrow')].find((x) => x.dataset.id === focus)?.querySelector('input') : null;
+  if (back) back.focus({ preventScroll: true });
+  $('#q-batch').disabled = app.batchSeen !== list.dataset.sig;
+  $('#batch-more').hidden = !$('#q-batch').disabled;
+  batchCheckSeen();
+}
+function answerOf(q) {
+  if (q.kind === 'batch') return q.items.every((it) => app.answers.get(it.id)) ? 'ja' : null;
+  return app.answers.get(q.id) || (q.kind === 'meta' && q.taken ? 'ja' : null);
+}
 function openQuestions() { return questions().filter((q) => !answerOf(q)); }
 // Treffer, die zu einer offenen Frage gehören (Markierung „Frage“ im Text)
 function askHits() {
@@ -834,6 +1023,7 @@ function answer(q, yes) {
   const val = yes ? 'ja' : 'nein';
   const before = app.answers.get(q.id);
   app.qNote = false;
+  app.batchPick.delete(q.id);
   if (before === val) { advanceAfter(q.id); refreshMarks(); renderQuestions(); return; }
   if (before === undefined) applyAnswer(q, val, ++app.answerSeq);
   else changeAnswer(q, val);
@@ -947,7 +1137,7 @@ function refreshOn() {
 }
 // Nach einer Antwort: erste offene Frage; sonst die nächste in der Reihenfolge; am Ende „Alle Fragen beantwortet“
 function advanceAfter(id) {
-  const qs = questions();
+  const qs = viewQuestions();
   const open = qs.find((q) => !answerOf(q));
   if (open) { app.qCurrent = open.id; return; }
   const i = qs.findIndex((q) => q.id === id);
@@ -955,8 +1145,10 @@ function advanceAfter(id) {
 }
 // Gezeigte Frage: {qs, idx} (idx = -1: „Alle Fragen beantwortet“ bzw. keine Fragen)
 function shownQuestion() {
-  const qs = questions();
+  const qs = viewQuestions();
   let idx = app.qCurrent ? qs.findIndex((q) => q.id === app.qCurrent) : -1;
+  // Version 2.14.0: Eine Wort- oder Stellen-Frage steht in der Namensliste
+  if (idx < 0 && app.qCurrent && /^[ph]:/.test(app.qCurrent)) idx = qs.findIndex((q) => q.kind === 'batch');
   // Version 2.9.0: Hat sich die Liste der Sammelfrage geändert (neue Kennung), bleibt die Sammelfrage gezeigt
   if (idx < 0 && app.qCurrent && app.qCurrent.startsWith('r:')) idx = qs.findIndex((q) => q.kind === 'rest');
   if (idx < 0) idx = qs.findIndex((q) => !answerOf(q));
@@ -965,8 +1157,9 @@ function shownQuestion() {
 // Stellen der gezeigten Frage (kräftig markiert)
 function currentHits() {
   const { qs, idx } = shownQuestion();
-  const q = qs[idx];
+  let q = qs[idx];
   if (!q || q.kind === 'meta') return [];
+  if (q.kind === 'batch') q = batchSelected(q.items);
   if (q.kind === 'rest') { const x = restHit(restPlace()); return x ? [x] : []; }
   if (q.kind === 'place') return [q.hit];
   return q.hits.length ? q.hits : q.neinHits;
@@ -1004,6 +1197,7 @@ function qHead(text, prevOn, nextOn) {
     h('span', { class: 'qnavs' }, nav('q-prev', 'Vorige Frage', '←', prevOn, -1), nav('q-next', 'Nächste Frage', '→', nextOn, 1)));
 }
 function renderQuestions() {
+  if (app.batchBusy) return;
   // Version 2.10.0: Tabellen mit Kopfzeile – zuerst die Spalten-Übersicht, erst nach „So übernehmen“ die Fragen
   if (needsColumns() && !app.colConfirmed) { renderColumns(); return; }
   const box = $('#qcard');
@@ -1019,6 +1213,7 @@ function renderQuestions() {
   }
   const q = qs[idx];
   app.qCurrent = q.id;
+  if (q.kind === 'batch') { renderBatch(box, q, idx, qs.length, note); noteShown(q); return; }
   const prev = answerOf(q);
   const kids = [qHead(`Frage ${idx + 1} von ${qs.length}`, idx > 0, !!prev), note];
   let yes = 'Ja, Name';
@@ -1074,13 +1269,16 @@ function noteShown(q) {
   if (id === app.qShown) return;
   app.qShown = id;
   if (!q || q.kind === 'meta' || q.kind === 'rest') return;
-  const first = q.kind === 'place' ? q.hit : q.first;
-  const sheets = app.doc.kind === 'xlsx' && app.doc.raw.view ? app.doc.raw.view : null;
-  if (sheets) {
-    const si = sheets.findIndex((sh) => sh.cells.some((c) => c.u === first.unit));
-    if (si >= 0 && si !== app.sheetTab) { app.sheetTab = si; renderDoc(); }
-  }
+  const first = q.kind === 'batch' ? batchHit(batchSelected(q.items)) : q.kind === 'place' ? q.hit : q.first;
+  showHitSheet(first);
   requestAnimationFrame(() => scrollToHit(first));
+}
+// Excel: Blatt der Stelle zeigen
+function showHitSheet(x) {
+  const sheets = app.doc.kind === 'xlsx' && app.doc.raw.view ? app.doc.raw.view : null;
+  if (!sheets) return;
+  const si = sheets.findIndex((sh) => sh.cells.some((c) => c.u === x.unit));
+  if (si >= 0 && si !== app.sheetTab) { app.sheetTab = si; renderDoc(); }
 }
 function scrollToHit(x) {
   if (app.screen !== 'a2') return;
@@ -1105,7 +1303,7 @@ function scrollToEl(el) {
   el.scrollIntoView({ block: 'center', inline: 'center', behavior: reduce ? 'auto' : 'smooth' });
 }
 function renderA2Info() {
-  const n = openQuestions().length;
+  const n = viewQuestions().filter((q) => !answerOf(q)).length;
   $('#a2-info').textContent = n ? `Noch ${n} ${n === 1 ? 'Frage' : 'Fragen'} offen` : 'Keine Frage offen';
 }
 
@@ -1714,6 +1912,10 @@ function savePoints() {
   if (open) pts.push({ id: 'fragen:' + open, text: `${open === 1 ? 'Eine Frage ist' : open + ' Fragen sind'} noch offen.`, small: 'Ohne Antwort bleibt jede Stelle so, wie sie im Moment ist.', acts: [['Beantworten', () => { app.qCurrent = null; show('a2'); }]] });
   // Version 2.9.0: Sammelfrage offen -> kein stilles Speichern (läuft über das eine Häkchen)
   const rq = openQs.find((q) => q.kind === 'rest');
+  // Version 2.14.0: Haken in der Namensliste gesetzt, aber nicht übernommen -> nicht still verlieren
+  const bp = batchPending();
+  if (bp.length) pts.push({ id: 'haken:' + bp.map((q) => q.id).join('|'), text: `${bp.length === 1 ? 'Ein Haken ist' : bp.length + ' Haken sind'} in der Namensliste noch nicht übernommen.`, small: 'Ohne „Übernehmen“ hat das keine Wirkung.',
+    acts: [['Ansehen', () => { app.qCurrent = bp[0].id; show('a2'); }, 'btn-haken']] });
   if (rq) {
     const n = rq.words.length;
     pts.push({ id: 'rest:' + rq.id, text: `${n === 1 ? 'Ein Wort ist' : n + ' Wörter sind'} noch nicht geprüft. Ist ein Name dabei?`,
@@ -2111,6 +2313,7 @@ async function handleFile(file) {
     await openBytes(bytes, file.name);
     st.textContent = `Gelesen: ${file.name} (${app.doc.kind.toUpperCase()}, ${app.doc.units.length} Textabschnitte).`;
     st.className = 'status ok';
+    loaded();
   } catch (e) {
     resetDoc();
     render();
@@ -2118,6 +2321,11 @@ async function handleFile(file) {
     st.className = 'status bad';
   }
   renderA1();
+}
+// Version 2.14.0: Nach dem Laden geht es von selbst zum Prüfen, wenn die Frage nach dem Rückbau beantwortet ist
+function loaded() {
+  $('#a2-file').textContent = $('#load-status').textContent;
+  if (app.modeChosen && app.doc && app.screen === 'a1') show('a2');
 }
 function resetDoc() {
   dropImagePreviews(); // Vorschauen verwerfen (blob:-Adressen freigeben)
@@ -2130,6 +2338,7 @@ function resetDoc() {
   app.qShown = undefined;
   app.qNote = false;
   app.restSel = null;
+  batchReset();
   app.listSig = undefined;
   app.ackSig = null;
   app.sheetTab = 0;
@@ -2148,6 +2357,7 @@ function resetDoc() {
   app.colConfirmed = false;
   app.colRestOpen = false;
   app.colSeq += 1;
+  $('#a2-file').textContent = '';
   $('#docview').replaceChildren();
   $('#entities').replaceChildren();
   $('#qcard').replaceChildren();
@@ -2224,6 +2434,7 @@ function init() {
     st.textContent = 'Gelesen: eingefügter Text.';
     st.className = 'status ok';
     renderA1();
+    loaded();
   });
   for (const id of ['email', 'phone', 'iban', 'address', 'web', 'unsureOn']) {
     const cb = $('#opt-' + id);
@@ -2237,6 +2448,7 @@ function init() {
       app.answers = new Map();
       app.answerLog = new Map();
       app.qCurrent = null;
+      batchReset();
       runAnalysis();
     });
   }
@@ -2282,13 +2494,17 @@ function init() {
     $('#tgl-entities').setAttribute('aria-expanded', el.hidden ? 'false' : 'true');
     $('#tgl-entities').textContent = el.hidden ? 'Liste zeigen' : 'Liste ausblenden';
   });
+  document.addEventListener('scroll', batchCheckSeen, { passive: true, capture: true }); // auch das Rollen der rechten Spalte
+  window.addEventListener('resize', batchCheckSeen);
   // Tasten J/N: nur auf dem Prüfen-Bildschirm und nur, wenn kein Eingabefeld den Fokus hat
   document.addEventListener('keydown', (e) => {
     if (app.screen !== 'a2' || e.ctrlKey || e.metaKey || e.altKey) return;
     const t = e.target;
-    if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+    const inBatch = t && t.closest && t.closest('#batch-list'); // Version 2.14.0: Haken der Namensliste sind kein Textfeld
+    if (t && !inBatch && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
     const k = e.key.toLowerCase();
-    const sel = { j: '#q-yes', n: '#q-no', arrowleft: '#q-prev', arrowright: '#q-next' }[k];
+    if (k === 'n' && e.repeat && $('#q-batch')) return; // gehaltene Taste übernimmt keine ganze Liste
+    const sel = { j: '#q-yes', n: $('#q-batch') ? '#q-batch' : '#q-no', arrowleft: '#q-prev', arrowright: '#q-next' }[k];
     if (!sel) return;
     const btn = $(sel);
     if (btn && !btn.disabled) { e.preventDefault(); btn.click(); }

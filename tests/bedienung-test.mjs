@@ -12,7 +12,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { orgTermTokens } from '../src/core/detect.js';
-import { startAnon, loadIn, goTo, saveKey, waitCheck, ackImages, exportOnce, rbConfirm } from './ui-helpers.mjs';
+import { startAnon, loadIn, goTo, saveKey, waitCheck, ackImages, exportOnce, rbConfirm, answerShown } from './ui-helpers.mjs';
 import { FXB, META_NAME } from './make-bedienung.mjs';
 import { FX as FXP } from './make-pfade.mjs';
 import { PEOPLE } from './make-gross.mjs';
@@ -68,6 +68,14 @@ async function answerAll(page, policy) {
       }, [null]);
       if (!rest) break;
       await page.evaluate(([id, y]) => { const A = window.__anon; const q = A.questions().find((x) => x.id === id); A.answer(q, y); }, [rest.id, policy(rest.kind === 'hit' ? 'word' : rest.kind)]);
+      continue;
+    }
+    // Version 2.14.0: ab drei Namensfragen die Liste (jede Zeile nach derselben Vorgabe); soll eine Art offen bleiben,
+    // werden die übrigen Zeilen einzeln beantwortet
+    if (await page.$('#q-batch')) {
+      const kindOf = (id) => (id.startsWith('h:') ? 'place' : 'word');
+      if (policy('place') !== null) { await answerShown(page, (id) => policy(kindOf(id))); continue; }
+      await page.evaluate(([id, y]) => { const A = window.__anon; A.answer(A.questions().find((x) => x.id === id), y); }, [cur.id, yes]);
       continue;
     }
     // Version 2.9.0: die Sammelfrage hat nur „Kein Name dabei“ (#q-no)
@@ -404,6 +412,7 @@ log('## 4. Sperren, Liste „Eigene Namen“, Bildschirmhöhe');
   const hStart = await page.evaluate(() => document.documentElement.scrollHeight);
   await startAnon(page, 'reversible');
   await loadIn(page, path.join(FXB, 'bedienung.docx'));
+  await goTo(page, 'a1'); // Version 2.14.0: nach dem Laden zeigt das Tool schon „Prüfen“
   const hDatei = await page.evaluate(() => document.documentElement.scrollHeight);
   await goTo(page, 'a3');
   await waitCheck(page);

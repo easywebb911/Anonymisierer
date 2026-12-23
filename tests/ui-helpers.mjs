@@ -15,7 +15,8 @@ export async function startAnon(page, mode = 'person') {
 export async function loadIn(page, file, timeout = 120000) {
   await page.evaluate(() => { document.querySelector('#load-status').textContent = ''; });
   await page.setInputFiles('#file', file);
-  await page.waitForFunction(() => /Gelesen|zu groß|nicht|kein|Fehler|PDF enthält/.test(document.querySelector('#load-status').textContent), null, { timeout });
+  // „Lese „…“ …“ ist noch nicht fertig (ein Dateiname kann „nicht“ oder „kein“ enthalten)
+  await page.waitForFunction(() => { const t = document.querySelector('#load-status').textContent; return !/^Lese /.test(t) && /Gelesen|zu groß|nicht|kein|Fehler|PDF enthält/.test(t); }, null, { timeout });
   return page.textContent('#load-status');
 }
 // Zu einem Bildschirm des Anonymisier-Wegs gehen (nur über Weiter/Zurück)
@@ -137,6 +138,31 @@ export async function rbConfirm(page, confirm = true) {
   if (confirm && await page.$('#rb-ack')) await page.check('#rb-ack');
   return info;
 }
+// Version 2.14.0: gezeigte Frage beantworten – Einzelfrage („Ja“/„Nein“) oder ab drei Namensfragen die Liste „Welche dieser
+// Wörter sind Namen?“ (jede Zeile nach yes, Liste bis zum Ende rollen, übernehmen). Ältere Versionen kennen nur
+// Einzelfragen. yes: true/false oder Funktion (Kennung der Frage) -> true/false. key: mit Taste N übernehmen.
+// Liefert die Zahl der beantworteten Fragen (0: keine Frage da).
+export async function answerShown(page, yes, { key = false } = {}) {
+  const want = typeof yes === 'function' ? yes : () => yes;
+  if (await page.$('#q-batch')) {
+    const ids = await page.$$eval('#batch-list .batchrow', (l) => l.map((x) => x.dataset.id));
+    for (const id of ids) await page.locator(`#batch-list .batchrow[data-id=${JSON.stringify(id)}] input`).setChecked(!!want(id));
+    await batchToEnd(page);
+    if (key) { await page.focus('#scr-a2 h1'); await page.keyboard.press('n'); } else await page.click('#q-batch');
+    return ids.length;
+  }
+  const id = await page.evaluate(() => { const r = window.__anon.shownQuestion ? window.__anon.shownQuestion() : null; return r && r.idx >= 0 ? r.ids[r.idx] : null; });
+  const b = await page.$(want(id) ? '#q-yes' : '#q-no');
+  if (!b || !(await b.isVisible())) return 0;
+  await b.click();
+  return 1;
+}
+// Namensliste bis zum Ende rollen (wie ein Mensch), bis „Übernehmen“ frei ist
+export async function batchToEnd(page) {
+  await page.$eval('#batch-list', (l) => { l.lastElementChild.scrollIntoView({ block: 'nearest' }); l.scrollTop = l.scrollHeight; });
+  await page.waitForFunction(() => !document.querySelector('#q-batch').disabled);
+}
+
 // Version 2.10.0: Spalten-Übersicht (Excel/CSV mit Kopfzeile). Für Läufe, die das Verhalten bis 2.9.0 prüfen: alle
 // Spalten auf „wie bisher“ stellen (wie ein Mensch, je Spalte die Auswahl) und „So übernehmen“ klicken. Ohne Übersicht
 // (andere Dateien, ältere Versionen) passiert nichts.

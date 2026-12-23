@@ -26,6 +26,7 @@ Das Tool zeigt immer **nur einen Bildschirm**. Oben steht, in welchem Schritt du
   - Es ist nichts vorausgewählt. „Weiter“ geht erst, wenn du geantwortet und eine Datei oder einen Text geladen hast.
 - Datei in das Feld ziehen oder **„Datei auswählen“**. Fehler (z. B. gescanntes PDF) stehen direkt am Feld.
 - **„Stattdessen Text einfügen“** klappt ein Textfeld auf.
+- **Nach dem Laden geht es von selbst weiter** (seit 2.14.0): Ist die Frage oben beantwortet, zeigt das Tool gleich „Namen prüfen“; die Zeile „Gelesen: …“ steht dort klein mit. Bei einem Lesefehler bleibst du hier. Über „← Zurück“ kommst du wieder zu Datei, Antwort und Einstellungen.
 - Eine Zeile zeigt den **Stand deiner Liste „Eigene Namen“**, z. B. „Eigene Namen: 1 Einrichtung, 3 Personen“ oder „Eigene Namen: keine“. So siehst du sofort, ob die Liste nach dem Neuladen leer ist.
 - Der Knopf **„Einstellungen und eigene Namen“** klappt auf: eigene Namen und Ausnahmen, Speichern der Liste (Datei oder Browser), Kontaktdaten an/aus, unsichere Treffer, Platzhalter „[NAME]“.
   - Fügst du einen Eintrag hinzu, solange die Liste nicht im Browser gespeichert wird, steht direkt am Feld: **„Diese Liste gilt nur, bis du die Seite schließt oder neu lädst.“** mit dem Knopf **„Dauerhaft in diesem Browser speichern“**. Standard bleibt: nicht speichern.
@@ -45,6 +46,8 @@ Das Tool zeigt immer **nur einen Bildschirm**. Oben steht, in welchem Schritt du
   - **Einstellung geändert** (auf „Datei“, z. B. „Unsichere Treffer standardmäßig ersetzen“ oder ein Kontakt-Schalter): Alle Antworten und Umschaltungen werden verworfen, der Stand ist wie frisch berechnet. Die Listen bleiben. Die Karte sagt einmal: „Du hast eine Einstellung geändert. Die Fragen sind wieder offen.“
   - **Liste geändert** („Eigene Namen“, Einrichtungen, Ausnahmen): Antworten bleiben gültig. Entfernst du einen Namen, der durch „Ja“ bei einer Frage zu den Dateiangaben in die Liste kam, gilt diese Antwort als „Nein“. Fällt eine Frage durch die Änderung weg, wird ihre Antwort verworfen.
   - **Frage zum Wort**: „Ist „Winter“ ein Name?“ für unsichere Wörter ohne klaren Zusammenhang. **„Ja, Name“ schaltet nur die Stellen an, die nicht im Sachkontext stehen.** „Nein“ schaltet alle unsicheren Stellen des Worts aus.
+  - **Namensliste (seit 2.14.0):** Gibt es drei oder mehr Fragen zu Wörtern und Stellen, stehen sie zusammen in einer Liste „Welche dieser Wörter sind Namen?“, je Zeile ein Haken und der Satz. Du hakst nur die Namen an („Alle n anhaken“ hilft, wenn fast alles Namen sind); alles andere bleibt stehen, und ein Klick auf einen Satz zeigt die Stelle im Text. Zeilen direkt nach „der“, „die“, „im“ … stehen weiter unten, weil dort fast nie ein Name gemeint ist, und kein Haken ist vorgewählt. „Übernehmen“ (Taste N) geht erst, wenn du das Ende der Liste gesehen hast, und wirkt genau wie „Ja, Name“ oder „Nein“ bei jeder einzelnen Frage. Entschiedene Zeilen bleiben unter „Schon entschieden“ änderbar.
+    - Gemessen (Testlauf klicks, 61 erfundene Texte, Nutzer entscheidet immer richtig): Klicks für Namensfragen **136 → 47**, höchstens **12 → 3** je Text; 17 Texte bekommen die Liste. In 8 Dateien (Word, PDF, Excel, CSV) **38 → 8**, höchstens **15 → 2**. Kein Dokument braucht mehr Klicks als vorher; Stellen, Antworten, Ausgabe und Schlüsseldatei sind gleich.
   - **Frage je Stelle** (seit 2.5) bei Wörtern, die auch gewöhnliche Wörter sind (Liste „mehrdeutig“, z. B. Winter, Rose), wenn die Person im Dokument sicher erkannt oder bestätigt ist:
     - direkt nach Artikel oder Präposition („im Winter“, „die Rosen“): bleibt wie bisher aus;
     - gebeugte Form („Rosen“ bei Person Rose, „WINTERS“): bleibt wie bisher ersetzt.
@@ -418,6 +421,11 @@ gescannte PDFs ohne Textebene („PDF enthält keinen Text, evtl. gescannt“), 
 
 ## Grenzen (bitte lesen)
 
+**Seit Version 2.14.0 (Namensliste):**
+- In einer langen Liste kann man einen Namen leichter überlesen als bei Einzelfragen. Dagegen: Satz je Zeile, Stelle im Text markiert, Übernehmen erst nach dem Ende der Liste, kein vorgewählter Haken.
+- Wer „Kein Name dabei“ übernimmt, hat alle Zeilen mit „Nein“ beantwortet; die Stellen bleiben stehen wie bei „Nein“ in der Einzelfrage.
+- Unter drei Fragen bleibt es bei Einzelfragen.
+
 **Seit Version 2.11.1 (heikle Spalten, eigene Nummer je Zelle):**
 - **Leere Zellen** in heiklen Spalten bleiben leer. Wer einen Eintrag hat (z. B. eine Erläuterung oder eine Zuzugsart), ist damit weiter zu sehen; nur der Inhalt ist ersetzt.
 - **Nur heikle Wortstämme:** Spalten, die aus einem anderen Grund ganz ersetzt sind (z. B. von Hand auf „ganz ersetzen“ gestellt ohne heiklen Kopf), behalten „gleicher Wert = gleiche Nummer“.
@@ -582,12 +590,12 @@ Die Datei muss in einem Browser geöffnet werden (z. B. über „Teilen → in S
 
 ## Version und Prüfsumme
 
-Version **2.13.2**, Stand 2026-12-23 (steht auch im Fußbereich des Tools).
+Version **2.14.0**, Stand 2026-12-23 (steht auch im Fußbereich des Tools).
 
 SHA-256 der `index.html` dieser Version:
 
 ```
-189494c497db50212365dcdd9b6b68903b523e0b70a5362ea77c079cd65d2c42
+cd6a5bc88e3c336985082799f0a6e35050e3e7253c11c14c30d3a23106a0cb03
 ```
 
 Seit 2.9.0 ist die Datei rund 8 MB groß (vorher 3,7 MB): Sie enthält die gepackte Wortliste für „Diese Wörter bleiben stehen“. Seit 2.12.0 kommt die eingebettete Schrift Inter dazu (rund 0,3 MB, zusammen 8,3 MB bzw. 8,75 Millionen Bytes), seit 2.13.0 die Zusatzliste Namen (rund 0,3 MB, zusammen 8,6 MB bzw. 9,05 Millionen Bytes).
@@ -689,6 +697,7 @@ node tests/make-spalten.mjs   # Testdokumente 2.6.0: Brief/Liste/Protokoll aus d
 node tests/spalten-test.mjs [--alt <index.html-2.5.0>]  # Namensspalten, Spalte von Hand, Anrede in der Nachbarzelle, Zeilenende, „von“, Ziel-Test → tests/SPALTEN-REPORT.md
 node tests/make-anzeige.mjs   # Testdokumente 2.6.1: Fragen auf mehreren Excel-Blättern, breite Tabelle, langer Text, Falle „Rose/Rosen“ → tests/fixtures-anzeige/
 node tests/anzeige-test.mjs   # Anzeige beim Prüfen: drei Zustände, Rollen, Vorige/Nächste Frage, Antwort ändern = wie direkt geantwortet, Einstellungen/Listen, Rückbau → tests/ANZEIGE-REPORT.md
+node tests/klicks-test.mjs <index.html-2.13.2>  # Namensliste (seit 2.14.0): Klicks vorher/nachher, gleiche Stellen/Antworten/Ausgabe/Schlüssel, Bedienung der Liste, Rückbau in beide Richtungen → tests/KLICKS-REPORT.md
 node tests/bedienung-test.mjs <index.html-2.4.1>  # Fragen und Speichern vorher/nachher, Beweis D.5, ohne Bedienung byte-gleich, Sperren, Eigene Namen, 1366×768 → tests/BEDIENUNG-REPORT.md
 node tests/massstab-test.mjs <index.html-2.7.0> [index.html-2.8.0]  # Maßstab: was 2.7.0 ersetzt, ersetzt auch diese Version (sechs Abläufe, auch „Unsichere“ aus und Liste); zweiter Maßstab gegen 2.8.0 → tests/MASSSTAB-REPORT.md
 node tests/nachbarn-test.mjs <index.html-2.7.0> [index.html-2.8.0]  # Ziel-Test 2.8.1 „Person neben Einrichtung“: Soll/gemessen je Format und Modus, Bedienwege, Rückbau → tests/NACHBARN-REPORT.md

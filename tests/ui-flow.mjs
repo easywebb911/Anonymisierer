@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
-import { startAnon, loadIn, goTo, ackAll, ackImages, exportOnce, exportWithAck, saveKey, screenOf, visiblePrimaries, visibleScreens } from './ui-helpers.mjs';
+import { startAnon, loadIn, goTo, ackAll, ackImages, exportOnce, exportWithAck, saveKey, screenOf, visiblePrimaries, visibleScreens, answerShown } from './ui-helpers.mjs';
 import { waitCheck, savePoints, rbConfirm } from './ui-helpers.mjs';
 
 const { chromium } = createRequire('/opt/node22/lib/node_modules/')('playwright');
@@ -61,13 +61,17 @@ let anonPath1;
   await page.check('input[name=mode][value="reversible"]');
   check('… und mit Antwort, aber ohne Datei weiter gesperrt', await page.$eval('#a1-next', (b) => b.disabled));
   await loadIn(page, path.join(fx, 'kurse.docx'));
+  await goTo(page, 'a1'); // Version 2.14.0: nach dem Laden zeigt das Tool schon „Prüfen“; über „Zurück“ zur Datei
   check('… mit Antwort und Datei aktiv', !(await page.$eval('#a1-next', (b) => b.disabled)));
   ok = (await stepCheck(page, 'Datei (geladen)', steps)) && ok;
   await page.click('#a1-next');
   ok = (await stepCheck(page, 'Prüfen', steps)) && ok;
   // Fragen beantworten: alle per Taste J (Ja)
   // Version 2.5.0: nach „Ja“ zu einem Wort können Fragen je Stelle dazukommen; deshalb bis keine Frage mehr offen ist
-  for (let i = 0; i < 80 && await page.evaluate(() => window.__anon.questions().some((q) => !window.__anon.answerOf(q))); i++) await page.keyboard.press('j');
+  for (let i = 0; i < 80 && await page.evaluate(() => window.__anon.questions().some((q) => !window.__anon.answerOf(q))); i++) {
+    // Version 2.14.0: ab drei Namensfragen die Liste (alle anhaken, mit Taste N übernehmen)
+    if (await page.$('#q-batch')) await answerShown(page, true, { key: true }); else await page.keyboard.press('j');
+  }
   const nQ = await page.evaluate(() => window.__anon.questions().length);
   const info = await page.textContent('#a2-info');
   check(`Alle ${nQ} Fragen mit Taste J beantwortet`, /Keine Frage offen/.test(info), info);
@@ -102,6 +106,7 @@ log('## Durchlauf 2: anonymisieren, einfach (protokoll.txt)');
   let ok = await stepCheck(page, 'Start', steps);
   await startAnon(page, 'person');
   await loadIn(page, path.join(fx, 'protokoll.txt'));
+  await goTo(page, 'a1'); // Version 2.14.0: siehe Durchlauf 1
   ok = (await stepCheck(page, 'Datei', steps)) && ok;
   await page.click('#a1-next');
   ok = (await stepCheck(page, 'Prüfen', steps)) && ok;
@@ -273,6 +278,7 @@ log('## Fragekarte, Tasten J/N, Markieren');
   const { page, ctx } = await newPage();
   await startAnon(page, 'person');
   await loadIn(page, path.join(fx, 'kurse.docx'));
+  await goTo(page, 'a1'); // Version 2.14.0: nach dem Laden zeigt das Tool schon „Prüfen“
   // J/N wirken nicht außerhalb des Prüfen-Bildschirms
   const a0 = await page.evaluate(() => window.__anon.app.answers.size);
   await page.keyboard.press('j');
@@ -285,13 +291,14 @@ log('## Fragekarte, Tasten J/N, Markieren');
   // „Ja“ bei der ersten Frage zum Wort schaltet alle ihre Stellen an, „Nein“ (Taste N) wieder aus
   const q0 = await page.evaluate(() => { const q = window.__anon.questions().find((x) => x.kind === 'word'); return q ? q.id : null; });
   const st = (v) => page.evaluate((id) => { const q = window.__anon.questions().find((x) => x.id === id); return q.hits.map((h) => h.on); }, v);
-  for (let i = 0; i < 30; i++) { const cur = await page.evaluate(() => { const qs = window.__anon.questions(); const i2 = qs.findIndex((q) => !window.__anon.app.answers.has(q.id)); return i2 >= 0 ? qs[i2].id : null; }); if (cur === q0) break; await page.click('#q-yes'); }
-  await page.keyboard.press('j');
+  for (let i = 0; i < 30; i++) { const cur = await page.evaluate(() => { const qs = window.__anon.questions(); const i2 = qs.findIndex((q) => !window.__anon.app.answers.has(q.id)); return i2 >= 0 ? qs[i2].id : null; }); if (cur === q0) break; await answerShown(page, true); }
+  // Version 2.14.0: Steht die Frage in der Liste, wird sie dort angehakt und mit Taste N übernommen
+  if (await page.$('#q-batch')) await answerShown(page, true, { key: true }); else await page.keyboard.press('j');
   const afterJ = await st(q0);
   check('Taste J (Ja) schaltet alle Stellen der Frage an', afterJ.every((x) => x), afterJ.join(','));
-  for (let i = 0; i < 40 && !(await page.$('#q-again')); i++) await page.click('#q-yes'); // restliche Fragen beantworten
+  for (let i = 0; i < 40 && !(await page.$('#q-again')); i++) await answerShown(page, !(await page.$('#rest-list'))); // restliche Fragen beantworten
   await page.click('#q-again'); // „Fragen noch einmal zeigen“
-  await page.keyboard.press('n');
+  if (await page.$('#q-batch')) await answerShown(page, (id) => id !== q0, { key: true }); else await page.keyboard.press('n');
   const afterN = await st(q0);
   check('Taste N schaltet die Stellen wieder aus', afterN.every((x) => !x), afterN.join(','));
   if (await page.isHidden('#entities')) await page.click('#tgl-entities');
@@ -349,7 +356,7 @@ log('## Zurück und Weiter ohne Verlust');
   await loadIn(page, path.join(fx, 'protokoll.txt'));
   await goTo(page, 'a2');
   await page.evaluate(() => window.__anon.addManual('Uchendu'));
-  await page.click('#q-no');
+  await answerShown(page, false);
   const snap = () => page.evaluate(() => ({ mode: document.querySelector('input[name=mode]:checked') && document.querySelector('input[name=mode]:checked').value, doc: window.__anon.app.doc && window.__anon.app.doc.name,
     terms: window.__anon.app.state.manualTerms.join(','), answers: JSON.stringify([...window.__anon.app.answers]), overrides: JSON.stringify(window.__anon.app.state.overrides) }));
   const s1 = await snap();

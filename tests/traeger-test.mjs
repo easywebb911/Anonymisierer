@@ -11,7 +11,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import JSZip from 'jszip';
 import { makeAll, FXT, MUST_STAY, ACCOUNT, NURWEB, EINR_AUTO_COUNT, EINR_AUTO_NAMES, EINR_AUTO_WARN, EINR_PERSON, EINR_PERSON_BEFUND2 } from './make-traeger.mjs';
-import { startAnon, loadIn, goTo, waitCheck, exportOnce, exportWithAck, saveKey, rbConfirm, savePoints, ackPoints } from './ui-helpers.mjs';
+import { startAnon, loadIn, goTo, waitCheck, exportOnce, exportWithAck, saveKey, rbConfirm, savePoints, ackPoints, answerShown } from './ui-helpers.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..');
@@ -130,7 +130,7 @@ async function openUI(file, mode = 'person', { webOff = false } = {}) {
 }
 async function answerAllNo(page) {
   let n = 0;
-  for (let i = 0; i < 40; i++) { const b = await page.$('#q-no'); if (!b || !(await b.isVisible())) break; await b.click(); n++; }
+  for (let i = 0; i < 40; i++) { const k = await answerShown(page, false); if (!k) break; n += k; }
   return n;
 }
 const P1 = 'In dieser Datei wird nichts ersetzt. Bitte prüfe Schulname, Firma, Webadresse und Konto und markiere sie von Hand.';
