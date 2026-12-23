@@ -42,6 +42,14 @@ for (const on of [true, false]) for (const mode of ['person', 'reversible']) {
     const n = run(neu);
     const orgs = (r) => r.hits.filter((h) => h.type === 'org').map((h) => `${h.s}:${h.e}:${h.on}`).join();
     if (orgs(a) !== orgs(n)) { orgDiff++; problems.push(`${name}: Einrichtungen anders`); }
+    // Hinweise „Hier könnte eine Einrichtung stehen“ (wie die Oberfläche: orgHintPlaces, freeSpans): keiner fällt weg, solange
+    // noch ein Wort der Stelle im Klartext steht
+    const hint = (r) => r.orgWeak.map((w) => ({ a: r.unitStarts[w.unit] + w.s, b: r.unitStarts[w.unit] + w.e, blocked: w.blocked })).filter((w) => !r.hits.some((h) => h.on && h.s < w.b && h.e > w.a && (!w.blocked || h.type === 'org')));
+    const hn = hint(n);
+    for (const w of hint(a)) {
+      if (hn.some((x) => x.a === w.a && x.b === w.b)) continue;
+      if (neu.tokenize(n.fullText.slice(w.a, w.b), w.a).some((tk) => tk.word && !n.hits.some((h) => h.on && h.s < tk.e && h.e > tk.s))) problems.push(`${name}: Hinweis auf mögliche Einrichtung fehlt: ${n.fullText.slice(w.a, w.b)}`);
+    }
     const qs = (r) => [...r.entities.values()].filter((en) => en.hits.some((x) => x.type === 'person' && x.cert === 'unsicher')).length;
     const qa = qs(a); const qn = qs(n);
     q0 += qa; q1 += qn;

@@ -328,10 +328,11 @@ function gndKey(word) {
   }
   return null;
 }
-function gndRule(units, unitToks, covered, tokHit, hits, exceptions, overrides, resolve) {
+function gndRule(units, unitToks, covered, tokHit, hits, exceptions, overrides, resolve, kept) {
   // Einrichtung vom Nutzer ausgeschaltet („Nein“ oder abgewählt) oder gefunden, aber nicht ersetzt („Unsichere Treffer“
   // aus, die Frage dazu gibt es weiterhin): Ihre Wörter bleiben stehen wie in 2.12.1, nie wird nur ein Teil ersetzt
   const refused = hits.filter((h) => h.type === 'org' && h.released).map((h) => [h.s, h.e]);
+  refused.push(...kept); // Stellen, die eine Ausnahme schützt (keptByException)
   for (const [k, on] of Object.entries(overrides)) {
     const m = on === false && k.match(/^o(\d+):(\d+)$/);
     if (m) refused.push([Number(m[1]), Number(m[2])]);
@@ -352,6 +353,22 @@ function gndRule(units, unitToks, covered, tokHit, hits, exceptions, overrides, 
       covered[ui][k] = true;
       tokHit[ui][k] = h;
     });
+  });
+}
+
+// Hinweis „Hier könnte eine Einrichtung stehen“ (Bezeichnung in Anführungszeichen ohne Merkmal): Ersetzt der neue Schritt nur
+// einen Teil davon, bleibt der Hinweis (Feld blocked: die Oberfläche lässt ihn dann nicht wegen der ersetzten Stelle weg).
+// Ersetzt schon eine andere Regel etwas darin, bleibt es wie bisher.
+function keepWeak(weak, units, unitToks, unitStarts, covered, hits, overrides) {
+  return weak.map((w) => {
+    if (w.blocked) return w;
+    const a = unitStarts[w.unit] + w.s;
+    const b = unitStarts[w.unit] + w.e;
+    const inside = hits.filter((h) => h.s < b && h.e > a);
+    if (!inside.some((h) => h.origin === 'gnd')) return w;
+    const isOn = (h) => { const ov = overrides[(h.type === 'org' ? 'o' : '') + h.s + ':' + h.e]; return ov === undefined ? !h.defaultOff : ov; };
+    if (inside.some((h) => h.origin !== 'gnd' && isOn(h))) return w;
+    return unitToks[w.unit].some((tk, k) => tk.word && tk.s >= a && tk.e <= b && !covered[w.unit][k]) ? { ...w, blocked: true } : w;
   });
 }
 
@@ -438,6 +455,20 @@ export function analyze(units, state, extra = {}) {
     const manualKey = g.manualTerm ? orgTermTokens(g.manualTerm).key : null;
     const entity = manualKey || 'A|' + orgTermTokens(g.terms[0]).key.slice(2);
     for (const t of g.terms) autoTerms.push({ text: t, entity, auto: !manualKey, display: g.terms[0], hyphen: !!(g.hyphen && g.hyphen.has(t)) });
+  }
+  // Version 2.13.0: Stellen, die der Nutzer mit einer Ausnahme schützt: die Ausnahme selbst, wenn sie aus mehreren Wörtern
+  // besteht, und Einrichtungen, die nur wegen einer Ausnahme nicht gefunden werden. Dort ersetzt der letzte Schritt (6b)
+  // nichts, auch keinen Teil. Rechnet mit leeren Kopien, ändert an der Erkennung nichts.
+  const kept = [];
+  if (exceptions.size && !extra.noAutoOrgs && st.gnd !== false) {
+    const find = (terms, cov, opt) => {
+      const found = [];
+      if (terms.length) matchOrgTerms(terms, units, unitToks, unitStarts, cov, tokHit.map((x) => x.map(() => null)), fullText, found, false, undefined, opt);
+      kept.push(...found.map((h) => [h.s, h.e]));
+    };
+    find(st.exceptions.filter((x) => tokenize(x).length > 1), covered.map((x) => x.map(() => false)), null);
+    const all = findOrgs(units, fullText, { covered: isCovered, exceptions: null, manualTerms: st.orgTerms || [], cutAt });
+    find(all.groups.flatMap((g) => g.terms), covered.map((x) => [...x]), null);
   }
   if (autoTerms.length) {
     // Nachbesserung 2.8.0 (Befund 1): Eine gefundene Einrichtung verdeckt nie eine Stelle, die die Personen-Erkennung ohne
@@ -732,7 +763,10 @@ export function analyze(units, state, extra = {}) {
   // 6b) Version 2.13.0: Zusatzliste Namen (GND) als letzter Schritt, nur für Wörter, die bis hier frei sind. Nicht in der
   // inneren Rechnung für die Grenzen der Einrichtungen (safe() oben), sonst schnitten diese Namen Einrichtungen ab.
   // (st.gnd === false nur für den Nachweis in regression.mjs und spaltenwahl-test.mjs: ohne diesen Schritt wie 2.12.1)
-  if (!extra.noAutoOrgs && st.gnd !== false) gndRule(units, unitToks, covered, tokHit, hits, exceptions, st.overrides || {}, resolve);
+  if (!extra.noAutoOrgs && st.gnd !== false) {
+    gndRule(units, unitToks, covered, tokHit, hits, exceptions, st.overrides || {}, resolve, kept);
+    auto.weak = keepWeak(auto.weak, units, unitToks, unitStarts, covered, hits, st.overrides || {});
+  }
 
   // Version 2.10.0: Spalten mit Behandlung „ganz ersetzen“ (nach allen Regeln und der Übertragung)
   columnWholeHits(units, unitStarts, hits, ganzUnits, st.settings.mode === MODE_REVERSIBLE);

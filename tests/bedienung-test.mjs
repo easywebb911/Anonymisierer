@@ -350,7 +350,7 @@ log(`- Version 2.13.0: ${v213.length} Ausgabe(n) geändert durch die Zusatzliste
 for (const [doc, ws] of v213words) log(`  - ${doc}: zusätzlich ersetzt: ${ws.join(', ')}`);
 for (const [doc, cells] of v211cells) log(`  - ${doc}: Kopf-Zellen, die die Vorversion ersetzte und die jetzt stehen bleiben: ${cells.map((x) => '„' + x + '“').join(', ')}`);
 for (const [doc, cols] of v210cols) log(`  - ${doc}: Spalten mit Behandlung „Name“/„ganz ersetzen“: ${cols.map((x) => '„' + x + '“').join(', ')}`);
-check('Ohne Bedienung byte-gleich zur Vorversion (Kennung fest), außer den Dokumenten mit Grund aus Version 2.6.0 und den nachgewiesenen Änderungen durch gefundene Einrichtungen (2.8.0), durch die Spalten-Behandlung (2.10.0) durch den Schutz reiner Kopf-Zellen (2.11.0) und durch die Zusatzliste Namen (2.13.0)', unexplained.length === 0, unexplained.join('; '));
+check('Ohne Bedienung byte-gleich zur Vorversion (Kennung fest), außer den Dokumenten mit Grund aus Version 2.6.0 und den nachgewiesenen Änderungen durch gefundene Einrichtungen (2.8.0), durch die Spalten-Behandlung (2.10.0), durch den Schutz reiner Kopf-Zellen (2.11.0) und durch die Zusatzliste Namen (2.13.0)', unexplained.length === 0, unexplained.join('; '));
 log('');
 
 // ---------- 4. Sperren, Eigene Namen, 1366×768 ----------

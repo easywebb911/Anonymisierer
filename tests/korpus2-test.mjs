@@ -131,6 +131,22 @@ for (const on of [true, false]) {
   // Entscheidungen des Nutzers
   const ex = state(neu.d, on); ex.exceptions = ['Thielemann'];
   check(`Ausnahme gilt auch für den Genitiv (${sw})`, render(neu, 'Thielemann und Thielemanns hund', ex).text === 'Thielemann und Thielemanns hund');
+  // Ausnahme aus mehreren Wörtern oder ein Wort einer Einrichtung (Guardian-Lauf 1, Fund 1): alles bleibt stehen wie in 2.12.1
+  for (const [t, e] of [['Wir besuchen das Gymnasium Kirchberg Tannhofen.', 'Gymnasium Kirchberg Tannhofen'], ['Wir besuchen das Gymnasium Kirchberg Tannhofen.', 'Tannhofen'],
+    ['Wir besuchen das Gymnasium Kirchberg Tannhofen.', 'Kirchberg'], [B, 'Brandner lern und spiel'], ['Die Seite von Brandner lern und spiel ist neu.', 'Brandner lern und spiel']]) {
+    const [a, n] = [alt, neu].map((v) => { const st = state(v.d, on); st.exceptions = [e]; return render(v, t, st).text; });
+    check(`Ausnahme „${e}“ in „${t.replace(/\n[^]*/, ' …')}“: bleibt ganz stehen, wie 2.12.1 (${sw})`, n === t && a === t, n);
+  }
+  const ex2 = state(neu.d, on); ex2.exceptions = ['Gymnasium Kirchberg Tannhofen'];
+  check(`Ausnahme gilt nicht für den Namen an anderer Stelle (${sw})`, /^Gymnasium Kirchberg Tannhofen\nSpäter rief Person A an\.$/.test(render(neu, 'Gymnasium Kirchberg Tannhofen\nSpäter rief Kirchberg an.', ex2).text));
+  // Hinweis „Hier könnte eine Einrichtung stehen“ bleibt, wenn nur ein Teil ersetzt ist (Guardian-Lauf 1, Fund 2). Zählt wie die
+  // Oberfläche (orgHintPlaces, freeSpans): blocked bleibt, solange keine Einrichtung die Stelle ersetzt
+  const hints = (r) => r.orgWeak.filter((w) => { const a = r.unitStarts[w.unit] + w.s; const b = r.unitStarts[w.unit] + w.e; return !r.hits.some((h) => h.on && h.s < b && h.e > a && (!w.blocked || h.type === 'org')); }).length;
+  for (const [t, want] of [['Heute gehen wir in den „Kirchberg Pavillon“ und essen dort.', 1], ['Heute trafen wir uns bei „Brandner Quirlzimt“ im Hof.\nDie Kinder mögen „Kirchberg Quirlzimt Pavillon“ sehr.', 2]]) {
+    const a = hints(render(alt, t, state(alt.d, on)).r);
+    const n = render(neu, t, state(neu.d, on));
+    check(`Hinweis auf mögliche Einrichtung bleibt: ${want} (${sw})`, a === want && hints(n.r) === want && n.r.hits.some((h) => h.origin === 'gnd'), `${a} / ${hints(n.r)}`);
+  }
   const off = state(neu.d, on); off.overrides['0:10'] = false;
   check(`Abwählen einer Stelle gilt nur dort (${sw})`, /^Thielemann und Person /.test(render(neu, 'Thielemann und Thielemann', off).text), render(neu, 'Thielemann und Thielemann', off).text);
   const mg = state(neu.d, on); mg.merges = { 'S|thielemann': 'S|gesine' };

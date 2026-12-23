@@ -371,8 +371,8 @@ gescannte PDFs ohne Textebene („PDF enthält keinen Text, evtl. gescannt“), 
 
 - **Namenslisten** (siehe Lizenzen): rund 20 000 Vornamen- und 21 000 Nachnamen-Schreibweisen aus vielen Ländern, Vergleich ohne Akzente (Müller = Muller = Mueller, Yılmaz = Yilmaz). Unicode wird auf NFC normalisiert.
 - **Zusatzliste Namen (seit Version 2.13.0):** rund 37 000 weitere Schreibweisen, die in der Gemeinsamen Normdatei (GND) der Deutschen Nationalbibliothek häufig sind (mindestens 20 Einträge), z. B. „Thielemann“, „Albers“, „Gesine“. Sie wirken erst als **letzter Schritt**: Nur ein großgeschriebenes Wort, das bis dahin keine andere Regel belegt hat, wird ersetzt („sicher“), auch mit Genitiv-s („Thielemanns“). Anklicken schaltet es aus wie jeden Treffer.
-  - Alles, was die übrigen Regeln entscheiden, bleibt gleich. Einrichtungen behalten ihre Grenzen. Steht so ein Name in einer gefundenen Einrichtung, die **nicht** ersetzt wird (Antwort „Nein“, abgewählt oder „Unsichere Treffer“ aus), bleibt die Einrichtung ganz stehen.
-  - Häufige deutsche Wörter sind beim Bau aussortiert. Grenze: Die Liste enthält auch **Ortsnamen** („Kirchberg“, „Lagos“, „Homburg“), seltene gewöhnliche Wörter („Kranich“) und Wörter mit ae/oe/ue statt Umlaut („Buecher“, „Maenner“). Sie werden mit ersetzt. Dagegen hilft ein Eintrag bei „Ausnahmen“.
+  - Alles, was die übrigen Regeln entscheiden, bleibt gleich. Einrichtungen behalten ihre Grenzen. Steht so ein Name in einer gefundenen Einrichtung, die **nicht** ersetzt wird (Antwort „Nein“, abgewählt oder „Unsichere Treffer“ aus), bleibt die Einrichtung ganz stehen. Dasselbe gilt, wenn eine Ausnahme die Einrichtung schützt.
+  - Häufige deutsche Wörter sind beim Bau aussortiert. Grenze: Die Liste enthält auch **Städte und Orte** („Nürnberg“, „Kassel“, „Kirchberg“), **gewöhnliche Wörter** („Prüfer“, „Ziffer“, „Zopf“, „Pappe“, „Fasching“) und Wörter mit ae/oe/ue statt Umlaut („Buecher“, „Maenner“). Sie werden mit ersetzt. Dagegen hilft ein Eintrag bei „Ausnahmen“.
 - **Anreden und Titel:** Herr, Frau, Dr., Prof., Dipl.-Ing., Mr., Mrs., Familie … → das folgende großgeschriebene Wort ist ein Name, auch wenn es in keiner Liste steht. Rollen wie „Kollegin“, „Mandant“, „Sohn“ sind schwächere Hinweise.
 - **Muster:** Vorname Nachname, „Nachname, Vorname“, Initialen („M. Müller“), Bindestrich-Namen, GROSSSCHREIBUNG, Namenszusätze (von, van der, de la, al-, bin, ibn …), typische Endungen (-ović, -ski, -oğlu, -ov/-ova, -enko, -escu, -poulos, -yan, -shvili, -zadeh …), nachgestellte Anreden („Ahmet Bey“).
 - **Endungen:** „Müllers“, „John’s“ werden mit dem Grundnamen erkannt.
@@ -569,7 +569,7 @@ Version **2.13.0**, Stand 2026-12-23 (steht auch im Fußbereich des Tools).
 SHA-256 der `index.html` dieser Version:
 
 ```
-ae894e35d03050ac4cad51e90e86816a35dc4e83a47389f7f9d135767c04e959
+b9d769e431c749d7f06e4157ee463cb97d8192e42a3a1f53db5e13036684b428
 ```
 
 Seit 2.9.0 ist die Datei rund 8 MB groß (vorher 3,7 MB): Sie enthält die gepackte Wortliste für „Diese Wörter bleiben stehen“. Seit 2.12.0 kommt die eingebettete Schrift Inter dazu (rund 0,3 MB, zusammen 8,3 MB bzw. 8,75 Millionen Bytes), seit 2.13.0 die Zusatzliste Namen (rund 0,3 MB, zusammen 8,6 MB bzw. 9,05 Millionen Bytes).
