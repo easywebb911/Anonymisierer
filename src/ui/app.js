@@ -1039,7 +1039,7 @@ function renderQuestions() {
     yes = 'Ja, ersetzen';
   } else if (q.kind === 'rest') {
     kids.push(h('p', { class: 'qask' }, 'Diese Wörter bleiben stehen. Ist ein Name dabei?'),
-      h('p', { class: 'hint' }, 'Sie stehen in keiner Liste gewöhnlicher deutscher Wörter. Klick auf ein Wort zeigt seine erste Stelle.'),
+      h('p', { class: 'hint' }, 'Sie stehen in keiner Liste gewöhnlicher deutscher Wörter oder sind auch häufige Namen. Klick auf ein Wort zeigt seine erste Stelle.'),
       h('ul', { class: 'restlist' + (q.words.length > 40 ? ' scroll' : ''), id: 'rest-list' }, ...q.words.map((w) => h('li', { class: 'restrow' + (app.restSel === w.key ? ' sel' : ''), 'data-key': w.key },
         h('span', { class: 'restw' }, h('button', { type: 'button', class: 'restword', title: 'Erste Stelle zeigen', onclick: () => showRest(w) }, w.word),
           h('small', { class: 'restn' }, w.count === 1 ? '1 Stelle' : w.count + ' Stellen')),

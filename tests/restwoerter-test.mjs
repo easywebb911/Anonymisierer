@@ -496,6 +496,36 @@ log('');
       check(`Zähler beim Speichern${sw}: 1 Wort offen`, p.some((x) => /^(?:1|Ein) Wort ist noch nicht geprüft/.test(x)), p.join(' | '));
       await ctx.close();
     }
+    {
+      // Version 2.13.2: Zahl der Stellen zählt alle Stellen im Dokument; als Name angehakt sind alle ersetzt; Satz unter der Frage
+      const Z = 'Anfrage bei Binder. Der Binder kommt, Binders Heft fehlt. Anwesend: Rosenberg, BINDER';
+      const { page, ctx } = await open(Z, 'ask-stellen', { unsureOff });
+      const q = await restQ(page);
+      await showRestQ(page);
+      const li = await page.$$eval('#rest-list li', (l) => l.map((x) => x.innerText.replace(/\s+/g, ' ').trim()));
+      const c = Object.fromEntries(q.words.map((w) => [w.word, w.count]));
+      check(`Zahl der Stellen${sw}: Binder 3, Binders 1, Rosenberg 1`, c.Binder === 3 && c.Binders === 1 && c.Rosenberg === 1 && /^Binder\b.*3 Stellen/.test(li[0] || ''), `${JSON.stringify(c)} / ${li.join(' | ')}`);
+      const satz = 'Sie stehen in keiner Liste gewöhnlicher deutscher Wörter oder sind auch häufige Namen. Klick auf ein Wort zeigt seine erste Stelle.';
+      check(`Satz unter der Sammelfrage sichtbar${sw}`, await page.getByText(satz, { exact: true }).isVisible());
+      await clickWord(page, 'binder', 'name');
+      const t = await outText(page);
+      check(`„Name“ bei Binder${sw}: alle Stellen ersetzt`, !/binder/i.test(t) && /Rosenberg/.test(t), t);
+      await goTo(page, 'a3');
+      await waitCheck(page);
+      await page.setViewportSize({ width: 1366, height: 768 });
+      const h = await page.evaluate(() => document.documentElement.scrollHeight);
+      check(`Speichern mit offener Sammelfrage${sw}: ohne Scrollen bei 1366×768`, h <= 768, `${h} px`);
+      await ctx.close();
+    }
+    {
+      // Version 2.13.2: Namen, die 2.13.1 ohne Frage stehen ließ
+      const Z = 'Heute hat Zeller Dienst.\nDas machte Hartung.\nMit freundlichen Grüßen, Ihre Rosenberg\nDienst ab\tKühne\nHofbauer Lisa\nHeute ist Reisinger weg.';
+      const { page, ctx } = await open(Z, 'ask-still', { unsureOff });
+      const w = await list(page);
+      const t = await outText(page);
+      check(`Bisher stille Namen${sw}: Zeller, Hartung, Rosenberg, Kühne in der Sammelfrage; Hofbauer, Lisa, Reisinger ersetzt`, w.join() === 'Zeller,Hartung,Rosenberg,Kühne' && !/Hofbauer|Lisa|Reisinger/.test(t), `${w.join(', ')} / ${t}`);
+      await ctx.close();
+    }
     // abgelehnte oder durch eine Ausnahme geschützte Einrichtung: keines ihrer Wörter aus GND_ASK in der Liste
     const O = 'Wir besuchen das Gymnasium Kirchberg Tannhofen.';
     {

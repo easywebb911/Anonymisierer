@@ -1,0 +1,70 @@
+{
+  "an": {
+    "2.12.1": {
+      "namenswoerter": 46,
+      "ersetzt": 4,
+      "sammelfrage": 3,
+      "still": 39,
+      "fehltreffer": 0,
+      "andere_in_sammelfrage": 3
+    },
+    "2.13.0": {
+      "namenswoerter": 46,
+      "ersetzt": 46,
+      "sammelfrage": 0,
+      "still": 0,
+      "fehltreffer": 32,
+      "andere_in_sammelfrage": 1
+    },
+    "2.13.1": {
+      "namenswoerter": 46,
+      "ersetzt": 6,
+      "sammelfrage": 13,
+      "still": 27,
+      "fehltreffer": 1,
+      "andere_in_sammelfrage": 6
+    },
+    "jetzt": {
+      "namenswoerter": 46,
+      "ersetzt": 15,
+      "sammelfrage": 31,
+      "still": 0,
+      "fehltreffer": 1,
+      "andere_in_sammelfrage": 12
+    }
+  },
+  "aus": {
+    "2.12.1": {
+      "namenswoerter": 46,
+      "ersetzt": 4,
+      "sammelfrage": 3,
+      "still": 39,
+      "fehltreffer": 0,
+      "andere_in_sammelfrage": 3
+    },
+    "2.13.0": {
+      "namenswoerter": 46,
+      "ersetzt": 46,
+      "sammelfrage": 0,
+      "still": 0,
+      "fehltreffer": 32,
+      "andere_in_sammelfrage": 1
+    },
+    "2.13.1": {
+      "namenswoerter": 46,
+      "ersetzt": 6,
+      "sammelfrage": 13,
+      "still": 27,
+      "fehltreffer": 1,
+      "andere_in_sammelfrage": 6
+    },
+    "jetzt": {
+      "namenswoerter": 46,
+      "ersetzt": 15,
+      "sammelfrage": 31,
+      "still": 0,
+      "fehltreffer": 1,
+      "andere_in_sammelfrage": 12
+    }
+  }
+}
