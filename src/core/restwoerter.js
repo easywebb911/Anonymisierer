@@ -96,15 +96,19 @@ export function restWords(units, result, exceptions, known) {
   }
   const map = new Map();
   const replaced = new Set();
+  const cands = units.map((u) => candidates(u.text));
+  // Version 2.13.2: Ist ein Wort an einer Stelle gemerkt, zählen alle seine Stellen im Dokument mit (auch „Der Binder“)
+  const askKeys = new Set();
+  if (asks.size) cands.forEach((list, ui) => { const base = result.unitStarts[ui]; for (const c of list) if (asks.has(`${base + c.s}:${base + c.e}`)) askKeys.add(fold(c.t.normalize('NFC'))); });
   units.forEach((u, ui) => {
     const base = result.unitStarts[ui];
     const on = onBy.get(ui) || [];
-    for (const c of candidates(u.text)) {
+    for (const c of cands[ui]) {
       const key = fold(c.t.normalize('NFC'));
       if (on.some((o) => o.s < base + c.e && o.e > base + c.s)) { replaced.add(key); continue; }
       if (exc.has(key)) continue;
       // Version 2.13.1: Wort oder Ort und zugleich häufiger Name (Zusatzliste, result.gndAsk): trotz Wortliste zeigen
-      if (known(c.t, c.fragment) && !asks.has(`${base + c.s}:${base + c.e}`)) continue;
+      if (known(c.t, c.fragment) && !askKeys.has(key)) continue;
       const r = map.get(key);
       if (r) r.count++;
       else map.set(key, { key, word: c.t, count: 1, first: { unit: ui, s: c.s, e: c.e } });

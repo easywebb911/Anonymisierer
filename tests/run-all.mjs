@@ -44,10 +44,12 @@ const OLD = {
   '2.12.0': ['ded4f8fc08f1322d063175edbb088798b00f9df4', '02d046bd251bc2b0'],
   '2.12.1': ['5d09ff718cbd756408c08728d45984fffaa5af17', '90ae355b525bf2b7'],
   '2.13.0': ['1a15f49c6ba4e436ba130d841c06de5e704b469e', 'e4d495b33bc67952'],
+  '2.13.1': ['5889faa32b7762a675b2a807d7c9b83de44f10c1', '9adf62319d46c558'],
 };
 const SRC_234 = '479aa0af98ff3d82723c6cc7e9715a4cafa5f349'; // src/ von Version 2.3.4 (wortliste-test)
 const SRC_2121 = '5d09ff718cbd756408c08728d45984fffaa5af17'; // src/ von Version 2.12.1 (korpus2, schwaecher)
-const SRC_2130 = '1a15f49c6ba4e436ba130d841c06de5e704b469e'; // src/ von Version 2.13.0 (korpus3, einstufung)
+const SRC_2130 = '1a15f49c6ba4e436ba130d841c06de5e704b469e'; // src/ von Version 2.13.0 (korpus3, einstufung, korpus4)
+const SRC_2131 = '5889faa32b7762a675b2a807d7c9b83de44f10c1'; // src/ von Version 2.13.1 (korpus4, vorversion)
 const alt = (v) => path.join(ALT, `index-${v}.html`);
 
 // Testläufe: Name, Skript, Argumente
@@ -56,6 +58,8 @@ const TESTS = [
   ['korpus2', 'korpus2-test.mjs', [path.join(ALT, 'src-2.12.1', 'src')]], // Version 2.13.0: Zusatzliste Namen
   ['korpus3', 'korpus3-test.mjs', [path.join(ALT, 'src-2.12.1', 'src'), path.join(ALT, 'src-2.13.0', 'src')]], // Version 2.13.1: Zusatzliste schärfen
   ['einstufung', 'einstufung-test.mjs', [path.join(ALT, 'src-2.13.0', 'src')]], // Version 2.13.1: jeder Unterschied zu 2.13.0 begründet
+  ['korpus4', 'korpus4-test.mjs', ['2.12.1', '2.13.0', '2.13.1'].map((v) => path.join(ALT, 'src-' + v, 'src'))], // Version 2.13.2: keine stillen Namen
+  ['vorversion', 'vorversion-test.mjs', [path.join(ALT, 'src-2.13.1', 'src')]], // Version 2.13.2: nichts schwächer als 2.13.1
   ['schwaecher', 'schwaecher-test.mjs', [path.join(ALT, 'src-2.12.1', 'src')]], // Version 2.13.0: nichts schwächer als 2.12.1
   ['wortliste', 'wortliste-test.mjs', [path.join(ALT, 'src-2.3.4', 'src')]],
   ['spalten', 'spalten-test.mjs', ['--alt', alt('2.5.0')]],
@@ -74,7 +78,7 @@ const TESTS = [
   ['pfade', 'pfade-test.mjs', [alt('2.4.0')]],
   ['bedienung', 'bedienung-test.mjs', [alt('2.4.1')]],
   ['anzeige', 'anzeige-test.mjs', []],
-  ['regression', 'regression.mjs', [alt('2.13.0')]], // Version 2.13.1: Regression gegen main (2.13.0)
+  ['regression', 'regression.mjs', [alt('2.13.1')]], // Version 2.13.2: Regression gegen main (2.13.1)
   ['bildrauschen', 'bildrauschen-test.mjs', [alt('2.11.1')]], // Version 2.11.2: Häkchen und Bilder, Zufallstreffer in Bilddaten
   ['traeger', 'traeger-test.mjs', [alt('2.7.0')]],
   ['massstab', 'massstab-test.mjs', [alt('2.7.0'), alt('2.8.0')]],
@@ -84,7 +88,7 @@ const TESTS = [
   ['spaltenwahl', 'spaltenwahl-test.mjs', [alt('2.10.0')]], // Version 2.10.0/2.11.0: Spalten behandeln (Gegenprobe gegen main 2.10.0)
 ];
 // Längste zuerst (aus der Messung), damit die Gesamtzeit nicht vom Letzten abhängt
-const ORDER = ['nachbarn', 'massstab', 'bedienung', 'spaltenwahl', 'nummern', 'bildrauschen', 'restwoerter', 'gross', 'run-tests', 'anzeige', 'regression', 'einrichtung', 'pfade', 'traeger', 'roundtrip', 'kollision', 'platzhalter', 'kennung', 'ui-flow', 'bilder', 'schrift', 'endungen', 'meta-proof', 'spalten', 'wortliste', 'schwaecher', 'einstufung', 'korpus3', 'korpus2', 'korpus'];
+const ORDER = ['nachbarn', 'massstab', 'bedienung', 'spaltenwahl', 'nummern', 'bildrauschen', 'restwoerter', 'gross', 'run-tests', 'anzeige', 'regression', 'einrichtung', 'pfade', 'traeger', 'roundtrip', 'kollision', 'platzhalter', 'kennung', 'ui-flow', 'bilder', 'schrift', 'endungen', 'meta-proof', 'spalten', 'wortliste', 'schwaecher', 'einstufung', 'vorversion', 'korpus4', 'korpus3', 'korpus2', 'korpus'];
 
 const sha = (p) => crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex');
 function prepareOld() {
@@ -94,7 +98,7 @@ function prepareOld() {
     if (!fs.existsSync(f) || !sha(f).startsWith(pre)) fs.writeFileSync(f, execFileSync('git', ['show', `${commit}:index.html`], { cwd: root, maxBuffer: 64 << 20 }));
     if (!sha(f).startsWith(pre)) throw new Error(`Alte Version ${v}: Prüfsumme passt nicht`);
   }
-  for (const [v, commit] of [['2.3.4', SRC_234], ['2.12.1', SRC_2121], ['2.13.0', SRC_2130]]) {
+  for (const [v, commit] of [['2.3.4', SRC_234], ['2.12.1', SRC_2121], ['2.13.0', SRC_2130], ['2.13.1', SRC_2131]]) {
     const s = path.join(ALT, 'src-' + v);
     if (fs.existsSync(path.join(s, 'src', 'core', 'detect.js'))) continue;
     fs.mkdirSync(s, { recursive: true });

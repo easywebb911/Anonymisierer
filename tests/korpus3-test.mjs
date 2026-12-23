@@ -111,16 +111,17 @@ for (const on of [true, false]) {
   for (const [text, gnd, askW] of [
     // C1 Abkürzungen
     ['Format DIN A4, ISO 9001 und BAG', '', ''], ['Es kam THIELEMANN an', 'THIELEMANN', ''],
-    // C2 Straßen
-    ['Treffpunkt Thielemann Weg', '', ''], ['Treffpunkt: Kirchberger Straße 5', '', ''], ['Treffpunkt: Mühlbacher Str. 5', '', ''], ['Es kommen Thielemann, Weg frei', 'Thielemann', ''],
+    // C2 Straßen; seit 2.13.2 ohne Artikel oder Präposition davor gemerkt, sonst still
+    ['Treffpunkt Thielemann Weg', '', 'Thielemann'], ['Treffpunkt: Kirchberger Straße 5', '', 'Kirchberger'], ['Treffpunkt: Mühlbacher Str. 5', '', 'Mühlbacher'],
+    ['Halt am Thielemann Weg', '', ''], ['Sie wohnt in der Kirchberger Straße 5', '', ''], ['Treffpunkt ist die Mühlbacher Str. 5', '', ''], ['Es kommen Thielemann, Weg frei', 'Thielemann', ''],
     // C3 Herkunft
     ['Wir besuchen den Nürnberger Christkindlesmarkt', '', ''], ['Die Regensburger Beratungsstelle hilft', '', ''], ['Anwesend: Zeller, Nürnberger, Unterberger', 'Zeller,Nürnberger,Unterberger', ''],
     // C2/C3 nur nach einem Leerzeichen, nicht nach Zeilenumbruch oder Tabulator (Guardian, Fund 1)
     ['Anwesend:\nNürnberger\nRegensburger\nUnterberger\nZeller', 'Nürnberger,Regensburger,Unterberger,Zeller', ''], ['Nürnberger\tKlasse 3b', 'Nürnberger', ''],
-    ['Heute hat Reisinger\nWeg zum Bus erklärt', 'Reisinger', ''], ['Reisinger\tPlatz 4', 'Reisinger', ''], ['Heute kommt Binder\nWeg zum Bus', '', 'Binder'], ['Nürnberger\u00a0Christkindlesmarkt', '', ''],
+    ['Heute hat Reisinger\nWeg zum Bus erklärt', 'Reisinger', ''], ['Reisinger\tPlatz 4', 'Reisinger', ''], ['Heute kommt Binder\nWeg zum Bus', '', 'Binder'], ['Nürnberger\u00a0Christkindlesmarkt', '', 'Nürnberger'], ['Wir besuchen den Nürnberger\u00a0Christkindlesmarkt', '', ''],
     // C4 Sammelfrage; „an“ und „außer“ sind keine Artikel (Guardian, Fund 2)
     ['Rückfrage an Hirschfeld wegen der Aufsicht', '', 'Hirschfeld'], ['Brief an Kühne', '', 'Kühne'], ['Alle außer Binder kommen', '', 'Binder'], ['Brief an den Binder', '', ''], ['Alle Binder kommen', '', ''],
-    ['Mit Binder ist alles geklärt', '', 'Binder'], ['Heute fehlt Binders kleiner hund', '', 'Binders'], ['Der Binder liegt da', '', ''], ['Der neue Binder liegt da', '', ''],
+    ['Mit Binder ist alles geklärt', '', 'Binder'], ['Heute fehlt Binders kleiner hund', '', 'Binders'], ['Der Binder liegt da', '', ''], ['Der neue Binder liegt da', '', 'Binder'],
     ...['in', 'nach', 'aus', 'über', 'bis', 'ab'].map((p) => [`Wir fahren ${p} Bamberg`, '', '']), ['Treffpunkt ist Bamberg', '', 'Bamberg'], ['Es kommt BONN an', '', ''],
   ]) { const x = run(text); check(`„${text.replace(/\n/g, '⏎').replace(/\t/g, '⇥')}“: ersetzt ${gnd || '–'}, gemerkt ${askW || '–'} (${sw})`, x.gnd === gnd && x.ask === askW, `${x.gnd || '–'} / ${x.ask || '–'}`); }
 }

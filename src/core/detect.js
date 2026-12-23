@@ -330,17 +330,20 @@ function gndKey(word, inList = lex.inGnd) {
 }
 // Version 2.13.1: Abkürzungen („DIN“, „BAG“): ganz groß, höchstens 4 Buchstaben
 const shortCaps = (tk) => { const n = [...tk.t.normalize('NFC')].filter((c) => /\p{L}/u.test(c)).length; return n <= 4 && tk.t === tk.t.toUpperCase(); };
-// Straßenwort nach genau einem Leerzeichen („Kirchberger Straße 5“)
+// Straßenwort nach genau einem Leerzeichen („Kirchberger Straße 5“), groß geschrieben oder „str“ („Reisinger ist weg“ ist keins)
 const STREET = new Set(['strasse', 'str', 'weg', 'platz', 'gasse', 'allee', 'ring', 'damm', 'ufer', 'chaussee', 'steig', 'pfad']);
 // (auch geschütztes Leerzeichen; Zeilenumbruch und Tabulator zählen nicht: „Nürnberger⏎Regensburger“ sind zwei Namen)
 const nextWord = (toks, k, gap) => { const nx = toks[k + 1]; return nx && nx.word && /^[ \u00a0]$/.test(gap(toks[k].e, nx.s)) ? nx : null; };
-const streetNext = (toks, k, gap) => { const nx = nextWord(toks, k, gap); return !!nx && STREET.has(fold(nx.t)); };
-// Artikel oder Begleiter davor (nur Sammelfrage). „an“ steht in der Liste DETERMINERS als englischer Artikel, „außer“ gälte nach
-// „alle“ als Eigenschaftswort; beide sind hier Präpositionen („Rückfrage an Hirschfeld“, „alle außer Binder“)
-const NOT_ARTICLE = new Set(['an', 'ausser']);
-const articleBefore = (toks, k) => { const pv = toks[k - 1]; return !(pv && pv.word && NOT_ARTICLE.has(fold(pv.t))) && nounContext(toks, k, false); };
+const streetNext = (toks, k, gap) => { const nx = nextWord(toks, k, gap); if (!nx) return false; const f = fold(nx.t); return STREET.has(f) && (nx.cap || f === 'str'); };
+const prevWord = (toks, k, gap) => { const pv = toks[k - 1]; return pv && pv.word && /^[ \u00a0]$/.test(gap(pv.e, toks[k].s)) ? pv : null; };
+// Artikel oder Begleiter DIREKT davor (nur Sammelfrage, seit 2.13.2): genau ein Leerzeichen, kein Wort dazwischen („Das machte
+// Hartung“). „an“ steht in der Liste DETERMINERS als englischer Artikel, ist hier aber eine Präposition („Rückfrage an
+// Hirschfeld“); groß geschriebenes „Ihr…“ ist meist der Gruß („Ihre Rosenberg“)
+const NOT_ARTICLE = new Set(['an']);
+const articleBefore = (toks, k, gap) => { const pv = prevWord(toks, k, gap); if (!pv) return false; const f = fold(pv.t); return lex.DETERMINERS.has(f) && !NOT_ARTICLE.has(f) && !/^Ihr/.test(pv.t); };
 const PLACE_PREP = new Set(['in', 'nach', 'aus', 'uber', 'bis', 'ab']); // Ortswörter, nur für die Sammelfrage
-// Liefert die Stellen für die Sammelfrage (Wort oder Ort und zugleich häufiger Name, GND_ASK): nie ersetzt, nur gemerkt
+// Liefert die Stellen für die Sammelfrage: Wörter aus GND_ASK (Wort oder Ort und zugleich häufiger Name) und seit 2.13.2 auch
+// Wörter vor einem Straßenwort (C2) und Herkunftswörter (C3), die ohne Artikel, Begleiter oder Präposition davor stehen bleiben
 function gndRule(units, unitToks, unitStarts, covered, tokHit, hits, exceptions, overrides, resolve, kept) {
   const askSpans = [];
   // Einrichtung vom Nutzer ausgeschaltet („Nein“ oder abgewählt) oder gefunden, aber nicht ersetzt („Unsichere Treffer“
@@ -356,7 +359,7 @@ function gndRule(units, unitToks, unitStarts, covered, tokHit, hits, exceptions,
     const gap = (a, b) => u.text.slice(a - unitStarts[ui], b - unitStarts[ui]);
     toks.forEach((tk, k) => {
       if (!tk.word || !tk.cap || covered[ui][k]) return;
-      if (shortCaps(tk) || streetNext(toks, k, gap)) return;
+      if (shortCaps(tk)) return;
       let g = gndKey(tk.t);
       let ask = false;
       if (!g) { g = gndKey(tk.t, lex.inGndAsk); ask = !!g; }
@@ -364,15 +367,21 @@ function gndRule(units, unitToks, unitStarts, covered, tokHit, hits, exceptions,
       if (lex.isStopWord(tk.t) || lex.PARTICLES.has(tk.t.toLowerCase()) || isCalendarWord(toks, k)) return;
       if ([fold(tk.t), g.key].some((x) => exceptions.has(x) || lex.isTitle(x) || lex.inLists(x) || lex.isAmbiguous(x))) return;
       if (refused.some(([a, b]) => tk.s < b && tk.e > a)) return;
+      // C2 Straßenwort, C3 Herkunftswort vor einem großgeschriebenen Wort (nie im Genitiv: „Zellers Mutter“)
+      const nx = nextWord(toks, k, gap);
+      const street = streetNext(toks, k, gap);
+      const herkunft = !ask && !g.suffix && nx && nx.cap && lex.isGndHerkunft(g.key);
+      if (street || herkunft) {
+        if (nounContext(toks, k, true)) return; // „im Nürnberger Zoo“, „an der Kirchberger Straße“
+        // vor einem Vornamen („Zeller Anna“) ersetzen wie ohne Regel, sonst für die Sammelfrage merken
+        if (street || !(lex.isFirst(fold(nx.t)) && !lex.isAmbiguous(fold(nx.t)))) { askSpans.push({ s: tk.s, e: tk.e, key: g.key }); return; }
+      }
       if (ask) {
-        const pv = toks[k - 1];
-        if (articleBefore(toks, k) || (pv && pv.word && PLACE_PREP.has(fold(pv.t)))) return;
+        const pv = prevWord(toks, k, gap);
+        if (articleBefore(toks, k, gap) || (pv && PLACE_PREP.has(fold(pv.t)))) return;
         askSpans.push({ s: tk.s, e: tk.e, key: g.key });
         return;
       }
-      // Herkunftswort vor einem großgeschriebenen Wort („Nürnberger Christkindlesmarkt“): Eigenschaftswort
-      const nx = nextWord(toks, k, gap);
-      if (nx && nx.cap && lex.isGndHerkunft(g.key)) return;
       const own = 'S|' + g.key;
       const h = { s: tk.s, e: tk.e, type: 'person', cert: 'sicher', origin: 'gnd', unit: ui, suffix: g.suffix, origEntity: own, entity: resolve(own),
         comps: [{ type: 'W', s: tk.s, e: tk.e, key: g.key }] };

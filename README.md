@@ -228,7 +228,7 @@ Bevor gespeichert wird, zeigt das Tool **eine kurze Liste** mit Wörtern, die **
 - mindestens 3 Buchstaben, groß geschrieben oder ganz in GROSSBUCHSTABEN, nur Buchstaben (Teile mit Bindestrich einzeln; Wörter mit Ziffern nicht),
 - wird im Moment **nicht ersetzt**, steht nicht in „Ausnahmen“,
 - steht **nicht in der Wortliste** (klein verglichen, in der Schreibweise der Liste und in der des Tools, z. B. ohne Akzente). Es zählt die genaue Wortform: keine Zerlegung („Rautenbach“ ist nicht „Rauten“ + „Bach“), kein Abschneiden von Endungen.
-- **Ausnahme seit 2.13.1:** Wörter und Orte, die zugleich häufige Namen sind („Binder“, „Rosenberg“, „Bamberg“), stehen in der Liste, obwohl die Wortliste sie kennt (siehe „Zusatzliste Namen“, Einstufung Sammelfrage; nicht hinter Artikel oder Ortswort).
+- **Ausnahme seit 2.13.1:** Wörter und Orte, die zugleich häufige Namen sind („Binder“, „Rosenberg“, „Bamberg“), stehen in der Liste, obwohl die Wortliste sie kennt (siehe „Zusatzliste Namen“, Einstufung Sammelfrage). Seit 2.13.2 auch Namen vor einem Straßen- oder Hauptwort („Heute hat Zeller Dienst.“). Steht ein solches Wort direkt hinter einem Artikel oder Ortswort, allein deshalb nicht; ist es an anderer Stelle gemerkt, zählen alle Stellen mit.
 - Ein Wortteil mit Ergänzungsstrich („**Förder-** oder Instrumentalunterricht“) zählt als bekannt, wenn ein Wort der Liste so beginnt.
 - Gelesen werden alle Textteile, die das Tool liest: Text, Kopf- und Fußzeilen, Fußnoten, Kommentare, Zellen, Blattnamen, Bildbeschreibungen, PDF-Text.
 - Jedes Wort steht einmal da, mit der Zahl seiner Stellen, in der Reihenfolge des ersten Vorkommens.
@@ -377,18 +377,20 @@ gescannte PDFs ohne Textebene („PDF enthält keinen Text, evtl. gescannt“), 
     - **ersetzen** (34 577): kein gewöhnliches Wort und kein Ort, oder als Name deutlich häufiger, z. B. „Thielemann“, „Albers“, „Mühlbach“.
     - **Sammelfrage** (1 096): Wort oder Ort **und** häufiger Name (ab 100 Einträgen), z. B. „Binder“, „Rosenberg“, „Kühne“, „Bamberg“; dazu seltene Nachnamen, die in der Wortliste stehen („Zucchini“). Das Tool ersetzt sie nicht. Es zeigt sie in der Frage „Diese Wörter bleiben stehen. Ist ein Name dabei?“.
     - **weglassen** (1 528): Wort oder Ort und als Name selten (unter 100 Einträgen), z. B. „Zähler“, „Möhren“, „Fasching“, „Mainz“, „Buecher“.
-  - **Regeln dazu (seit Version 2.13.1):**
+  - **Regeln dazu (seit Version 2.13.1, C2 bis C4 neu in 2.13.2):**
     - **C1 Abkürzungen:** Ein Wort ganz in Großbuchstaben mit höchstens 4 Buchstaben („DIN“, „ISO“, „BAG“) ersetzt dieser Schritt nie. Längere gehen („THIELEMANN“).
-    - **C2 Straßen:** Folgt ein Straßenwort (Straße, Str., Weg, Platz, Gasse, Allee, Ring, Damm, Ufer, Chaussee, Steig, Pfad), bleibt das Wort stehen („Kirchberger Straße 5“). C2 und C3 gelten nur nach einem Leerzeichen, nicht nach Zeilenumbruch oder Tabulator.
-    - **C3 Herkunft:** 138 Wörter auf -er, die von einem anderen großgeschriebenen Wort abgeleitet sein können (meist Orte, auch Nachnamen wie „Zeller“ oder „Hofbauer“), bleiben vor einem großgeschriebenen Wort stehen („Nürnberger Christkindlesmarkt“). Sonst gelten sie als Name („Anwesend: Zeller, Nürnberger“).
-    - **C4 Sammelfrage:** Nicht gezeigt wird ein solches Wort hinter einem Artikel oder Begleiter („der Binder“) und hinter „in“, „nach“, „aus“, „über“, „bis“, „ab“ („nach Bamberg“), in einer abgelehnten Einrichtung und unter einer Ausnahme. Wählst du dort „Name“, wird es überall ersetzt, auch hinter einem Artikel.
+    - **C2 Straßen:** Folgt ein Straßenwort (Straße, Str., Weg, Platz, Gasse, Allee, Ring, Damm, Ufer, Chaussee, Steig, Pfad), bleibt das Wort stehen („Kirchberger Straße 5“). Das Straßenwort zählt nur groß geschrieben oder als „str“: „Heute ist Reisinger weg.“ wird ersetzt. C2 und C3 gelten nur nach einem Leerzeichen, nicht nach Zeilenumbruch oder Tabulator.
+    - **C3 Herkunft:** 138 Wörter auf -er, die von einem anderen großgeschriebenen Wort abgeleitet sein können (meist Orte, auch Nachnamen wie „Zeller“ oder „Hofbauer“), bleiben vor einem großgeschriebenen Wort stehen („Nürnberger Christkindlesmarkt“). Sonst gelten sie als Name („Anwesend: Zeller, Nürnberger“), ebenso im Genitiv („Zellers Mutter“) und vor einem Vornamen („Zeller Anna“).
+    - **C2 und C3, Frage oder nicht:** Steht ein Artikel, Begleiter oder eine Präposition davor (auch mit Eigenschaftswort dazwischen), bleibt das Wort ohne Frage stehen („im Nürnberger Zoo“, „an der Kirchberger Straße“). Sonst steht es in der Sammelfrage („Heute hat Zeller Dienst.“, „Hofbauer Klasse 3b“, „Hat Reisinger Platz im Bus?“).
+    - **C4 Sammelfrage:** Nicht gemerkt wird ein solches Wort direkt hinter einem Artikel oder Begleiter („der Binder“; nicht nach „an“ und nicht nach groß geschriebenem „Ihr…“ wie in „Ihre Rosenberg“) und direkt hinter „in“, „nach“, „aus“, „über“, „bis“, „ab“ („nach Bamberg“), in einer abgelehnten Einrichtung und unter einer Ausnahme. „Direkt“ heißt: genau ein Leerzeichen, kein Wort dazwischen („Das machte Hartung.“ wird gezeigt), kein Zeilenumbruch oder Tabulator. Ist das Wort an einer anderen Stelle gemerkt, zählen alle seine Stellen mit. Wählst du dort „Name“, wird es überall ersetzt, auch hinter einem Artikel.
   - **Grenzen:**
     - Ein Name, dessen Schlüssel auch ein Wort mit Umlaut trifft, steht in der Sammelfrage und wird nicht ersetzt („Hartung“ wegen „Härtung“).
-    - Häufige Nachnamen, die auch Wörter oder Orte sind, stehen in der Sammelfrage („Binder“, „Rosenberg“, „Kühne“, „Wunderlich“, „Hirschfeld“). Hinter einem Artikel oder Ortswort werden sie nicht gezeigt.
+    - Häufige Nachnamen, die auch Wörter oder Orte sind, stehen in der Sammelfrage („Binder“, „Rosenberg“, „Kühne“, „Wunderlich“, „Hirschfeld“). Direkt hinter einem Artikel oder Ortswort wird ein solches Wort nur gezeigt, wenn es im Dokument noch an anderer Stelle gemerkt ist.
     - Seltene solche Namen (unter 100 Einträgen) findet das Tool nicht, wie in 2.12.1.
     - Orte ab 100 Einträgen („Bonn“, „Bamberg“, „Nürnberg“) erscheinen in der Sammelfrage, wenn kein Ortswort davorsteht.
-    - Durch C2 und C3 bleibt auch ein Name stehen, ohne Frage: „Heute hat Zeller Dienst.“, „Hofbauer Klasse 3b“, „Heute ist Reisinger weg.“. Bitte von Hand markieren.
-    - Wörter mit Einstufung „ersetzen“, die doch gewöhnliche Wörter oder Orte sind, bleiben möglich („Mangold“, „Birnbaum“, „Worms“). Dagegen hilft ein Klick oder ein Eintrag bei „Ausnahmen“.
+    - Hinter Artikel, Begleiter oder Präposition bleibt ein Herkunfts- oder Straßenwort ohne Frage stehen („beim Zeller Dienst“ wäre ein Name). Das gilt auch vor einem Vornamen („Termin mit Zeller Anna“: nur „Anna“ wird ersetzt), wenn kleine Wörter auf -e, -en, -er, -es, -em dazwischenstehen („Das machte Zeller Dienst.“), und über Tabulator oder Zeilenumbruch hinweg. Bitte von Hand markieren.
+    - Die Sammelfrage ist seit 2.13.2 etwas länger: Wörter wie „Prüfer“, „Mandel“, „Kegel“ erscheinen, wenn ein Eigenschaftswort davorsteht („Der neue Prüfer“).
+    - Wörter mit Einstufung „ersetzen“, die doch gewöhnliche Wörter oder Orte sind, bleiben möglich („Mangold“, „Birnbaum“, „Worms“, „Der Sieber im Labor“). Dagegen hilft ein Klick oder ein Eintrag bei „Ausnahmen“.
 - **Anreden und Titel:** Herr, Frau, Dr., Prof., Dipl.-Ing., Mr., Mrs., Familie … → das folgende großgeschriebene Wort ist ein Name, auch wenn es in keiner Liste steht. Rollen wie „Kollegin“, „Mandant“, „Sohn“ sind schwächere Hinweise.
 - **Muster:** Vorname Nachname, „Nachname, Vorname“, Initialen („M. Müller“), Bindestrich-Namen, GROSSSCHREIBUNG, Namenszusätze (von, van der, de la, al-, bin, ibn …), typische Endungen (-ović, -ski, -oğlu, -ov/-ova, -enko, -escu, -poulos, -yan, -shvili, -zadeh …), nachgestellte Anreden („Ahmet Bey“).
 - **Endungen:** „Müllers“, „John’s“ werden mit dem Grundnamen erkannt.
@@ -580,12 +582,12 @@ Die Datei muss in einem Browser geöffnet werden (z. B. über „Teilen → in S
 
 ## Version und Prüfsumme
 
-Version **2.13.1**, Stand 2026-12-23 (steht auch im Fußbereich des Tools).
+Version **2.13.2**, Stand 2026-12-23 (steht auch im Fußbereich des Tools).
 
 SHA-256 der `index.html` dieser Version:
 
 ```
-9adf62319d46c558d13c02074528527701ac3709f0ace7c549b5a6d50933fd46
+189494c497db50212365dcdd9b6b68903b523e0b70a5362ea77c079cd65d2c42
 ```
 
 Seit 2.9.0 ist die Datei rund 8 MB groß (vorher 3,7 MB): Sie enthält die gepackte Wortliste für „Diese Wörter bleiben stehen“. Seit 2.12.0 kommt die eingebettete Schrift Inter dazu (rund 0,3 MB, zusammen 8,3 MB bzw. 8,75 Millionen Bytes), seit 2.13.0 die Zusatzliste Namen (rund 0,3 MB, zusammen 8,6 MB bzw. 9,05 Millionen Bytes).
@@ -676,6 +678,8 @@ node build/fetch-gnd.mjs <Ordner außerhalb>  # NICHT Teil des Builds: einmalige
 node tests/korpus2-test.mjs <src-Ordner 2.12.1> [--update]  # Zweiter Messkorpus und Zusatzliste Namen (seit 2.13.0) → tests/KORPUS2-REPORT.md
 node tests/korpus3-test.mjs <src-Ordner 2.12.1> <src-Ordner 2.13.0> [--update]  # Dritter Messkorpus, Einstufungen und Regeln C1 bis C4 (seit 2.13.1) → tests/KORPUS3-REPORT.md
 node tests/einstufung-test.mjs <src-Ordner 2.13.0>  # Jeder Unterschied zu 2.13.0 begründet, Länge der Sammelfrage, Rückbau (seit 2.13.1) → tests/EINSTUFUNG-REPORT.md
+node tests/korpus4-test.mjs <src-Ordner 2.12.1> <src-Ordner 2.13.0> <src-Ordner 2.13.1> [--update]  # Vierter Messkorpus: stille Namen, Beispiele aus den Guardian-Hinweisen (seit 2.13.2) → tests/KORPUS4-REPORT.md
+node tests/vorversion-test.mjs <src-Ordner 2.13.1>  # nichts schwächer als 2.13.1, Länge der Sammelfrage, Rückbau (seit 2.13.2) → tests/VORVERSION-REPORT.md
 node tests/schwaecher-test.mjs <src-Ordner 2.12.1>  # nichts schwächer als die Vorversion, Einrichtungen und Fragen gleich → tests/SCHWAECHER-REPORT.md
 node tests/wortliste-test.mjs <src-Ordner 2.3.4>  # Wortliste „mehrdeutig“ und Wochentag vor Uhrzeit: Einzelprüfungen, Zusammenspiel → tests/WORTLISTE-REPORT.md
 node tests/make-pfade.mjs    # Teile an ungewöhnlicher Stelle (seit 2.4.1): Excel/Word, üblich/ungewöhnlich/Hauptteil, Phase-0-Datei, Gegenprobe (erfunden) → tests/fixtures-pfade/
