@@ -164,13 +164,18 @@ const kl = new Map(gndUse.map((k) => [k, klasse(k)]));
 // abgeleitet von einem großgeschriebenen Wort der Wortliste (Nürnberg -> Nürnberger): vor einem großgeschriebenen Wort Eigenschaftswort, nicht Name
 // Version 2.15.0: Namen, die der Filter „häufige Wörter“ gestrichen hat, mit Einstufung zurückholen (nur ab 100 Datensätzen)
 const compOf = (k) => Math.max(0, ...formsOf(k).map((f) => comp.get(f) || 0));
+const askFirst = new Set(); // Vornamen mit 100 bis 499 Datensätzen: fragen, auch hinter einem Artikel („die Susi“)
 const klCommon = (k) => {
   const v = gndF.has(k) ? (cntF.get(k) || 0) : 0; const n = Math.max(cntF.get(k) || 0, cntL.get(k) || 0);
   if (n < 100) return 'aus';
   const forms = formsOf(k); const low = forms.some((f) => lowSet.has(f)); const er = forms.some((f) => capSet.has(f + 'er') || capSet.has(f + 'erin'));
   const c = compOf(k); const base = klasse(k);
-  // häufiger Vorname, als Wort kaum belegt: ersetzen (Ulrike, Jochen, Carsten); sonst nur fragen
-  if (base === 'auto') return v >= 100 && k.length >= 4 && (c <= 2 || n >= 1000) ? 'auto' : 'frage';
+  // häufiger Vorname, als Wort kaum belegt: ab 500 Datensätzen ersetzen (Ulrike, Jochen, Carsten); sonst nur fragen
+  if (base === 'auto') {
+    const rar = v >= 100 && k.length >= 4 && (c <= 2 || n >= 1000);
+    if (rar && v < 500) askFirst.add(k);
+    return rar && v >= 500 ? 'auto' : 'frage';
+  }
   // großgeschriebenes Wort, als Name deutlich häufiger als in Zusammensetzungen (Bergmann, Gärtner, Kellner): fragen
   if (base === 'frage') return !low && !er && n >= 250 && n / Math.max(c, 1) >= 9 ? 'frage' : 'aus';
   return 'aus';
@@ -201,6 +206,7 @@ export const GND_FIRST = ${JSON.stringify(GF.join('|'))};
 export const GND_LAST = ${JSON.stringify(GL.join('|'))};
 export const GND_ASK = ${JSON.stringify(GA.join('|'))};
 export const GND_HERKUNFT = ${JSON.stringify(GH.join('|'))};
+export const GND_ASK_FIRST = ${JSON.stringify([...askFirst].sort().join('|'))};
 `;
 fs.mkdirSync(path.join(root, 'src/generated'), { recursive: true });
 fs.writeFileSync(path.join(root, 'src/generated/names.js'), out);

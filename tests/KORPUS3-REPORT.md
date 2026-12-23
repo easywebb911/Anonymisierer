@@ -77,7 +77,7 @@
 
 ## Einstufungen
 
-- OK: von 37.201 Schlüsseln: ersetzen 34.577, Sammelfrage 1.096, weglassen 1.528; Herkunft 138; seit 2.15.0 dazu 62 ersetzen, 300 Sammelfrage, Herkunft 1
+- OK: von 37.201 Schlüsseln: ersetzen 34.577, Sammelfrage 1.096, weglassen 1.528; Herkunft 138; seit 2.15.0 dazu 16 ersetzen, 346 Sammelfrage, Herkunft 1
 - OK: jeder Schlüssel hat genau eine Einstufung
 - OK: FIRST Zeichen für Zeichen wie 2.13.0
 - OK: LAST Zeichen für Zeichen wie 2.13.0

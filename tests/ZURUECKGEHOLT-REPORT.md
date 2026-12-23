@@ -2,7 +2,7 @@
 
 Schlüssel (klein, ohne Umlaut-Punkte), die der Filter „häufige Wörter“ bis 2.14.0 gestrichen hat, mit der Zahl der GND-Datensätze. „–“: nicht in der Liste dieser Art.
 
-## Ersetzen (62 Vornamen)
+## Ersetzen (16 Vornamen)
 
 | Schlüssel | Datensätze als Vorname | als Nachname |
 |---|---|---|
@@ -22,54 +22,8 @@ Schlüssel (klein, ohne Umlaut-Punkte), die der Filter „häufige Wörter“ bi
 | steffi | 654 | – |
 | natascha | 557 | – |
 | gaby | 534 | – |
-| vinzenz | 489 | – |
-| burton | 108 | 463 |
-| ning | 440 | 172 |
-| clive | 402 | – |
-| geoff | 396 | – |
-| flemming | 137 | 365 |
-| conny | 361 | – |
-| bing | 360 | 148 |
-| gareth | 307 | – |
-| shan | 295 | 193 |
-| mimi | 293 | – |
-| kati | 286 | – |
-| susi | 258 | – |
-| rich | 136 | 256 |
-| uschi | 242 | – |
-| chuck | 240 | – |
-| hajo | 231 | – |
-| gretel | 220 | – |
-| ragnar | 216 | – |
-| chun | 208 | 169 |
-| wally | 194 | 21 |
-| jonny | 180 | – |
-| seymour | 131 | 180 |
-| yeong | 179 | – |
-| kolja | 176 | – |
-| lazarus | 147 | 174 |
-| cliff | 168 | 40 |
-| sung | 134 | 159 |
-| humphrey | 100 | 152 |
-| mascha | 152 | – |
-| miki | 147 | 57 |
-| nicky | 143 | – |
-| dinah | 142 | – |
-| niki | 141 | – |
-| olli | 139 | – |
-| neville | 134 | 95 |
-| shirin | 132 | – |
-| tilly | 123 | 88 |
-| gaius | 121 | – |
-| kathi | 118 | – |
-| heini | 110 | – |
-| robby | 109 | – |
-| seong | 108 | 47 |
-| gyeong | 104 | – |
-| suzy | 103 | – |
-| mickey | 101 | – |
 
-## Sammelfrage (300)
+## Sammelfrage (346)
 
 | Schlüssel | Datensätze als Vorname | als Nachname |
 |---|---|---|
@@ -134,12 +88,14 @@ Schlüssel (klein, ohne Umlaut-Punkte), die der Filter „häufige Wörter“ bi
 | simons | – | 504 |
 | leitner | – | 493 |
 | ferguson | – | 492 |
+| vinzenz | 489 | – |
 | fraser | 61 | 485 |
 | patterson | – | 481 |
 | greene | – | 480 |
 | pearson | – | 478 |
 | kummer | – | 472 |
 | woods | – | 470 |
+| burton | 108 | 463 |
 | mao | 69 | 461 |
 | pier | 459 | 30 |
 | riedl | – | 455 |
@@ -148,6 +104,7 @@ Schlüssel (klein, ohne Umlaut-Punkte), die der Filter „häufige Wörter“ bi
 | heilmann | – | 446 |
 | rubin | 37 | 443 |
 | goodman | – | 440 |
+| ning | 440 | 172 |
 | fleming | – | 437 |
 | tucker | 22 | 427 |
 | hopkins | – | 422 |
@@ -155,7 +112,9 @@ Schlüssel (klein, ohne Umlaut-Punkte), die der Filter „häufige Wörter“ bi
 | saunders | – | 411 |
 | guan | 28 | 408 |
 | harper | – | 405 |
+| clive | 402 | – |
 | wheeler | – | 400 |
+| geoff | 396 | – |
 | warner | 41 | 395 |
 | benson | 23 | 390 |
 | hanson | – | 389 |
@@ -167,9 +126,12 @@ Schlüssel (klein, ohne Umlaut-Punkte), die der Filter „häufige Wörter“ bi
 | bishop | – | 375 |
 | potter | – | 370 |
 | ram | 366 | 138 |
+| flemming | 137 | 365 |
 | bahr | – | 364 |
 | hawkins | – | 364 |
 | hermes | 53 | 363 |
+| conny | 361 | – |
+| bing | 360 | 148 |
 | booth | – | 355 |
 | bosse | – | 355 |
 | watts | – | 354 |
@@ -198,13 +160,17 @@ Schlüssel (klein, ohne Umlaut-Punkte), die der Filter „häufige Wörter“ bi
 | bates | – | 311 |
 | french | – | 311 |
 | hartl | – | 309 |
+| gareth | 307 | – |
 | sutton | – | 304 |
 | forbes | – | 295 |
+| shan | 295 | 193 |
+| mimi | 293 | – |
 | rhodes | – | 293 |
 | banks | – | 290 |
 | weaver | – | 290 |
 | manning | – | 289 |
 | pratt | – | 287 |
+| kati | 286 | – |
 | bird | – | 283 |
 | kreutzer | – | 283 |
 | mckay | – | 277 |
@@ -224,13 +190,17 @@ Schlüssel (klein, ohne Umlaut-Punkte), die der Filter „häufige Wörter“ bi
 | bowman | – | 263 |
 | wolfe | – | 263 |
 | shu | 260 | 240 |
+| susi | 258 | – |
 | baxter | – | 256 |
+| rich | 136 | 256 |
 | briggs | – | 250 |
 | wick | – | 248 |
 | townsend | – | 247 |
 | bae | – | 244 |
+| uschi | 242 | – |
 | bloom | – | 241 |
 | yates | – | 241 |
+| chuck | 240 | – |
 | love | – | 240 |
 | chin | 28 | 238 |
 | pope | – | 236 |
@@ -238,12 +208,15 @@ Schlüssel (klein, ohne Umlaut-Punkte), die der Filter „häufige Wörter“ bi
 | hogan | – | 235 |
 | owens | – | 232 |
 | skinner | – | 232 |
+| hajo | 231 | – |
 | duffy | – | 229 |
 | savage | – | 228 |
 | grey | – | 227 |
 | jae | 223 | – |
 | silver | – | 223 |
+| gretel | 220 | – |
 | mccormick | – | 218 |
+| ragnar | 216 | – |
 | fry | – | 214 |
 | henne | 129 | 214 |
 | powers | – | 213 |
@@ -251,6 +224,7 @@ Schlüssel (klein, ohne Umlaut-Punkte), die der Filter „häufige Wörter“ bi
 | conway | – | 209 |
 | mel | 209 | – |
 | slater | – | 209 |
+| chun | 208 | 169 |
 | talbot | – | 207 |
 | foley | – | 205 |
 | bush | – | 204 |
@@ -261,6 +235,7 @@ Schlüssel (klein, ohne Umlaut-Punkte), die der Filter „häufige Wörter“ bi
 | north | – | 200 |
 | bacon | – | 197 |
 | kirby | 24 | 194 |
+| wally | 194 | 21 |
 | hodges | – | 189 |
 | summers | – | 187 |
 | knox | – | 186 |
@@ -269,14 +244,20 @@ Schlüssel (klein, ohne Umlaut-Punkte), die der Filter „häufige Wörter“ bi
 | walden | – | 181 |
 | davenport | – | 180 |
 | huck | – | 180 |
+| jonny | 180 | – |
+| seymour | 131 | 180 |
 | caro | 87 | 179 |
+| yeong | 179 | – |
 | ryu | 28 | 177 |
 | english | – | 176 |
+| kolja | 176 | – |
+| lazarus | 147 | 174 |
 | mccoy | – | 172 |
 | sheppard | – | 172 |
 | sweeney | – | 172 |
 | fields | – | 170 |
 | hyde | – | 169 |
+| cliff | 168 | 40 |
 | woo | – | 167 |
 | cobb | – | 165 |
 | egan | – | 165 |
@@ -290,6 +271,7 @@ Schlüssel (klein, ohne Umlaut-Punkte), die der Filter „häufige Wörter“ bi
 | spence | – | 161 |
 | ames | – | 159 |
 | stockl | – | 159 |
+| sung | 134 | 159 |
 | march | – | 158 |
 | hastings | – | 157 |
 | burrows | – | 155 |
@@ -299,11 +281,14 @@ Schlüssel (klein, ohne Umlaut-Punkte), die der Filter „häufige Wörter“ bi
 | wills | – | 153 |
 | cain | – | 152 |
 | good | – | 152 |
+| humphrey | 100 | 152 |
+| mascha | 152 | – |
 | mcgee | – | 152 |
 | sawyer | – | 152 |
 | webber | – | 152 |
 | cha | – | 151 |
 | dash | – | 148 |
+| miki | 147 | 57 |
 | ramsey | – | 146 |
 | draper | – | 145 |
 | gates | – | 145 |
@@ -311,10 +296,14 @@ Schlüssel (klein, ohne Umlaut-Punkte), die der Filter „häufige Wörter“ bi
 | heldt | – | 145 |
 | moody | – | 145 |
 | case | – | 143 |
+| nicky | 143 | – |
 | nixon | – | 143 |
+| dinah | 142 | – |
+| niki | 141 | – |
 | sloan | – | 140 |
 | gale | 41 | 139 |
 | jen | 139 | 24 |
+| olli | 139 | – |
 | meg | 138 | – |
 | burt | 60 | 137 |
 | mayo | – | 137 |
@@ -322,8 +311,10 @@ Schlüssel (klein, ohne Umlaut-Punkte), die der Filter „häufige Wörter“ bi
 | weir | – | 137 |
 | church | – | 135 |
 | greer | – | 134 |
+| neville | 134 | 95 |
 | fitz | – | 132 |
 | schwager | – | 132 |
+| shirin | 132 | – |
 | callahan | – | 131 |
 | underwood | – | 131 |
 | hansi | 130 | – |
@@ -337,10 +328,13 @@ Schlüssel (klein, ohne Umlaut-Punkte), die der Filter „häufige Wörter“ bi
 | thorne | – | 126 |
 | cutler | – | 125 |
 | boone | – | 124 |
+| tilly | 123 | 88 |
 | bourne | – | 121 |
+| gaius | 121 | – |
 | mercer | – | 121 |
 | castle | – | 120 |
 | churchill | – | 119 |
+| kathi | 118 | – |
 | shepard | – | 118 |
 | bullock | – | 117 |
 | sykes | – | 117 |
@@ -353,21 +347,27 @@ Schlüssel (klein, ohne Umlaut-Punkte), die der Filter „häufige Wörter“ bi
 | baek | – | 110 |
 | bedford | – | 110 |
 | duke | 40 | 110 |
+| heini | 110 | – |
+| robby | 109 | – |
 | six | – | 109 |
 | nic | 108 | – |
+| seong | 108 | 47 |
 | dunbar | – | 107 |
 | head | – | 107 |
 | more | – | 107 |
 | compton | – | 106 |
 | bean | – | 104 |
 | dodge | – | 104 |
+| gyeong | 104 | – |
 | langley | – | 104 |
 | pitt | 36 | 104 |
 | whitman | – | 104 |
 | asher | 87 | 103 |
+| suzy | 103 | – |
 | penn | – | 102 |
 | wilkes | – | 102 |
 | devlin | – | 101 |
+| mickey | 101 | – |
 | rivers | – | 101 |
 | ang | 35 | 100 |
 | ash | 42 | 100 |

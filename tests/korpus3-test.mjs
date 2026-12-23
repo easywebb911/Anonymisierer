@@ -96,9 +96,9 @@ const ask = set(N.GND_ASK);
 const her = set(N.GND_HERKUNFT);
 const vorher = set(alt.GND_FIRST + '|' + alt.GND_LAST);
 const weg = [...vorher].filter((k) => !auto.has(k) && !ask.has(k));
-// Version 2.15.0: dazu 362 Schlüssel, die der Filter „häufige Wörter“ gestrichen hatte (62 ersetzen, 300 Sammelfrage, 1 davon Herkunft)
+// Version 2.15.0: dazu 362 Schlüssel, die der Filter „häufige Wörter“ gestrichen hatte (16 ersetzen, 346 Sammelfrage, 1 davon Herkunft)
 const neuA = [...auto].filter((k) => !vorher.has(k)); const neuQ = [...ask].filter((k) => !vorher.has(k));
-check(`von 37.201 Schlüsseln: ersetzen 34.577, Sammelfrage 1.096, weglassen 1.528; Herkunft 138; seit 2.15.0 dazu 62 ersetzen, 300 Sammelfrage, Herkunft 1`, vorher.size === 37201 && auto.size === 34577 + 62 && ask.size === 1096 + 300 && neuA.length === 62 && neuQ.length === 300 && weg.length === 1528 && her.size === 139 && [...her].filter((k) => !vorher.has(k)).join() === 'heiner', `${vorher.size}: ${auto.size}, ${ask.size}, ${weg.length}; ${her.size}`);
+check(`von 37.201 Schlüsseln: ersetzen 34.577, Sammelfrage 1.096, weglassen 1.528; Herkunft 138; seit 2.15.0 dazu 16 ersetzen, 346 Sammelfrage, Herkunft 1`, vorher.size === 37201 && auto.size === 34577 + 16 && ask.size === 1096 + 346 && neuA.length === 16 && neuQ.length === 346 && weg.length === 1528 && her.size === 139 && [...her].filter((k) => !vorher.has(k)).join() === 'heiner', `${vorher.size}: ${auto.size}, ${ask.size}, ${weg.length}; ${her.size}`);
 check('jeder Schlüssel hat genau eine Einstufung', ![...ask].some((k) => auto.has(k)) && [...her].every((k) => auto.has(k)));
 for (const k of ['FIRST', 'LAST', 'AMBIGUOUS', 'STOP', 'STOP_RAW']) check(`${k} Zeichen für Zeichen wie 2.13.0`, alt[k] === N[k]);
 

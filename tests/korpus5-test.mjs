@@ -144,7 +144,7 @@ for (const on of [true, false]) {
 out.push('', '## Namenslisten', '');
 const A = V['2.14.0'].names; const N = V.jetzt.names; const L = (s) => s.split('|');
 for (const k of ['FIRST', 'LAST', 'AMBIGUOUS', 'STOP', 'STOP_RAW', 'GND_LAST']) check(`${k} Zeichen für Zeichen wie 2.14.0`, A[k] === N[k]);
-for (const [k, n] of [['GND_FIRST', 5759], ['GND_LAST', 28880], ['GND_ASK', 1396], ['GND_HERKUNFT', 139]]) {
+for (const [k, n] of [['GND_FIRST', 5713], ['GND_LAST', 28880], ['GND_ASK', 1442], ['GND_HERKUNFT', 139]]) {
   check(`${k}: ${n} Schlüssel`, L(N[k]).length === n, String(L(N[k]).length));
   const now = new Set(L(N[k])); check(`${k}: kein Schlüssel von 2.14.0 fehlt`, L(A[k]).every((x) => now.has(x)));
 }
@@ -155,7 +155,7 @@ const fresh = (k) => { const o = new Set(L(A[k])); return L(N[k]).filter((x) => 
 const max = (k) => Math.max((cnt.get(k) || {}).v || 0, (cnt.get(k) || {}).n || 0);
 const table = (keys) => ['| Schlüssel | Datensätze als Vorname | als Nachname |', '|---|---|---|', ...[...keys].sort((x, y) => max(y) - max(x) || (x < y ? -1 : 1)).map((k) => `| ${k} | ${(cnt.get(k) || {}).v || '–'} | ${(cnt.get(k) || {}).n || '–'} |`)];
 const F = fresh('GND_FIRST'); const Q = fresh('GND_ASK');
-check('zurückgeholt: 62 „ersetzen“, 300 „Sammelfrage“', F.length === 62 && Q.length === 300, `${F.length}, ${Q.length}`);
+check('zurückgeholt: 16 „ersetzen“, 346 „Sammelfrage“', F.length === 16 && Q.length === 346, `${F.length}, ${Q.length}`);
 // gestrichen geblieben: Namen der GND ab 100 Datensätzen, die in keiner Liste des Tools stehen und die der Filter „häufige Wörter“ streicht
 const common = new Set(JSON.parse(fs.readFileSync(path.join(here, '../node_modules/@zxcvbn-ts/language-de/src/commonWords.json'), 'utf8')).map((w) => fold(w)));
 const inTool = new Set(['FIRST', 'LAST', 'STOP', 'GND_FIRST', 'GND_LAST', 'GND_ASK'].flatMap((k) => L(N[k])));
@@ -165,12 +165,12 @@ fs.writeFileSync(path.join(here, 'ZURUECKGEHOLT-REPORT.md'), ['# Zurückgeholte 
 
 // ---------- 5. Regeln einzeln ----------
 // [Text, ersetzt, Sammelfrage, still]; ⇥ Tabulator, ⏎ Umbruch; Ausnahmen als fünfter Eintrag
-out.push('', '## Regeln B1 bis B5', '');
+out.push('', '## Regeln B1 bis B5, Nachtrag N1 bis N4', '');
 for (const on of [true, false]) for (const [t0, rep, askW, still, exc] of [
   // B1 Ben
   ['Ben fehlt seit Montag.', 'Ben', '', ''], ['Bens Mutter ruft an.', 'Bens', '', ''], ['Mia, Ben, Emil', 'Ben', '', ''], ['Sitzplan⇥Ben⇥3b', 'Ben', '', ''], ['Ben⏎Mia', 'Ben', '', ''], ['Yusuf ben Salah und Mia', '', '', ''], ['Ben fehlt.', '', '', 'Ben', ['Ben']], ['Bens Heft', '', '', 'Bens', ['Bens']],
   // B2 Doppelnamen
-  ['Heute fehlt Zeller-Hofbauer.', 'Zeller-Hofbauer', '', ''], ['ZELLER-HOFBAUER fehlt.', 'ZELLER-HOFBAUER', '', ''], ['Heute fehlt Kühne-Binder.', '', 'Kühne,Binder', ''], ['Schubert-Reuter ruft an.', '', 'Schubert,Reuter', ''], ['Heute fehlt Anna-Barbara.', 'Anna-Barbara', '', ''],
+  ['Heute fehlt Zeller-Müller.', 'Zeller-Müller', '', ''], ['Heute fehlt Zeller-Hofbauer.', '', 'Zeller,Hofbauer', ''], ['ZELLER-HOFBAUER fehlt.', '', 'ZELLER,HOFBAUER', ''], ['Heute fehlt Kühne-Binder.', '', 'Kühne,Binder', ''], ['Schubert-Reuter ruft an.', '', 'Schubert,Reuter', ''], ['Heute fehlt Anna-Barbara.', 'Anna-Barbara', '', ''],
   ['Heute kommt Zeller-Hofbauer.', '', '', 'Zeller-Hofbauer', ['Zeller-Hofbauer']], ['Wir lesen über Hans-Sachs-Preis und Nord-Süd-Gefälle.', '', '', 'Nord'],
   // B3 Richter
   ['Heute fehlt Richter.', '', 'Richter', ''], ['Kopie an Richter und Mia', '', 'Richter', ''], ['Der Richter sprach das Urteil.', '', '', 'Richter'], ['Ein Richter entscheidet.', '', '', 'Richter'], ['Wir sprachen mit dem Richter.', '', '', 'Richter'],
@@ -178,6 +178,16 @@ for (const on of [true, false]) for (const [t0, rep, askW, still, exc] of [
   ['Storch kommt später.', '', 'Storch', ''], ['Heute fehlt Hummel.', '', 'Hummel', ''], ['Die Hummel fliegt.', '', '', 'Hummel'], ['Ein Specht klopft.', '', '', 'Specht'],
   // B5 Herkunfts- und Straßenwörter
   ['Termin mit Zeller Anna am Montag.', 'Zeller,Anna', '', ''], ['Das machte Zeller Dienst.', '', 'Zeller', ''], ['Aufsicht am⇥Zeller Klasse 3b', '', 'Zeller', ''], ['Wir sind im Nürnberger Zoo.', '', '', 'Nürnberger'], ['Sie wohnt in der Kirchberger Straße.', '', '', ''],
+  // Nachtrag N1: nur Vornamen ab 500 Datensätzen ersetzen; die übrigen 46 fragen, auch hinter Artikel und Ortswort
+  ['Hänsel und Gretel, Mickey Mouse, Uschi und Kati', '', 'Gretel,Mickey,Uschi,Kati', ''], ['Bing und Google', '', 'Bing', ''], ['Burton Jacken', '', 'Burton', ''], ['Flemming Stiefel', '', 'Flemming', ''], ['Lazarus stand auf.', '', 'Lazarus', ''],
+  ['Die Susi kommt.', '', 'Susi', ''], ['Mit der Mascha reden.', '', 'Mascha', ''], ['Unsere Olli', '', 'Olli', ''], ['Beim Hajo', '', 'Hajo', ''], ['Post aus Uschis Klasse', '', 'Uschis', ''], ['Die Susi kommt.', '', '', 'Susi', ['Susi']], ['Die Storch steht da.', '', '', 'Storch'],
+  // N2 „Ben“ vor einem großgeschriebenen Wort und in „Big Ben“
+  ['Big Ben steht in London.', '', 'Ben', ''], ['Flughafen Ben Gurion', '', 'Ben', ''], ['Restaurant Ben GmbH', '', 'Ben', ''], ['Rechnung von Ben Schubert GmbH am Montag.', '', 'Ben', ''], ['Schülervertreter Ben', 'Ben', '', ''], ['Kindergarten Ben', 'Ben', '', ''], ['Verein Ben hilft e.V.', 'Ben', '', ''], ['Ben kommt morgen.', 'Ben', '', ''], ['Sitzordnung: Ben, Mia', 'Ben,Mia', '', ''], ['Heute kommt Ben Zeller.', 'Zeller', 'Ben', ''],
+  // N3 Doppelname nur aus der Zusatzliste
+  ['Drucker von Hewlett-Packard', '', 'Hewlett,Packard', ''], ['Wir fahren nach Clermont-Ferrand.', '', 'Clermont,Ferrand', ''], ['Schieder-Schwalenberg', '', 'Schieder,Schwalenberg', ''],
+  // N4 Herkunftswort vor Vorname und weiterem Wort: nicht ersetzen, aber zeigen; ohne Artikel oder Präposition davor wie 2.14.0
+  ['im Augsburger Paul Klee Haus', '', 'Augsburger', ''], ['die Regensburger Max Reger Schule', '', 'Regensburger', ''], ['beim Nürnberger Christian Markt', '', 'Nürnberger', ''], ['Das Nürnberger Max Morlock Stadion', '', 'Nürnberger', ''], ['Termin im Nürnberger Albrecht Dürer Haus', '', 'Nürnberger', ''], ['Unser Augsburger Florian Fest', '', 'Augsburger', ''],
+  ['Termin mit Zeller Anna Müller', 'Anna,Müller', 'Zeller', ''], ['An Hofbauer Anna Klasse 3b', 'Anna', 'Hofbauer', ''], ['Heute kommt Zeller Anna Klasse 3b', 'Zeller,Anna', '', ''], ['Anruf von Hofbauer Lisa.', 'Hofbauer,Lisa', '', ''], ['Zeller Anna, Klasse 3b', 'Zeller,Anna', '', ''],
   // A
   ['Ulrike und Jochen kommen.', 'Ulrike,Jochen', '', ''], ['Heute fehlt Bergmann.', '', 'Bergmann', ''], ['Der Bergmann fuhr in die Grube.', '', '', 'Bergmann'],
 ]) {

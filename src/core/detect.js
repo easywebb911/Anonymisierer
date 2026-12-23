@@ -382,8 +382,14 @@ function gndRule(units, unitToks, unitStarts, covered, tokHit, hits, exceptions,
       };
       const pvW = prevWord(toks, k, gap);
       // Version 2.15.0: „Ben“ allein (großgeschrieben, kein Namensteil wie in „Ali Ben Salah“, das deckt schon eine frühere Regel)
-      if ((tk.t === 'Ben' || tk.t === 'Bens') && !exceptions.has('ben') && !exceptions.has(fold(tk.t))) { person('ben', tk.t === 'Bens' ? 's' : ''); return; }
-      // Version 2.15.0: Doppelname mit Bindestrich aus genau zwei Namen („Zeller-Hofbauer“ ersetzen; ist ein Teil mehrdeutig oder
+      if ((tk.t === 'Ben' || tk.t === 'Bens') && !exceptions.has('ben') && !exceptions.has(fold(tk.t))) {
+        // vor einem großgeschriebenen Wort („Ben Gurion“, „Ben Schubert GmbH“) und in „Big Ben“ nur für die Sammelfrage merken.
+        // Ein großgeschriebenes Wort davor zählt sonst nicht („Schülervertreter Ben“, „Klassensprecher Ben“).
+        const nxB = nextWord(toks, k, gap);
+        if ((tk.t === 'Ben' && nxB && nxB.cap) || (pvW && pvW.t === 'Big')) askSpans.push({ s: tk.s, e: tk.e, key: 'ben' }); else person('ben', tk.t === 'Bens' ? 's' : '');
+        return;
+      }
+      // Version 2.15.0: Doppelname mit Bindestrich aus genau zwei Namen („Zeller-Müller“ ersetzen; ist ein Teil mehrdeutig oder
       // nur ein Wort der Sammelfrage, beide Teile für die Sammelfrage merken: „Kühne-Binder“). Steht das ganze Wort schon in der
       // Zusatzliste („Anna-Barbara“) oder passt die Regel nicht, geht es weiter wie bisher.
       if (/[-‐‑]/.test(tk.t) && !exceptions.has(fold(tk.t)) && !gndKey(tk.t)) {
@@ -392,7 +398,9 @@ function gndRule(units, unitToks, unitStarts, covered, tokHit, hits, exceptions,
         const kinds = parts.length === 2 ? parts.map((p) => doubleKind(p, tk, exceptions)) : [null];
         if (kinds.every(Boolean) && parts.some((p) => lex.inGnd(fold(p.t)) || lex.inGndAsk(fold(p.t)))) {
           // hat der Nutzer einen Teil als Name markiert, wird das ganze Wort ersetzt (sonst bliebe sein „Name“ ohne Wirkung)
-          if (kinds.every((x) => x === 'name') || parts.some((p) => marked.has(fold(p.t)))) person(fold(tk.t));
+          // von selbst ersetzen nur, wenn ein Teil in den bisherigen Namenslisten steht („Zeller-Müller“); zwei Teile nur aus der
+          // Zusatzliste („Zeller-Hofbauer“, aber auch „Hewlett-Packard“) werden für die Sammelfrage gemerkt
+          if (parts.some((p) => marked.has(fold(p.t))) || (kinds.every((x) => x === 'name') && parts.some((p) => lex.inLists(fold(p.t))))) person(fold(tk.t));
           else for (const p of parts) askSpans.push({ s: p.s, e: p.e, key: fold(p.t) });
           return;
         }
@@ -418,15 +426,21 @@ function gndRule(units, unitToks, unitStarts, covered, tokHit, hits, exceptions,
       if (street || herkunft) {
         // Version 2.15.0: zuerst der Vorname danach („Termin mit Zeller Anna“ ersetzen wie ohne Regel); still nur, wenn Artikel,
         // Begleiter oder Präposition DIREKT davor steht („im Nürnberger Zoo“), sonst für die Sammelfrage merken
-        const firstNext = !street && lex.isFirst(fold(nx.t)) && !lex.isAmbiguous(fold(nx.t));
+        // Ersetzen nur, wenn nach dem Vornamen kein weiteres großgeschriebenes Wort folgt („im Augsburger Paul Klee Haus“ nicht ersetzen);
+        // ohne Artikel, Begleiter oder Präposition davor wie in 2.14.0 immer („Heute kommt Zeller Anna Klasse 3b“)
+        const nx2 = nextWord(toks, k + 1, gap);
+        const vorname = !street && lex.isFirst(fold(nx.t)) && !lex.isAmbiguous(fold(nx.t));
+        const firstNext = vorname && (!(nx2 && nx2.cap) || !nounContext(toks, k, true));
         if (!firstNext) {
-          if (pvW && !/^Ihr/.test(pvW.t) && (lex.DETERMINERS.has(fold(pvW.t)) || lex.PREPOSITIONS.has(fold(pvW.t)))) return;
+          // vor einem Vornamen nie still, es kann ein Name sein („Termin mit Zeller Anna Müller“)
+          if (!vorname && pvW && !/^Ihr/.test(pvW.t) && (lex.DETERMINERS.has(fold(pvW.t)) || lex.PREPOSITIONS.has(fold(pvW.t)))) return;
           askSpans.push({ s: tk.s, e: tk.e, key: g.key }); return;
         }
       }
       if (ask) {
         const pv = prevWord(toks, k, gap);
-        if (articleBefore(toks, k, gap) || (pv && PLACE_PREP.has(fold(pv.t)))) return;
+        // Vornamen mit 100 bis 499 Datensätzen auch hinter Artikel und Ortswort zeigen („Die Susi kommt.“)
+        if (!lex.isGndAskFirst(g.key) && (articleBefore(toks, k, gap) || (pv && PLACE_PREP.has(fold(pv.t))))) return;
         askSpans.push({ s: tk.s, e: tk.e, key: g.key });
         return;
       }

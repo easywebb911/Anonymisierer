@@ -10,8 +10,8 @@
     },
     "jetzt": {
       "namenswoerter": 52,
-      "ersetzt": 27,
-      "sammelfrage": 25,
+      "ersetzt": 26,
+      "sammelfrage": 26,
       "still": 0,
       "fehltreffer": 4,
       "andere_in_sammelfrage": 19
@@ -28,8 +28,8 @@
     },
     "jetzt": {
       "namenswoerter": 52,
-      "ersetzt": 27,
-      "sammelfrage": 25,
+      "ersetzt": 26,
+      "sammelfrage": 26,
       "still": 0,
       "fehltreffer": 0,
       "andere_in_sammelfrage": 19
@@ -54,12 +54,12 @@
   ],
   "alltag_an": {
     "fehltreffer": [
-      "Ben",
       "Butcher",
       "Böttcher"
     ],
     "neu": [
       "Kellner",
+      "Ben",
       "Carpenter",
       "Singer",
       "Storch",
@@ -77,12 +77,12 @@
   },
   "alltag_aus": {
     "fehltreffer": [
-      "Ben",
       "Butcher",
       "Böttcher"
     ],
     "neu": [
       "Kellner",
+      "Ben",
       "Carpenter",
       "Singer",
       "Storch",

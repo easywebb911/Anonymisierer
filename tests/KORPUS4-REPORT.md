@@ -83,13 +83,14 @@
 
 - OK: AMBIGUOUS Zeichen für Zeichen wie 2.13.1
 - OK: FIRST Zeichen für Zeichen wie 2.13.1
-- OK: GND_ASK wie 2.13.1, dazu 300 Schlüssel (2.15.0)
-- OK: GND_FIRST wie 2.13.1, dazu 62 Schlüssel (2.15.0)
+- OK: GND_ASK wie 2.13.1, dazu 346 Schlüssel (2.15.0)
+- OK: GND_FIRST wie 2.13.1, dazu 16 Schlüssel (2.15.0)
 - OK: GND_HERKUNFT wie 2.13.1, dazu 1 Schlüssel (2.15.0)
 - OK: GND_LAST Zeichen für Zeichen wie 2.13.1
 - OK: LAST Zeichen für Zeichen wie 2.13.1
 - OK: STOP Zeichen für Zeichen wie 2.13.1
 - OK: STOP_RAW Zeichen für Zeichen wie 2.13.1
+- OK: GND_ASK_FIRST (neu in 2.15.0): 46 Schlüssel, alle in GND_ASK
 
 ## Einzelfälle
 
@@ -172,4 +173,4 @@
 - OK: Zahl der Stellen: Binder 3, Binders 1, Rosenberg 1 (an)
 - OK: Zahl der Stellen: Binder 3, Binders 1, Rosenberg 1 (aus)
 
-**Ergebnis: bestanden** (105/105)
+**Ergebnis: bestanden** (106/106)

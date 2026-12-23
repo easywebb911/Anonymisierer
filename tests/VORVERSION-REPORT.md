@@ -55,14 +55,14 @@ Neu in der Sammelfrage (Zahl = Texte): –
 
 | „Unsichere Treffer“ | Modus | ersetzte Wörter 2.14.0 | jetzt | Sammelfrage 2.14.0 (Wörter) | jetzt |
 |---|---|---|---|---|---|
-| an | person | 11 | 32 | 7 | 43 |
-| an | reversible | 11 | 32 | 7 | 43 |
-| aus | person | 6 | 27 | 7 | 43 |
-| aus | reversible | 6 | 27 | 7 | 43 |
+| an | person | 11 | 31 | 7 | 44 |
+| an | reversible | 11 | 31 | 7 | 44 |
+| aus | person | 6 | 26 | 7 | 44 |
+| aus | reversible | 6 | 26 | 7 | 44 |
 
-Neu ersetzt (an, „Person A“): Ulrike 1, Jochen 1, Carsten 1, Jutta 1, Heiko 1, Britta 1, Frauke 1, Gernot 1, Hilde 1, Heiner 1, Constanze 1, Roswitha 1, Steffi 1, Natascha 1, Ben 3, Bens 1, Zeller-Hofbauer 1, Zeller 1, Hofbauer 1
+Neu ersetzt (an, „Person A“): Ulrike 1, Jochen 1, Carsten 1, Jutta 1, Heiko 1, Britta 1, Frauke 1, Gernot 1, Hilde 1, Heiner 1, Constanze 1, Roswitha 1, Steffi 1, Natascha 1, Ben 3, Bens 1, Zeller 1, Hofbauer 1
 
-Neu in der Sammelfrage (Zahl = Texte): Schubert 2, Bergmann 1, Reuter 2, Lechner 1, Kruse 1, Haller 1, Faber 1, Richter 1, Storch 2, Hummel 1, Specht 1, Kühne 1, Binder 1, Zeller 1, Gärtner 2, Kellner 2, Körner 3, Römer 2, Koller 1, Goldberg 1, Bernstein 2, Holland 1, Springer 1, Rabe 1, Singer 1, Kirsch 1, Nickel 1
+Neu in der Sammelfrage (Zahl = Texte): Schubert 2, Bergmann 1, Reuter 2, Lechner 1, Kruse 1, Haller 1, Faber 1, Richter 1, Storch 2, Hummel 1, Specht 1, Kühne 1, Binder 1, Zeller 1, Hofbauer 1, Gärtner 2, Kellner 2, Körner 3, Römer 2, Koller 1, Goldberg 1, Bernstein 2, Holland 1, Springer 1, Rabe 1, Singer 1, Kirsch 1, Nickel 1
 
 - OK: Korpus 5: jedes Wort, das 2.14.0 ersetzt, ist ersetzt
 - OK: Korpus 5: kein Wort der Sammelfrage geht verloren

@@ -98,9 +98,10 @@ for (const [sw, x] of Object.entries(M)) {
 // ---------- 2. Listen ----------
 out.push('', '## Namenslisten', '');
 // Version 2.15.0 ergänzt drei Listen (Namen, die der Filter „häufige Wörter“ gestrichen hatte); kein Schlüssel fällt weg
-const PLUS = { GND_FIRST: 62, GND_ASK: 300, GND_HERKUNFT: 1 };
+const PLUS = { GND_FIRST: 16, GND_ASK: 346, GND_HERKUNFT: 1 };
 for (const k of new Set([...Object.keys(V['2.13.1'].names), ...Object.keys(V.jetzt.names)])) {
   const a = V['2.13.1'].names[k]; const n = V.jetzt.names[k];
+  if (k === 'GND_ASK_FIRST') { const ask = new Set(V.jetzt.names.GND_ASK.split('|')); check('GND_ASK_FIRST (neu in 2.15.0): 46 Schlüssel, alle in GND_ASK', n.split('|').length === 46 && n.split('|').every((x) => ask.has(x))); continue; }
   if (!PLUS[k]) { check(`${k} Zeichen für Zeichen wie 2.13.1`, a !== undefined && a === n); continue; }
   const now = new Set((n || '').split('|')); const was = (a || '').split('|');
   check(`${k} wie 2.13.1, dazu ${PLUS[k]} Schlüssel (2.15.0)`, was.every((x) => now.has(x)) && now.size === was.length + PLUS[k], `${was.length} → ${now.size}`);

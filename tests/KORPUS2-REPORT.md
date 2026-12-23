@@ -61,7 +61,7 @@
 - OK: AMBIGUOUS Zeichen für Zeichen wie 2.12.1
 - OK: STOP Zeichen für Zeichen wie 2.12.1
 - OK: STOP_RAW Zeichen für Zeichen wie 2.12.1
-- OK: Zusatzliste (5759 + 28880 Schlüssel) ohne Schlüssel der bisherigen Listen und ohne Doppelte
+- OK: Zusatzliste (5713 + 28880 Schlüssel) ohne Schlüssel der bisherigen Listen und ohne Doppelte
 
 ## Einzelfälle
 
