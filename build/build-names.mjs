@@ -187,6 +187,12 @@ const GH = gndUse.filter((k) => kl.get(k) === 'auto' && formsOf(k).some((f) => f
 const GF = gndUse.filter((k) => kl.get(k) === 'auto' && gndF.has(k));
 const GL = gndUse.filter((k) => kl.get(k) === 'auto' && !gndF.has(k));
 const GA = gndUse.filter((k) => kl.get(k) === 'frage');
+// Version 3.1.0: Nachnamen, die auch ein gewöhnliches Wort sind und sonst in keiner Namensliste stehen („Sturm“, „Hammer“):
+// nur hinter einem Vornamen für die Sammelfrage merken. Ohne Wörter, die hinter einem Vornamen üblich sind („Da hatte Lena Glück“)
+const AFTER_MIN = 250;
+const AFTER_NOT = new Set(['kind', 'gluck', 'grund', 'ende']);
+const inUse = new Set([...first.keys(), ...last.keys(), ...GF, ...GL, ...GA]);
+const GN = [...amb].filter((k) => !inUse.has(k) && !stop.has(k) && !AFTER_NOT.has(k) && [...k].length >= 3 && (cntL.get(k) || 0) >= AFTER_MIN).sort();
 
 const allKeys = [...new Set([...first.keys(), ...last.keys()])].sort();
 const F = allKeys.filter((k) => first.has(k));
@@ -207,9 +213,10 @@ export const GND_LAST = ${JSON.stringify(GL.join('|'))};
 export const GND_ASK = ${JSON.stringify(GA.join('|'))};
 export const GND_HERKUNFT = ${JSON.stringify(GH.join('|'))};
 export const GND_ASK_FIRST = ${JSON.stringify([...askFirst].sort().join('|'))};
+export const GND_AFTER = ${JSON.stringify(GN.join('|'))};
 `;
 fs.mkdirSync(path.join(root, 'src/generated'), { recursive: true });
 fs.writeFileSync(path.join(root, 'src/generated/names.js'), out);
 const report = { vornamen: F.length, nachnamen: L.length, gesamtSchluessel: allKeys.length, mehrdeutigInListen: AMB.length, kurz: SHORT, gnd: { vornamen: GF.length, nachnamen: GL.length, sammelfrage: GA.length, weggelassen: gndUse.length - GF.length - GL.length - GA.length, herkunft: GH.length, haeufigeWoerterVerworfen: gndNew.length - gndUse.length }, locales: stats };
 fs.writeFileSync(path.join(root, 'src/generated/names-report.json'), JSON.stringify(report, null, 1));
-console.log(`Namen: ${F.length} Vornamen-Schlüssel, ${L.length} Nachnamen-Schlüssel, ${AMB.length} mehrdeutig, Zusatzliste GND ${GF.length} + ${GL.length}, Sammelfrage ${GA.length}, weggelassen ${gndUse.length - GF.length - GL.length - GA.length}, Herkunft ${GH.length} (${gndNew.length - gndUse.length} häufige Wörter verworfen), Datei ${(out.length / 1024).toFixed(0)} KB`);
+console.log(`Namen: ${F.length} Vornamen-Schlüssel, ${L.length} Nachnamen-Schlüssel, ${AMB.length} mehrdeutig, Zusatzliste GND ${GF.length} + ${GL.length}, Sammelfrage ${GA.length}, hinter Vornamen ${GN.length}, weggelassen ${gndUse.length - GF.length - GL.length - GA.length}, Herkunft ${GH.length} (${gndNew.length - gndUse.length} häufige Wörter verworfen), Datei ${(out.length / 1024).toFixed(0)} KB`);

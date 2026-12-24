@@ -237,7 +237,7 @@ Bevor gespeichert wird, zeigt das Tool **eine kurze Liste** mit Wörtern, die **
 - Gelesen werden alle Textteile, die das Tool liest: Text, Kopf- und Fußzeilen, Fußnoten, Kommentare, Zellen, Blattnamen, Bildbeschreibungen, PDF-Text.
 - Jedes Wort steht einmal da, mit der Zahl seiner Stellen, in der Reihenfolge des ersten Vorkommens.
 
-**Was die Liste nicht zeigt:** Namen, die auch gewöhnliche Wörter sind oder in der Wortliste stehen (z. B. „Schuster“, „Regenbogen“, „Adler“). Sie bleiben Sache der Prüfung im Text (Ausnahme: siehe oben, seit 2.13.1). Kleingeschriebene Wörter und Wörter mit 1 oder 2 Buchstaben kommen nie in die Liste. Eine klein geschriebene Stelle („zeller-Müller“) zählt deshalb auch bei einem Wort der Liste nicht mit.
+**Was die Liste nicht zeigt:** Namen, die auch gewöhnliche Wörter sind oder in der Wortliste stehen (z. B. „Schuster“, „Regenbogen“, „Adler“). Sie bleiben Sache der Prüfung im Text (Ausnahmen: siehe oben, seit 2.13.1, und direkt hinter einem Vornamen, seit 3.1.0). Kleingeschriebene Wörter und Wörter mit 1 oder 2 Buchstaben kommen nie in die Liste. Eine klein geschriebene Stelle („zeller-Müller“) zählt deshalb auch bei einem Wort der Liste nicht mit.
 
 **Die Frage** ist immer die **letzte Frage** in der Fragekarte und zählt im Zähler mit. Gibt es keine solchen Wörter, gibt es auch keine Frage.
 - Text: **„Diese Wörter bleiben stehen. Ist ein Name dabei?“**, darunter die Wörter (ab 40 Wörtern rollt die Liste; es gibt kein „alle übernehmen“).
@@ -382,7 +382,7 @@ gescannte PDFs ohne Textebene („PDF enthält keinen Text, evtl. gescannt“), 
     - **Sammelfrage** (1 096): Wort oder Ort **und** häufiger Name (ab 100 Einträgen), z. B. „Binder“, „Rosenberg“, „Kühne“, „Bamberg“; dazu seltene Nachnamen, die in der Wortliste stehen („Zucchini“). Das Tool ersetzt sie nicht. Es zeigt sie in der Frage „Diese Wörter bleiben stehen. Ist ein Name dabei?“.
     - **weglassen** (1 528): Wort oder Ort und als Name selten (unter 100 Einträgen), z. B. „Zähler“, „Möhren“, „Fasching“, „Mainz“, „Buecher“.
     - **Zurückgeholt (seit Version 2.15.0):** Der Filter „häufige deutsche Wörter“ hatte beim Bau 2 127 Schlüssel gestrichen, darunter sehr häufige Namen („Ulrike“, „Schubert“). Ab 100 Einträgen stuft der Bau sie jetzt strenger ein: **16 Vornamen ersetzen** (ab 500 Einträgen, mindestens 4 Buchstaben, höchstens 2 Zusammensetzungen oder ab 1 000 Einträgen: „Ulrike“, „Jochen“, „Carsten“, „Britta“), **346 Sammelfrage** (46 seltenere Vornamen wie „Uschi“, „Susi“, „Bing“; „Schubert“, „Reuter“, „Lechner“, „Kruse“; dazu großgeschriebene Wörter, die als Name ab 250 Einträgen haben und in wenigen Zusammensetzungen vorkommen: „Bergmann“, „Gärtner“, „Kellner“). 1 765 bleiben gestrichen. Alle Namen mit Zahl der Einträge: `tests/ZURUECKGEHOLT-REPORT.md`.
-    - **Soll-Zahlen im Tool (2.15.0):** 5 713 Vornamen und 28 880 Nachnamen ersetzen, 1 442 Sammelfrage, 139 Herkunftswörter.
+    - **Soll-Zahlen im Tool (2.15.0):** 5 713 Vornamen und 28 880 Nachnamen ersetzen, 1 442 Sammelfrage, 139 Herkunftswörter; dazu seit 3.1.0 73 Nachnamen, die nur hinter einem Vornamen gefragt werden.
   - **Regeln dazu (seit Version 2.13.1, C2 bis C4 neu in 2.13.2):**
     - **C1 Abkürzungen:** Ein Wort ganz in Großbuchstaben mit höchstens 4 Buchstaben („DIN“, „ISO“, „BAG“) ersetzt dieser Schritt nie. Längere gehen („THIELEMANN“).
     - **C2 Straßen:** Folgt ein Straßenwort (Straße, Str., Weg, Platz, Gasse, Allee, Ring, Damm, Ufer, Chaussee, Steig, Pfad), bleibt das Wort stehen („Kirchberger Straße 5“). Das Straßenwort zählt nur groß geschrieben oder als „str“: „Heute ist Reisinger weg.“ wird ersetzt. C2 und C3 gelten nur nach einem Leerzeichen, nicht nach Zeilenumbruch oder Tabulator.
@@ -395,8 +395,9 @@ gescannte PDFs ohne Textebene („PDF enthält keinen Text, evtl. gescannt“), 
     - **Richter** steht in der Sammelfrage, wenn davor kein Artikel oder Ortswort und danach kein großgeschriebenes Wort steht („Heute fehlt Richter.“). „Der Richter“ und „Richter Meier“ bleiben wie bisher.
     - **Mehrdeutige Wörter der Sammelfrage** wie „Storch“, „Hummel“, „Specht“ werden gezeigt, wenn sie ohne Artikel stehen.
     - **Herkunfts- und Straßenwörter:** siehe C2 und C3.
+    - **Nachname hinter einem Vornamen (seit Version 3.1.0):** Steht direkt hinter einem Vornamen, den das Tool als Person erkennt, einer von 73 Nachnamen, die auch gewöhnliche Wörter sind („Frau Wiebke Sturm“, „Hans Hammer“, „Wiebke-Marie Frost“), kommt er in die Sammelfrage, auch wenn der Vorname nur ein unsicherer Treffer ist. Das Tool ersetzt ihn nie von selbst; „Name“ wirkt wie sonst. Grenzen: Nachnamen unter 250 Einträgen („Wald“, „Lamm“) fehlen, ebenso „Glück“, „Grund“, „Ende“ und „Kind“, weil sie hinter einem Vornamen übliche Wörter sind („Da hatte Lena Glück“). Für den Genitiv gilt die Regel nicht. Ohne Frage bleibt der Nachname auch hinter einem Vornamen, der nicht in den Vornamenlisten steht oder nur gefragt wird („Susi Sturm“), nach einem Zeilenumbruch oder Tabulator und in „Sturm, Wiebke“. Weitere Grenzen: (1) Endet der Vorname selbst auf -s, gilt er oft als Genitiv, und die Frage bleibt aus („Annelies Sturm“, „Claudius Sturm“; nicht „Hans“, „Klaus“, „Thomas“). (2) Kurze Vornamen ganz in Großbuchstaben ohne Anrede werden weder ersetzt noch gefragt, der Nachname dahinter auch nicht („HANS STURM“). (3) Antwortest du beim Vornamen „Nein“, verschwindet die Frage nach dem Nachnamen meist, wenn „Unsichere Treffer“ an ist; ist es aus, bleibt sie. (4) Auch wenn du „Susi“ als Name bestätigst, wird „Sturm“ dahinter nicht gefragt. (5) Monatsnamen, die auch Vornamen sind, zählen mit: „Im Mai Sturm und Regen“ fragt „Sturm“. Auch gewöhnliche Wörter können so in die Frage kommen („Lena Gold gewonnen“, „Rose Gold“).
   - **Grenzen:**
-    - Häufige Nachnamen, die kleingeschriebene Wörter sind oder in vielen Zusammensetzungen vorkommen, bleiben ohne Frage stehen: Adler, Fröhlich, Sturm, Reich, Wild, Held, Glaser, Baum, Freund, Kurz, Rauch, Herbst, Kiefer, Link; ebenso der Vorname Reiner. Mit Anrede („Frau Adler“) werden sie erkannt, außer „Freund“ („Herr Freund“ bleibt stehen, wie bisher). „Richters“ (Genitiv) bleibt ohne Frage stehen.
+    - Häufige Nachnamen, die kleingeschriebene Wörter sind oder in vielen Zusammensetzungen vorkommen, bleiben ohne Frage stehen: Adler, Fröhlich, Sturm, Reich, Wild, Held, Glaser, Baum, Freund, Kurz, Rauch, Herbst, Kiefer, Link; ebenso der Vorname Reiner. Direkt hinter einer Anrede („Frau Adler“) werden sie erkannt, außer „Freund“ („Herr Freund“ bleibt stehen, wie bisher). Steht ein Vorname aus den Vornamenlisten direkt davor („Frau Wiebke Sturm“), kommen sie seit 3.1.0 in die Sammelfrage (siehe „Nachname hinter einem Vornamen“), außer „Freund“. „Richters“ (Genitiv) bleibt ohne Frage stehen.
     - Wörter wie Gärtner, Kellner, Körner, Römer, Bernstein, Holland, Springer, Rabe, Singer erscheinen in der Sammelfrage, wenn sie ohne Artikel stehen.
     - Die 46 Vornamen der Sammelfrage sind zum Teil auch Marken, Figuren oder Wörter anderer Sprachen („Bing“, „Burton“, „Mickey“, „Gretel“, „Rich“). Sie werden gefragt, nicht ersetzt.
     - Ein Herkunftswort vor Vorname und weiterem Namen erscheint in der Sammelfrage, auch wenn es ein Ort ist („im Augsburger Paul Klee Haus“).
@@ -608,12 +609,12 @@ Die Datei muss in einem Browser geöffnet werden (z. B. über „Teilen → in S
 
 ## Version und Prüfsumme
 
-Version **3.0.0**, Stand 2026-12-24 (steht auch im Fußbereich des Tools).
+Version **3.1.0**, Stand 2026-12-24 (steht auch im Fußbereich des Tools).
 
 SHA-256 der `index.html` dieser Version:
 
 ```
-45170d961c213e410612891589f167faf814a7da8e44199008c8e72b17c6a53a
+526bbe625730100dbf2f17af4ee296bbf6435fb8ca9983736d143863c438e407
 ```
 
 Seit 2.9.0 ist die Datei rund 8 MB groß (vorher 3,7 MB): Sie enthält die gepackte Wortliste für „Diese Wörter bleiben stehen“. Seit 2.12.0 kommt die eingebettete Schrift Inter dazu (rund 0,3 MB, zusammen 8,3 MB bzw. 8,75 Millionen Bytes), seit 2.13.0 die Zusatzliste Namen (rund 0,3 MB, zusammen 8,6 MB bzw. 9,05 Millionen Bytes).
@@ -711,6 +712,7 @@ node tests/korpus5-test.mjs <src-Ordner 2.14.0> [--update]  # Fünfter Messkorpu
 node tests/doppel-test.mjs <src-Ordner 2.15.0> <index.html-2.15.0>  # Doppelnamen mit Ausnahme bei einem Teil, ohne Ausnahmen gleich wie 2.15.0, Klickfolgen, Rückbau (seit 2.15.1) → tests/DOPPEL-REPORT.md
 node tests/stellen-test.mjs <src-Ordner 2.15.1> <index.html-2.15.1>  # Sammelfrage wieder offen, wenn eine Stelle dazukommt; geht nicht ohne Grund auf; zufällige Klickfolgen (seit 2.15.2) → tests/STELLEN-REPORT.md
 node tests/neu-test.mjs <src-Ordner 2.15.2> <index.html-2.15.2>  # Sammelfrage zeigt, welche Stelle neu ist: Hinweis, Marke, Klickziel, lange Liste, zufällige Klickfolgen (seit 3.0.0) → tests/NEU-REPORT.md
+node tests/nachname-test.mjs <src-Ordner 3.0.0> <index.html-3.0.0>  # Nachname hinter einem Vornamen: Prüfbank, Einzelfälle, Testtexte gegen 3.0.0, Oberfläche und Rückbau (seit 3.1.0) → tests/NACHNAME-REPORT.md
 node tests/vorversion-test.mjs <src-Ordner 2.14.0>  # nichts schwächer als 2.14.0, Länge der Sammelfrage, Rückbau (seit 2.13.2) → tests/VORVERSION-REPORT.md
 node tests/schwaecher-test.mjs <src-Ordner 2.12.1>  # nichts schwächer als die Vorversion, Einrichtungen und Fragen gleich → tests/SCHWAECHER-REPORT.md
 node tests/wortliste-test.mjs <src-Ordner 2.3.4>  # Wortliste „mehrdeutig“ und Wochentag vor Uhrzeit: Einzelprüfungen, Zusammenspiel → tests/WORTLISTE-REPORT.md

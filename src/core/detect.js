@@ -354,6 +354,16 @@ function doubleKind(p, tk, exceptions) {
   return lex.isAmbiguous(f) || lex.inGndAsk(f) ? 'ask' : 'name';
 }
 const NO_EXC = new Set();
+// Version 3.1.0: Nachname, der auch ein gewöhnliches Wort ist, direkt hinter einem Vornamen („Frau Wiebke Sturm“). Liefert den
+// Personen-Treffer davor (das Wort davor ist sein letztes Wort, ohne abgetrenntes Genitiv-s, und das ganze Wort
+// oder jeder seiner Teile ist ein Vorname: „Hans“, „Heide-Marie“, „Wiebke-Marie“) oder null
+function firstBefore(toks, k, gap, ui, hits, exceptions) {
+  const key = fold(toks[k].t);
+  if (!lex.inGndAfter(key) || exceptions.has(key) || lex.isStopWord(toks[k].t) || lex.isTitle(key) || isCalendarWord(toks, k)) return null;
+  const pv = prevWord(toks, k, gap);
+  if (!pv || !(lex.isAnyFirst(fold(pv.t)) || pv.t.split(/[-‐‑]/).every((x) => lex.isAnyFirst(fold(x))))) return null;
+  return hits.find((h) => h.type === 'person' && h.unit === ui && h.e === pv.e && !h.suffix) || null;
+}
 const PLACE_PREP = new Set(['in', 'nach', 'aus', 'uber', 'bis', 'ab']); // Ortswörter, nur für die Sammelfrage
 // Liefert die Stellen für die Sammelfrage: Wörter aus GND_ASK (Wort oder Ort und zugleich häufiger Name) und seit 2.13.2 auch
 // Wörter vor einem Straßenwort (C2) und Herkunftswörter (C3), die ohne Artikel, Begleiter oder Präposition davor stehen bleiben
@@ -374,6 +384,9 @@ function gndRule(units, unitToks, unitStarts, covered, tokHit, hits, exceptions,
     const gap = (a, b) => u.text.slice(a - unitStarts[ui], b - unitStarts[ui]);
     toks.forEach((tk, k) => {
       if (!tk.word || !tk.cap || covered[ui][k]) return;
+      // Version 3.1.0: nur für die Sammelfrage merken; gilt, solange die Person davor nicht abgewählt ist (after, siehe restWords)
+      const after = firstBefore(toks, k, gap, ui, hits, exceptions);
+      if (after) { askSpans.push({ s: tk.s, e: tk.e, key: fold(tk.t), after }); return; }
       if (shortCaps(tk)) return;
       if (refused.some(([a, b]) => tk.s < b && tk.e > a)) return;
       const person = (key, suffix = '') => {

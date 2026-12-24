@@ -88,7 +88,9 @@ export function restWords(units, result, exceptions, known) {
   const exc = new Set();
   // wie die Erkennung: nur ein ganzer Eintrag zählt (eine Ausnahme „Haus Wenzelhof“ blendet „Wenzelhof“ allein nicht aus)
   for (const e of exceptions || []) exc.add(fold(String(e).trim().normalize('NFC')));
-  const asks = new Set((result.gndAsk || []).map((x) => `${x.s}:${x.e}`));
+  // Version 3.1.0: after = Person direkt davor; das Wort zählt nicht mehr, wenn der Nutzer sie abwählt. Ein unsicherer
+  // Treffer, der von selbst aus ist („Hans“ bei „Unsichere Treffer“ aus), zählt mit
+  const asks = new Set((result.gndAsk || []).filter((x) => !x.after || x.after.on || x.after.defaultOff).map((x) => `${x.s}:${x.e}`));
   const onBy = new Map();
   for (const x of result.hits) {
     if (!x.on) continue;

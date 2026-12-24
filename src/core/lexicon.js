@@ -1,5 +1,5 @@
 // Nachschlagen in den eingebetteten Namenslisten.
-import { FIRST, LAST, AMBIGUOUS, STOP, STOP_RAW, GND_FIRST, GND_LAST, GND_ASK, GND_HERKUNFT, GND_ASK_FIRST } from '../generated/names.js';
+import { FIRST, LAST, AMBIGUOUS, STOP, STOP_RAW, GND_FIRST, GND_LAST, GND_ASK, GND_HERKUNFT, GND_ASK_FIRST, GND_AFTER } from '../generated/names.js';
 import { fold } from './fold.js';
 
 const F = new Set(FIRST.split('|'));
@@ -11,6 +11,9 @@ const G = new Set([...GND_FIRST.split('|'), ...GND_LAST.split('|')].filter(Boole
 const GA = new Set(GND_ASK.split('|').filter(Boolean));
 const GH = new Set(GND_HERKUNFT.split('|').filter(Boolean));
 const GAF = new Set(GND_ASK_FIRST.split('|').filter(Boolean));
+// Version 3.1.0: Vornamen der Zusatzliste; Nachnamen, die auch ein gewöhnliches Wort sind (nur hinter einem Vornamen gefragt)
+const GF = new Set(GND_FIRST.split('|').filter(Boolean));
+const GN = new Set(GND_AFTER.split('|').filter(Boolean));
 const A = new Set(AMBIGUOUS.split('|'));
 // Version 2.4.0 (Weg a″): Gewöhnliche Wörter, die zugleich in den Namenslisten stehen, zusätzlich als „mehrdeutig“.
 // Von Hand geprüfte, feste Liste (Schlüssel wie fold(): klein, ohne Akzente). Entstehung siehe README; beim Messen
@@ -78,6 +81,9 @@ export function inGndAsk(key) { return GA.has(key); }
 export function isGndHerkunft(key) { return GH.has(key); }
 // Vorname aus der Sammelfrage-Liste, der auch hinter einem Artikel gezeigt wird („die Susi“)
 export function isGndAskFirst(key) { return GAF.has(key); }
+// Vorname der bisherigen Listen (auch mehrdeutig: „Hans“, „Kai“) oder der Zusatzliste
+export function isAnyFirst(key) { return F.has(key) || GF.has(key); }
+export function inGndAfter(key) { return GN.has(key); }
 export function isAmbiguous(key) { return A.has(key); }
 export function isStop(key) { return S.has(key); }
 export function isShaped(key) { return key.length >= 5 && SHAPE.test(key); }
