@@ -17,7 +17,7 @@ import { MODE_REVERSIBLE, buildRestoreKey } from '../core/reversible.js';
 import { parseKeyFile, planRestore, makeRestoreString, findLeftovers, findPlaceholderRests } from '../core/restore.js';
 import { readDocx, writeDocx, buildDocx } from '../formats/docx.js';
 import { readXlsx, writeXlsx } from '../formats/xlsx.js';
-import { collectZipTexts } from '../formats/xmlutil.js';
+import { collectZipTexts, collectOutsideTexts } from '../formats/xmlutil.js';
 import { partIndex } from '../formats/parts.js';
 import { describePart, readKennungProperty } from '../formats/meta.js';
 import { listImages, getImageBytes } from '../formats/images.js';
@@ -25,6 +25,7 @@ import { newKennung, isKennung, kennungFromFileName } from './kennung.js';
 import { readPdf } from '../formats/pdf.js';
 import pako from 'pako';
 import { makeDict, isKnown, restWords } from '../core/restwoerter.js';
+import { candidateWords, probeWord, hiddenWordSet } from '../core/mitersetzt.js';
 
 const MAX_BYTES = 20 * 1024 * 1024;
 const WARN_BYTES = 5 * 1024 * 1024;
@@ -123,6 +124,8 @@ const app = {
   qShown: undefined, // zuletzt gezeigte Frage (zum Rollen nur bei einem Wechsel)
   restSel: null, // Version 2.9.0: gewähltes Wort der Sammelfrage (Schlüssel)
   restSeen: new Map(), // Version 3.0.0: Wort (Schlüssel) -> Stellen, die die Sammelfrage bei „Kein Name dabei“ gezeigt hat
+  docFree: [], // Version 3.2.0: mit ersetzte Wörter, die der Nutzer stehen lässt [{key, word}] – nur für das geladene Dokument, nie in der Merkliste
+  mit: { open: false, seq: 0, sig: null, cands: [], probed: null, busy: null, note: '' }, // Version 3.2.0: Anzeige „mit ersetzte Wörter“
   qNote: false, // Hinweis „Du hast eine Einstellung geändert …“ (bis zur nächsten Antwort)
   inAnswer: false, // während eine Antwort angewendet oder zurückgenommen wird (keine Listen-Regel)
   listSig: undefined, // Stand der Listen bei der letzten Berechnung (Listen-Regel)
@@ -337,7 +340,7 @@ async function applyColumns() {
   if (app.doc.kind === 'xlsx') {
     const nd = await rereadXlsx(app.doc);
     if (seq !== app.colSeq) return; // eine neuere Änderung läuft schon
-    if (nd !== app.doc) app.doc = nd;
+    if (nd !== app.doc) { nd.hidden = app.doc.hidden; app.doc = nd; }
   }
   runAnalysis();
 }
@@ -410,7 +413,8 @@ function focusA2() {
 function runAnalysis() {
   if (!app.doc) return;
   const qBefore = app.result && !app.inAnswer ? new Set(questions().map((q) => q.id)) : null;
-  app.result = analyze(app.doc.units, app.state, { linkTexts: app.doc.linkTexts, valueCells: valueCellsOf(app.doc) });
+  app.result = analyze(app.doc.units, stateNow(), analyzeExtra());
+  if (app.docFree.length) recheckFree();
   // Version 2.6.1 (Entscheidung Easy): Liste geändert (Eigene Namen, Einrichtungen, Ausnahmen) -> Antworten bleiben gültig;
   // ein über „Ja“ bei Dateiangaben übernommener und wieder entfernter Eintrag gilt als „Nein“; Antworten zu Fragen, die
   // dadurch wegfallen, werden verworfen (samt ihrer Wirkung)
@@ -420,7 +424,12 @@ function runAnalysis() {
   changed();
   render();
 }
-function listSig() { return JSON.stringify([app.state.manualTerms, app.state.orgTerms, app.state.exceptions]); }
+function listSig() { return JSON.stringify([app.state.manualTerms, app.state.orgTerms, exceptionsNow()]); }
+function analyzeExtra() { return { linkTexts: app.doc.linkTexts, valueCells: valueCellsOf(app.doc) }; }
+// Version 3.2.0: Ein mit Klick freigegebenes Wort wirkt genau wie ein Eintrag unter „Ausnahmen“, gilt aber nur für das geladene
+// Dokument und steht nicht in der Merkliste. Ohne Klick ist der Stand genau app.state.
+function exceptionsNow() { return app.docFree.length ? [...app.state.exceptions, ...app.docFree.map((w) => w.word)] : app.state.exceptions; }
+function stateNow(words = app.docFree) { return words.length ? { ...app.state, exceptions: [...app.state.exceptions, ...words.map((w) => w.word)] } : app.state; }
 function applyListRule(qBefore) {
   for (const [id, rec] of [...app.answerLog]) {
     if (!rec.meta || !rec.meta.added.length) continue;
@@ -701,8 +710,18 @@ function confirmedEntity(en) {
   return en.manual || app.answers.get('p:' + en.key) === 'ja' || en.hits.some((x) => x.cert === 'sicher' && !x.capsManual);
 }
 function questions() {
+  if (!app.result) return [];
+  const qs = fixedQuestions();
+  // Version 2.9.0: Sammelfrage „Diese Wörter bleiben stehen“ – immer die letzte Frage. Die Kennung enthält die Wörter
+  // und seit Version 2.15.2 alle ihre Stellen: ändert sich die Liste oder kommt eine Stelle dazu (etwa weil eine Ausnahme ein
+  // Doppelwort freigibt), ist die Frage wieder offen. „Kein Name dabei“ gilt nur für die gezeigten Stellen.
+  const rest = restList();
+  if (rest.length) qs.push({ id: restCache.id, kind: 'rest', words: rest });
+  return qs;
+}
+// alle Fragen außer der Sammelfrage
+function fixedQuestions() {
   const r = app.result;
-  if (!r) return [];
   const qs = [];
   // Version 2.8.0: je selbst gefundener Einrichtung EINE Frage für alle Stellen und Schreibweisen
   for (const og of r.orgs.values()) {
@@ -730,11 +749,6 @@ function questions() {
     const taken = (org ? app.state.orgTerms : app.state.manualTerms).some((t) => fold(t) === fold(m.name));
     qs.push({ id: 'm:' + fold(m.name), kind: 'meta', org, name: m.name, where: m.where, taken });
   }
-  // Version 2.9.0: Sammelfrage „Diese Wörter bleiben stehen“ – immer die letzte Frage. Die Kennung enthält die Wörter
-  // und seit Version 2.15.2 alle ihre Stellen: ändert sich die Liste oder kommt eine Stelle dazu (etwa weil eine Ausnahme ein
-  // Doppelwort freigibt), ist die Frage wieder offen. „Kein Name dabei“ gilt nur für die gezeigten Stellen.
-  const rest = restList();
-  if (rest.length) qs.push({ id: restCache.id, kind: 'rest', words: rest });
   return qs;
 }
 // ---------- Version 2.9.0: Wörter, die stehen bleiben (Wortliste all-the-german-words 1.1.0, MIT) ----------
@@ -755,21 +769,21 @@ function getDict() {
   return wordDict;
 }
 const restCache = { doc: null, known: new Map(), sig: null, list: [], id: '' };
+function knownWord(w, frag) {
+  const k = (frag ? '-' : '') + w;
+  let v = restCache.known.get(k);
+  if (v === undefined) { v = isKnown(getDict(), w, frag); restCache.known.set(k, v); }
+  return v;
+}
 function restList() {
   const r = app.result;
   if (!r || !app.doc) return [];
   if (restCache.doc !== app.doc) { restCache.doc = app.doc; restCache.known = new Map(); restCache.sig = null; app.restSeen = new Map(); }
   let bits = '';
   for (const x of r.hits) bits += x.on ? '1' : '0';
-  const sig = JSON.stringify(app.state.exceptions) + '#' + bits;
+  const sig = JSON.stringify(exceptionsNow()) + '#' + bits;
   if (restCache.sig === sig && restCache.result === r) return restCache.list;
-  const known = (w, frag) => {
-    const k = (frag ? '-' : '') + w;
-    let v = restCache.known.get(k);
-    if (v === undefined) { v = isKnown(getDict(), w, frag); restCache.known.set(k, v); }
-    return v;
-  };
-  restCache.list = restWords(app.doc.units, r, app.state.exceptions, known);
+  restCache.list = restWords(app.doc.units, r, exceptionsNow(), knownWord);
   restCache.id = 'r:' + restCache.list.map((w) => w.key + '@' + w.where.join(',')).join('|'); // Kennung der Sammelfrage
   restCache.sig = sig;
   restCache.result = r;
@@ -845,6 +859,122 @@ function restTake(w, act) {
   refreshMarks();
   renderQuestions();
   renderA2Info();
+}
+// ---------- Version 3.2.0: „mit ersetzte Wörter“ ----------
+// Freiwillige Anzeige unter der Fragekarte: gewöhnliche Wörter, die nur wegen eines Vornamens davor mit ersetzt wurden. Sie ist keine
+// Frage, zählt nirgends mit und sperrt nichts. Ein Klick lässt ein Wort stehen (app.docFree). Vorher rechnet das Tool zur Probe mit
+// und ohne Ausnahme (src/core/mitersetzt.js); angeboten wird ein Wort nur, wenn genau die gezeigten Stellen frei werden.
+function mitReset() { app.mit = { open: false, seq: app.mit.seq + 1, sig: null, cands: [], probed: null, busy: null, note: '' }; }
+// Kennungen aller Fragen (ohne Sammelfrage) und ihrer Stellen für ein Ergebnis
+function asksOf(r) {
+  const keep = app.result;
+  app.result = r;
+  try {
+    return JSON.stringify(fixedQuestions().map((q) => [q.id, (q.hits || (q.hit ? [q.hit] : [])).map((x) => x.key), (q.neinHits || []).map((x) => x.key)]));
+  } finally { app.result = keep; }
+}
+function mitCtx(words = app.docFree, result = app.result) {
+  return { units: app.doc.units, state: stateNow(words), extra: analyzeExtra(), result, known: knownWord, asks: asksOf, hidden: app.doc.hidden,
+    metaNames: app.doc.metaNames, linkTexts: app.doc.linkTexts };
+}
+// Nach jeder Neuberechnung: Gilt die Probe für jedes freigegebene Wort noch? Sonst wird es wieder ersetzt (mit Hinweis).
+function recheckFree() {
+  const back = [];
+  // inzwischen von Hand unter „Ausnahmen“ eingetragen: Der Eintrag dort gilt
+  app.docFree = app.docFree.filter((w) => !app.state.exceptions.some((e) => fold(e.trim()) === w.key));
+  // Namen, die der Nutzer selbst ausgeschaltet hat, zählen bei der Probe als ersetzt (sonst sähe seine eigene Wahl wie eine Folge
+  // der Freigabe aus). Ausgeschaltete Einrichtungen (Schlüssel mit „o“) bleiben aus, sie ändern die Erkennung.
+  const own = Object.fromEntries(Object.entries(app.state.overrides).filter(([k, v]) => v || k.startsWith('o')));
+  for (const w of [...app.docFree]) {
+    const others = app.docFree.filter((x) => x !== w);
+    const st = { ...stateNow(others), overrides: own };
+    const ctx = { ...mitCtx(others, analyze(app.doc.units, st, analyzeExtra())), state: st };
+    if (candidateWords(ctx).some((c) => c.key === w.key) && probeWord(ctx, w, { keep: true }).ok) continue;
+    back.push(w.word);
+    app.docFree = others;
+    app.result = analyze(app.doc.units, stateNow(), analyzeExtra());
+  }
+  if (back.length) app.mit.note = `${back.map((w) => `„${w}“`).join(', ')} ${back.length === 1 ? 'wird' : 'werden'} wieder ersetzt, weil sich etwas geändert hat.`;
+}
+function mitSig() { return app.stamp + '#' + app.result.hits.map((x) => (x.on ? '1' : '0')).join(''); }
+function renderMit() {
+  const box = $('#mitbox');
+  if (app.batchBusy) return;
+  const m = app.mit;
+  const hide = () => { box.hidden = true; box.replaceChildren(); };
+  if (!app.doc || !app.result || (needsColumns() && !app.colConfirmed)) { hide(); return; }
+  const sig = mitSig();
+  if (m.sig !== sig) { m.sig = sig; m.seq += 1; m.probed = null; m.busy = null; m.cands = candidateWords(mitCtx()); }
+  const n = m.cands.length;
+  if (!n && !app.docFree.length && !m.note) { hide(); return; }
+  if (m.open && !m.probed && !m.busy) m.busy = probeAll(m.seq);
+  const nf = app.docFree.length;
+  const lead = [n ? `${n} ${n === 1 ? 'normales Wort wurde' : 'normale Wörter wurden'} mit ersetzt.` : '', nf ? `${nf} ${nf === 1 ? 'Wort bleibt' : 'Wörter bleiben'} stehen.` : ''].filter(Boolean).join(' ');
+  const kids = [h('div', { class: 'mitline' }, h('span', { id: 'mit-lead' }, lead), ' ',
+    n || nf ? h('button', { type: 'button', class: 'textlink', id: 'mit-open', 'aria-expanded': String(m.open), 'aria-controls': 'mit-list', onclick: () => { m.open = !m.open; m.show = m.open; renderMit(); $('#mit-open').focus(); } }, m.open ? 'Zuklappen' : 'Ansehen (freiwillig)') : null)];
+  if (m.note) kids.push(h('p', { class: 'hint', id: 'mit-note', role: 'status' }, m.note));
+  if (m.open) {
+    const list = [];
+    if (n && !m.probed) list.push(h('p', { class: 'hint', id: 'mit-busy' }, 'Die Wörter werden geprüft …'));
+    if (m.probed && m.probed.ok.length) {
+      list.push(h('p', { class: 'hint' }, 'Diese Wörter standen hinter einem Vornamen und wurden deshalb mit ersetzt. Ist ein Wort kein Name, kannst du es stehen lassen. Es bleibt dann überall stehen. Das gilt nur für diese Datei.'),
+        h('ul', { class: 'mitwords' }, ...m.probed.ok.map((o) => h('li', { class: 'mitrow', 'data-key': o.key },
+          h('p', { class: 'mitw' }, h('strong', {}, o.word), ` – ${o.places.length} ${o.places.length === 1 ? 'Stelle' : 'Stellen'}`),
+          ...o.places.map((p) => contextOf({ unit: p.unit, s: app.result.unitStarts[p.unit] + p.s, e: app.result.unitStarts[p.unit] + p.e })),
+          h('button', { type: 'button', class: 'secondary small', 'data-mit': 'frei', 'aria-label': `„${o.word}“ ist kein Name, stehen lassen`, onclick: () => mitFree(o) }, 'Kein Name, stehen lassen')))));
+    }
+    if (m.probed && m.probed.no.length) list.push(h('p', { class: 'hint', id: 'mit-no' }, `Nicht angeboten, weil sonst noch mehr stehen bliebe: ${m.probed.no.map((w) => w.word).join(', ')}.`));
+    if (nf) list.push(h('ul', { class: 'mitfree' }, ...app.docFree.map((w) => h('li', { 'data-key': w.key }, h('span', {}, `„${w.word}“ bleibt stehen.`), ' ',
+      h('button', { type: 'button', class: 'textlink', 'data-mit': 'zurueck', 'aria-label': `„${w.word}“ doch ersetzen`, onclick: () => mitBack(w) }, 'Doch ersetzen')))));
+    kids.push(h('div', { id: 'mit-list' }, ...list));
+  }
+  box.hidden = false;
+  const top = $('#mit-list') ? $('#mit-list').scrollTop : 0;
+  fill(box, ...kids);
+  if (m.open) $('#mit-list').scrollTop = top;
+  // nach dem Aufklappen (Probe fertig) die Liste ins Bild holen
+  if (m.show && (m.probed || !n)) { m.show = false; box.scrollIntoView({ block: 'nearest' }); }
+}
+// Proberechnung erst beim Aufklappen, Wort für Wort (die Seite bleibt bedienbar)
+async function probeAll(seq) {
+  const doc = app.doc;
+  const live = () => app.mit.seq === seq && app.doc === doc;
+  const pause = () => new Promise((r) => setTimeout(r, 0));
+  await pause();
+  // ohne diese Texte ist keine Probe möglich: dann wird nichts angeboten
+  if (!doc.hidden) { try { doc.hidden = hiddenWordSet(await collectOutsideTexts(doc.raw)); } catch { doc.hidden = null; } }
+  const ok = [];
+  const no = [];
+  for (const w of live() ? app.mit.cands : []) {
+    await pause();
+    if (!live()) return;
+    let p;
+    try { p = probeWord(mitCtx(), w); } catch { p = { ok: false }; }
+    if (p.ok) ok.push({ ...w, places: p.places }); else no.push(w);
+  }
+  if (!live()) return;
+  app.mit.probed = { ok, no };
+  app.mit.busy = null;
+  renderMit();
+}
+const placesSig = (list) => list.map((p) => `${p.unit}:${p.s}`).join(',');
+function mitFree(o) {
+  const m = app.mit;
+  m.note = '';
+  // noch einmal mit dem Stand in diesem Moment: frei wird nur, was gerade angezeigt ist
+  const p = candidateWords(mitCtx()).some((c) => c.key === o.key) ? probeWord(mitCtx(), o) : { ok: false };
+  if (!p.ok || placesSig(p.places) !== placesSig(o.places)) { m.sig = null; m.note = `„${o.word}“ wird weiter ersetzt, weil sich etwas geändert hat.`; renderMit(); return; }
+  app.docFree = [...app.docFree, { key: o.key, word: o.word }];
+  runAnalysis();
+  const b = document.querySelector(`#mitbox .mitfree li[data-key="${o.key}"] button`);
+  if (b) b.focus({ preventScroll: true });
+}
+function mitBack(w) {
+  app.mit.note = '';
+  app.docFree = app.docFree.filter((x) => x.key !== w.key);
+  runAnalysis();
+  const b = $('#mit-open');
+  if (b) b.focus({ preventScroll: true });
 }
 // ---------- Version 2.14.0: Namensliste ----------
 // Ab drei Fragen zu Wörtern und Stellen („Ist „X“ ein Name?“, „Ist hier die Person gemeint?“) zeigt die Fragekarte sie
@@ -988,6 +1118,7 @@ function batchApply() {
   advanceAfter(BATCH_ID);
   refreshMarks();
   renderQuestions();
+  renderMit();
   renderA2Info();
 }
 // Klick auf einen Satz: Stelle im Text zeigen (Excel: vorher das Blatt wechseln)
@@ -1427,6 +1558,7 @@ function render() {
   renderColLine();
   renderQuestions();
   renderA2Info();
+  renderMit();
   if (app.screen === 'a3') renderSave();
 }
 
@@ -1489,6 +1621,7 @@ function setHits(list, on) {
   renderEntities();
   renderQuestions();
   renderA2Info();
+  renderMit();
   if (app.screen === 'a3') renderSave();
 }
 
@@ -1879,6 +2012,7 @@ function addManual(term) {
   app.state.orgTerms = app.state.orgTerms.filter((m) => fold(m) !== fold(t)); // Art: Person (nicht beides)
   if (!app.state.manualTerms.some((m) => fold(m) === fold(t))) app.state.manualTerms.push(t);
   app.state.exceptions = app.state.exceptions.filter((e) => fold(e) !== fold(t));
+  app.docFree = app.docFree.filter((w) => w.key !== fold(t));
   saveStored();
   showMarkBar(null);
   const sel = window.getSelection();
@@ -1918,6 +2052,7 @@ function addOrg(term) {
   app.state.manualTerms = app.state.manualTerms.filter((m) => fold(m) !== fold(t)); // Art: Einrichtung (nicht beides)
   if (!app.state.orgTerms.some((m) => fold(m) === fold(t))) app.state.orgTerms.push(t);
   app.state.exceptions = app.state.exceptions.filter((e) => fold(e) !== fold(t));
+  app.docFree = app.docFree.filter((w) => w.key !== fold(t));
   saveStored();
   showMarkBar(null);
   const sel = window.getSelection();
@@ -2426,6 +2561,8 @@ function resetDoc() {
   app.qNote = false;
   app.restSeen = new Map();
   app.restSel = null;
+  app.docFree = [];
+  mitReset();
   batchReset();
   app.listSig = undefined;
   app.ackSig = null;
@@ -2984,7 +3121,7 @@ function initRestore() {
 }
 
 // Für automatische Tests (nur lesend nutzbar, kein Netzwerk)
-window.__anon = { app, openBytes, imagesPending, buildOutput, applyColumns, finalCheck, addManual, addOrg, KI_HINT, KI_HINT_PERCELL, runAnalysis, rb, rbLoadFile, rbLoadKey, rbCheck, show, questions, newKennung, answer, answerOf, savePoints,
+window.__anon = { app, stateNow, renderMit, mitCtx, openBytes, imagesPending, buildOutput, applyColumns, finalCheck, addManual, addOrg, KI_HINT, KI_HINT_PERCELL, runAnalysis, rb, rbLoadFile, rbLoadKey, rbCheck, show, questions, newKennung, answer, answerOf, savePoints,
   // Version 2.6.1 (Tests): gezeigte Frage, ihre Stellen, Fragenwechsel
   goQuestion, shownQuestion: () => { const r = shownQuestion(); return { ids: r.qs.map((q) => q.id), idx: r.idx }; },
   currentHits: () => currentHits().map((x) => x.id), showQ: (id) => { app.qCurrent = id; refreshMarks(); renderQuestions(); } };

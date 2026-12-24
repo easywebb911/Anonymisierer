@@ -250,6 +250,15 @@ Bevor gespeichert wird, zeigt das Tool **eine kurze Liste** mit Wörtern, die **
 
 **Wortliste:** all-the-german-words 1.1.0 (MIT, aus dem deutschen Wiktionary und der Letterpress-Wortliste; rund 1,68 Mio. Wortformen). Im Tool steht sie als gepackter Datenblock (rund 4,3 MB) und wird erst beim Prüfen eines Dokuments entpackt. Die Nachschlage-Struktur ist **exakt** (kein Wort wird fälschlich als bekannt gemeldet). Quelle, Version und Lizenztext: `WORTLISTE-LIZENZ.md`. Messungen: `tests/RESTWOERTER-MESSUNGEN.md`.
 
+### Mit ersetzte Wörter (seit Version 3.2.0, freiwillig)
+Steht ein gewöhnliches Wort direkt hinter einem Vornamen, ersetzt das Tool es mit („Jonas Zeugnis ist gut.“ → „Person A ist gut.“). Unter der Fragekarte steht dann eine Zeile: **„12 normale Wörter wurden mit ersetzt. Ansehen (freiwillig)“**. Sie ist keine Frage, zählt nirgends mit und sperrt das Speichern nicht. **Ohne Klick ist das Ergebnis Zeichen für Zeichen wie in 3.1.0**; die Erkennung ist unverändert.
+- Aufgeklappt steht jedes Wort mit **allen** Stellen da. **„Kein Name, stehen lassen“** wirkt genau wie ein Eintrag unter „Ausnahmen“: Das Wort bleibt im ganzen Dokument stehen. **Das gilt nur für diese Datei**: Es steht nicht in „Ausnahmen“, nicht in der Merkliste und gilt nicht für die nächste Datei. Die Buchstaben der Personen können sich verschieben (aus „Lena Geburtstag“ und „Lena“ wird eine Person). **„Doch ersetzen“** nimmt den Klick zurück.
+- **Welche Wörter:** nur die feste Liste mit 13 722 Wörtern (`src/data/normale-woerter.txt`), und nur, wenn das Wort in einem Treffer hinter einem Vornamen steht. Wörter, die auch Namen sein können („Knopf“, „Hunger“), zeigt sie nicht; sie gehen weiter von Hand über „Ausnahmen“.
+- **Proberechnung:** Beim Aufklappen rechnet das Tool jedes Wort einmal mit und einmal ohne Ausnahme. Es bietet ein Wort nur an, wenn genau die gezeigten Stellen frei werden, keine Frage wegfällt und der Schlusscheck keinen Fund verliert. Sonst steht dort „Nicht angeboten, weil sonst noch mehr stehen bliebe: …“. Beim Klick und nach jeder späteren Änderung rechnet es noch einmal; stimmt es nicht mehr, wird das Wort wieder ersetzt, mit Hinweis.
+- **Im Zweifel nicht angeboten** (das Wort erscheint gar nicht) wird ein Wort, das irgendwo im Dokument hinter Anrede, Titel, Rolle oder „Familie“ steht, auch mit Vornamen, Zeichen oder Zeilenwechsel dazwischen, sowie jede Stelle, vor der im selben Satz eine Rolle steht („die Mutter der Lena …“, „Lehrerin ist jetzt Lena …“; „Hrn. Tim …“, „Schüler/in …“, „Mutter – Anna …“, „Sie heißt …“), direkt hinter einem anderen großgeschriebenen Wort, das kein bekannter Name ist, in E-Mail- oder Webadressen, Einrichtungen, Namensspalten, in „Eigene Namen“ oder in den Dateiangaben. Steht es in Teilen der Datei, die man in der Prüfansicht nicht sieht (Titel, Link-Ziele, Blattnamen), wird es genannt, aber nicht angeboten.
+- **Bekannte Lücken der Sperre:** Ein Datum oder eine Uhrzeit mit Punkt zwischen Rolle und Name („Unsere Lehrerin ab 1. August ist Lena …“) und einige Titel und Rollen („Graf“, „Imam“, „Koch“, „schwager“, „dolmetscher“) sperren noch nicht. Das Wort wird dann angeboten; ohne Klick bleibt es ersetzt.
+- **Grenze:** Heißt jemand wirklich wie ein Wort der Liste und steht nur im Fließtext („Heute kam Lena Zeugnis.“), bietet das Tool das Wort an. Dann nicht klicken; es bleibt ersetzt.
+
 ### Eigene Namen und Ausnahmen (unter „Einstellungen und eigene Namen“)
 - **Eigene Namen (Merkliste):** Namen, die das Tool nicht kennt. Sie werden bei jedem weiteren Dokument automatisch mit ersetzt. Auch „Als Name markieren“, „Als Einrichtung markieren“ und „für nächstes Mal merken“ tragen dort ein.
   - Jeder Eintrag hat eine **Art** (Person oder Einrichtung), beim Hinzufügen wählbar. Datei und Browser-Speicher merken die Art. Ältere Merklisten (ohne Art) laden wie bisher als Personen.
@@ -609,12 +618,12 @@ Die Datei muss in einem Browser geöffnet werden (z. B. über „Teilen → in S
 
 ## Version und Prüfsumme
 
-Version **3.1.0**, Stand 2026-12-24 (steht auch im Fußbereich des Tools).
+Version **3.2.0**, Stand 2026-12-24 (steht auch im Fußbereich des Tools).
 
 SHA-256 der `index.html` dieser Version:
 
 ```
-526bbe625730100dbf2f17af4ee296bbf6435fb8ca9983736d143863c438e407
+6289ca0fe6d18c222410761cfa92b4696cb85afc866d1fbea552c23b68b5db6b
 ```
 
 Seit 2.9.0 ist die Datei rund 8 MB groß (vorher 3,7 MB): Sie enthält die gepackte Wortliste für „Diese Wörter bleiben stehen“. Seit 2.12.0 kommt die eingebettete Schrift Inter dazu (rund 0,3 MB, zusammen 8,3 MB bzw. 8,75 Millionen Bytes), seit 2.13.0 die Zusatzliste Namen (rund 0,3 MB, zusammen 8,6 MB bzw. 9,05 Millionen Bytes).
@@ -713,6 +722,7 @@ node tests/doppel-test.mjs <src-Ordner 2.15.0> <index.html-2.15.0>  # Doppelname
 node tests/stellen-test.mjs <src-Ordner 2.15.1> <index.html-2.15.1>  # Sammelfrage wieder offen, wenn eine Stelle dazukommt; geht nicht ohne Grund auf; zufällige Klickfolgen (seit 2.15.2) → tests/STELLEN-REPORT.md
 node tests/neu-test.mjs <src-Ordner 2.15.2> <index.html-2.15.2>  # Sammelfrage zeigt, welche Stelle neu ist: Hinweis, Marke, Klickziel, lange Liste, zufällige Klickfolgen (seit 3.0.0) → tests/NEU-REPORT.md
 node tests/nachname-test.mjs <src-Ordner 3.0.0> <index.html-3.0.0>  # Nachname hinter einem Vornamen: Prüfbank, Einzelfälle, Testtexte gegen 3.0.0, Oberfläche und Rückbau (seit 3.1.0) → tests/NACHNAME-REPORT.md
+node tests/mitersetzt-test.mjs <src-Ordner 3.1.0> <index.html-3.1.0>  # Mit ersetzte Wörter: Erkennung wie 3.1.0, Sperre (Anrede, Rolle …), Proberechnung nachgerechnet, Oberfläche und Rückbau (seit 3.2.0) → tests/MITERSETZT-REPORT.md
 node tests/vorversion-test.mjs <src-Ordner 2.14.0>  # nichts schwächer als 2.14.0, Länge der Sammelfrage, Rückbau (seit 2.13.2) → tests/VORVERSION-REPORT.md
 node tests/schwaecher-test.mjs <src-Ordner 2.12.1>  # nichts schwächer als die Vorversion, Einrichtungen und Fragen gleich → tests/SCHWAECHER-REPORT.md
 node tests/wortliste-test.mjs <src-Ordner 2.3.4>  # Wortliste „mehrdeutig“ und Wochentag vor Uhrzeit: Einzelprüfungen, Zusammenspiel → tests/WORTLISTE-REPORT.md
