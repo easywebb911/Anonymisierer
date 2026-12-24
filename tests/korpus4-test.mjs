@@ -102,6 +102,13 @@ const PLUS = { GND_FIRST: 16, GND_ASK: 346, GND_HERKUNFT: 1 };
 for (const k of new Set([...Object.keys(V['2.13.1'].names), ...Object.keys(V.jetzt.names)])) {
   const a = V['2.13.1'].names[k]; const n = V.jetzt.names[k];
   if (k === 'GND_ASK_FIRST') { const ask = new Set(V.jetzt.names.GND_ASK.split('|')); check('GND_ASK_FIRST (neu in 2.15.0): 46 Schlüssel, alle in GND_ASK', n.split('|').length === 46 && n.split('|').every((x) => ask.has(x))); continue; }
+  if (k === 'GND_AFTER') { // neu in 3.1.0: Regel hier nachgerechnet
+    const N = V.jetzt.names; const cnt = new Map();
+    for (const l of fs.readFileSync(path.join(here, '../src/data/gnd-nachnamen.txt'), 'utf8').split('\n')) { const [w, c] = l.split('\t'); if (w) cnt.set(fold(w), Math.max(cnt.get(fold(w)) || 0, Number(c))); }
+    const other = new Set(['FIRST', 'LAST', 'GND_FIRST', 'GND_LAST', 'GND_ASK', 'STOP'].flatMap((x) => N[x].split('|')));
+    const soll = N.AMBIGUOUS.split('|').filter((x) => !other.has(x) && [...x].length >= 3 && (cnt.get(x) || 0) >= 250 && !['kind', 'gluck', 'grund', 'ende'].includes(x)).sort();
+    check('GND_AFTER (neu in 3.1.0): 73 Schlüssel, genau nach der Regel', soll.length === 73 && soll.join('|') === n, `${soll.length} / ${n.split('|').length}`); continue;
+  }
   if (!PLUS[k]) { check(`${k} Zeichen für Zeichen wie 2.13.1`, a !== undefined && a === n); continue; }
   const now = new Set((n || '').split('|')); const was = (a || '').split('|');
   check(`${k} wie 2.13.1, dazu ${PLUS[k]} Schlüssel (2.15.0)`, was.every((x) => now.has(x)) && now.size === was.length + PLUS[k], `${was.length} → ${now.size}`);

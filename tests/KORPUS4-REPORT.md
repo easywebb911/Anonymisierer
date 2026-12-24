@@ -90,6 +90,7 @@
 - OK: LAST Zeichen für Zeichen wie 2.13.1
 - OK: STOP Zeichen für Zeichen wie 2.13.1
 - OK: STOP_RAW Zeichen für Zeichen wie 2.13.1
+- OK: GND_AFTER (neu in 3.1.0): 73 Schlüssel, genau nach der Regel
 - OK: GND_ASK_FIRST (neu in 2.15.0): 46 Schlüssel, alle in GND_ASK
 
 ## Einzelfälle
@@ -173,4 +174,4 @@
 - OK: Zahl der Stellen: Binder 3, Binders 1, Rosenberg 1 (an)
 - OK: Zahl der Stellen: Binder 3, Binders 1, Rosenberg 1 (aus)
 
-**Ergebnis: bestanden** (106/106)
+**Ergebnis: bestanden** (107/107)
