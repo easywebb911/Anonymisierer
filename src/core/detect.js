@@ -6,6 +6,7 @@ import { fold, umlautVariant } from './fold.js';
 import * as lex from './lexicon.js';
 import { findContacts } from './patterns.js';
 import { findOrgs } from './orgauto.js';
+import { releaseNormalWords } from './normalwort.js';
 import { assignReversible, MODE_REVERSIBLE, reservedPlaceholders } from './reversible.js';
 
 const TOKEN_RE = /[\p{L}\p{M}]+(?:['’][\p{L}\p{M}]+)*(?:-[\p{L}\p{M}]+(?:['’][\p{L}\p{M}]+)*)*|\p{N}+|\S/gu;
@@ -984,6 +985,9 @@ export function analyze(units, state, extra = {}) {
   if (st.settings.web && extra.linkTexts && extra.linkTexts.length) result.linkTexts = extra.linkTexts;
   // Modus "rückbaufähig": Platzhalter je Namensteil und nummerierte Kontaktdaten
   if (st.settings.mode === MODE_REVERSIBLE) assignReversible(result);
+  // Version 3.2.0: sicher normale Wörter wieder herausnehmen; nicht in der inneren Rechnung für die Grenzen der Einrichtungen
+  // (st.normalWords === false nur für Tests: ohne diesen Schritt wie 3.1.0)
+  if (!extra.noAutoOrgs && st.normalWords !== false) releaseNormalWords(result, units, unitToks, st, extra);
   return result;
 }
 

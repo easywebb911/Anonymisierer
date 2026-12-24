@@ -410,7 +410,7 @@ function focusA2() {
 function runAnalysis() {
   if (!app.doc) return;
   const qBefore = app.result && !app.inAnswer ? new Set(questions().map((q) => q.id)) : null;
-  app.result = analyze(app.doc.units, app.state, { linkTexts: app.doc.linkTexts, valueCells: valueCellsOf(app.doc) });
+  app.result = analyze(app.doc.units, app.state, { linkTexts: app.doc.linkTexts, valueCells: valueCellsOf(app.doc), metaNames: app.doc.metaNames });
   // Version 2.6.1 (Entscheidung Easy): Liste geändert (Eigene Namen, Einrichtungen, Ausnahmen) -> Antworten bleiben gültig;
   // ein über „Ja“ bei Dateiangaben übernommener und wieder entfernter Eintrag gilt als „Nein“; Antworten zu Fragen, die
   // dadurch wegfallen, werden verworfen (samt ihrer Wirkung)

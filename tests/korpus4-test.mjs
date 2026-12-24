@@ -102,6 +102,7 @@ const PLUS = { GND_FIRST: 16, GND_ASK: 346, GND_HERKUNFT: 1 };
 for (const k of new Set([...Object.keys(V['2.13.1'].names), ...Object.keys(V.jetzt.names)])) {
   const a = V['2.13.1'].names[k]; const n = V.jetzt.names[k];
   if (k === 'GND_ASK_FIRST') { const ask = new Set(V.jetzt.names.GND_ASK.split('|')); check('GND_ASK_FIRST (neu in 2.15.0): 46 Schlüssel, alle in GND_ASK', n.split('|').length === 46 && n.split('|').every((x) => ask.has(x))); continue; }
+  if (k === 'NORMAL') continue; // neu in 3.2.0: feste Liste, Prüfsumme und Überschneidungen in woerter-test
   if (k === 'GND_AFTER') { // neu in 3.1.0: Regel hier nachgerechnet
     const N = V.jetzt.names; const cnt = new Map();
     for (const l of fs.readFileSync(path.join(here, '../src/data/gnd-nachnamen.txt'), 'utf8').split('\n')) { const [w, c] = l.split('\t'); if (w) cnt.set(fold(w), Math.max(cnt.get(fold(w)) || 0, Number(c))); }

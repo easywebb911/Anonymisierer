@@ -36,6 +36,7 @@ const sw = (on) => (on ? 'an' : 'aus');
 const unitsOf = (t) => t.split('\n').map((text) => ({ text }));
 function run(v, units, on, { exc = [], off = [], mode = 'person' } = {}) {
   const st = v.d.defaultState(); st.settings.unsureOn = on; st.settings.mode = mode; st.exceptions = exc;
+  st.normalWords = false; // Erkennung selbst gegen 3.0.0; den Schritt danach (3.2.0) vergleicht woerter-test Zeichen für Zeichen mit 3.1.0
   const r = v.d.analyze(units, st);
   for (const h of r.hits) if (off.includes(r.fullText.slice(h.s, h.e))) h.on = false; // Umschalten ohne neue Rechnung
   return { r, rest: v.rw.restWords(units, r, exc, known), rep: r.hits.filter((h) => h.on).map((h) => r.fullText.slice(h.s, h.e)) };

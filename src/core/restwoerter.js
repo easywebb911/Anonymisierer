@@ -96,6 +96,9 @@ export function restWords(units, result, exceptions, known) {
     if (!x.on) continue;
     for (const k of [x.unit, x.unit2]) if (k !== undefined) { if (!onBy.has(k)) onBy.set(k, []); onBy.get(k).push(x); }
   }
+  // Version 3.2.0: aus einem Treffer herausgenommene normale Wörter sind keine neue Frage
+  const freed = new Set();
+  for (const x of result.freed || []) for (let i = x.s; i < x.e; i++) freed.add(i);
   const map = new Map();
   const replaced = new Set();
   const cands = units.map((u) => candidates(u.text));
@@ -108,7 +111,7 @@ export function restWords(units, result, exceptions, known) {
     for (const c of cands[ui]) {
       const key = fold(c.t.normalize('NFC'));
       if (on.some((o) => o.s < base + c.e && o.e > base + c.s)) { replaced.add(key); continue; }
-      if (exc.has(key)) continue;
+      if (exc.has(key) || freed.has(base + c.s)) continue;
       // Version 2.13.1: Wort oder Ort und zugleich häufiger Name (Zusatzliste, result.gndAsk): trotz Wortliste zeigen
       if (known(c.t, c.fragment) && !askKeys.has(key)) continue;
       const r = map.get(key);

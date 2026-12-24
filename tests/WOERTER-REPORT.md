@@ -1,0 +1,337 @@
+# Sicher normale Wörter wieder herausnehmen (Version 3.2.0 gegen 3.1.0)
+
+## Feste Liste
+
+- OK: genau 13.722 Wörter, Prüfsumme wie genehmigt
+- OK: im Tool eingebaut: genau diese Liste
+- OK: kein Wort der Liste steht in FIRST
+- OK: FIRST unverändert gegenüber 3.1.0
+- OK: kein Wort der Liste steht in LAST
+- OK: LAST unverändert gegenüber 3.1.0
+- OK: kein Wort der Liste steht in GND_FIRST
+- OK: GND_FIRST unverändert gegenüber 3.1.0
+- OK: kein Wort der Liste steht in GND_LAST
+- OK: GND_LAST unverändert gegenüber 3.1.0
+- OK: kein Wort der Liste steht in GND_ASK
+- OK: GND_ASK unverändert gegenüber 3.1.0
+- OK: kein Wort der Liste steht in GND_ASK_FIRST
+- OK: GND_ASK_FIRST unverändert gegenüber 3.1.0
+- OK: kein Wort der Liste steht in GND_AFTER
+- OK: GND_AFTER unverändert gegenüber 3.1.0
+- OK: kein Wort der Liste steht in GND_HERKUNFT
+- OK: GND_HERKUNFT unverändert gegenüber 3.1.0
+- OK: kein Wort der Liste steht in AMBIGUOUS
+- OK: AMBIGUOUS unverändert gegenüber 3.1.0
+- OK: kein Wort der Liste steht in STOP
+- OK: STOP unverändert gegenüber 3.1.0
+- OK: keines der 2614 Wörter, die auch ein Name sein können, steht in der Liste
+
+## Beispiele
+
+- OK: „Jonas Zeugnis ist gut. Das Zeugnis kommt am Freitag.“ (an): frei: Zeugnis,Zeugnis
+- OK: „Jonas Zeugnis ist gut. Das Zeugnis kommt am Freitag.“ (aus): frei: Zeugnis,Zeugnis
+- OK: „Am Montag hat Lena Geburtstag.“ (an): frei: Geburtstag
+- OK: „Am Montag hat Lena Geburtstag.“ (aus): frei: Geburtstag
+- OK: „Die Lehrerin gab Tim Hausaufgaben.“ (an): frei: Hausaufgaben
+- OK: „Die Lehrerin gab Tim Hausaufgaben.“ (aus): frei: Hausaufgaben
+- OK: „Heute hat Jonas Zeugnis dabei. Sein Zeugnis ist gut, das Zeugnis von Lena auch.“ (an): frei: Zeugnis,Zeugnis,Zeugnis
+- OK: „Heute hat Jonas Zeugnis dabei. Sein Zeugnis ist gut, das Zeugnis von Lena auch.“ (aus): frei: Zeugnis,Zeugnis,Zeugnis
+- OK: „Heute hat Jonas Knopf angerufen. Seine Schwester Franzi Knopf ist krank.“ (an): genau wie 3.1.0
+- OK: „Heute hat Jonas Knopf angerufen. Seine Schwester Franzi Knopf ist krank.“ (aus): genau wie 3.1.0
+- OK: „Heute hat Jonas Zeugnis angerufen. Seine Schwester Franzi Zeugnis ist krank.“ (an): genau wie 3.1.0
+- OK: „Heute hat Jonas Zeugnis angerufen. Seine Schwester Franzi Zeugnis ist krank.“ (aus): genau wie 3.1.0
+- OK: „Heute hat Lena Unterlagen von Öz bekommen.“ (an): genau wie 3.1.0
+- OK: „Heute hat Lena Unterlagen von Öz bekommen.“ (aus): genau wie 3.1.0
+- OK: „Tim hat Lena Fragen zu Ay gestellt.“ (an): genau wie 3.1.0
+- OK: „Tim hat Lena Fragen zu Ay gestellt.“ (aus): genau wie 3.1.0
+- OK: „Lena Knopf Petersen ist krank. Knopf fehlt.“ (an): genau wie 3.1.0
+- OK: „Lena Knopf Petersen ist krank. Knopf fehlt.“ (aus): genau wie 3.1.0
+- OK: „Heute ist Lena Knopf Petersen krank. Knopf fehlt.“ (an): genau wie 3.1.0
+- OK: „Heute ist Lena Knopf Petersen krank. Knopf fehlt.“ (aus): genau wie 3.1.0
+- OK: „Heute ist Lena Zeugnis Petersen krank. Zeugnis fehlt.“ (an): genau wie 3.1.0
+- OK: „Heute ist Lena Zeugnis Petersen krank. Zeugnis fehlt.“ (aus): genau wie 3.1.0
+- OK: „Frau Anna Maria Pinsel kommt.“ (an): genau wie 3.1.0
+- OK: „Frau Anna Maria Pinsel kommt.“ (aus): genau wie 3.1.0
+- OK: „Frau Anna Maria Zeugnis kommt. Heute hat Tim Zeugnis bekommen.“ (an): genau wie 3.1.0
+- OK: „Frau Anna Maria Zeugnis kommt. Heute hat Tim Zeugnis bekommen.“ (aus): genau wie 3.1.0
+- OK: „Mutter: Anna Zeugnis“ (an): genau wie 3.1.0
+- OK: „Mutter: Anna Zeugnis“ (aus): genau wie 3.1.0
+- OK: „Mutter: Anna Zeugnis kommt heute etwas später.“ (an): genau wie 3.1.0
+- OK: „Mutter: Anna Zeugnis kommt heute etwas später.“ (aus): genau wie 3.1.0
+- OK: „Schulleiterin Anna Zeugnis kommt.“ (an): genau wie 3.1.0
+- OK: „Schulleiterin Anna Zeugnis kommt.“ (aus): genau wie 3.1.0
+- OK: „Die Klassenlehrerin Anna Zeugnis fehlt.“ (an): genau wie 3.1.0
+- OK: „Die Klassenlehrerin Anna Zeugnis fehlt.“ (aus): genau wie 3.1.0
+- OK: „Kind Tim Zeugnis kommt.“ (an): genau wie 3.1.0
+- OK: „Kind Tim Zeugnis kommt.“ (aus): genau wie 3.1.0
+- OK: „Am Montag hat Tim Fieber.“ (an): genau wie 3.1.0
+- OK: „Am Montag hat Tim Fieber.“ (aus): genau wie 3.1.0
+- OK: „Hat Jonas Hunger?“ (an): genau wie 3.1.0
+- OK: „Hat Jonas Hunger?“ (aus): genau wie 3.1.0
+- OK: „Heute hat Jonas Hunger.“ (an): genau wie 3.1.0
+- OK: „Heute hat Jonas Hunger.“ (aus): genau wie 3.1.0
+- OK: „Frau Anna und Tim Zeugnis kommen heute noch vorbei.“ (an): genau wie 3.1.0
+- OK: „Frau Anna und Tim Zeugnis kommen heute noch vorbei.“ (aus): genau wie 3.1.0
+- OK: „Anna, Tim Zeugnis kommen heute noch vorbei.“ (an): genau wie 3.1.0
+- OK: „Anna, Tim Zeugnis kommen heute noch vorbei.“ (aus): genau wie 3.1.0
+- OK: „Lena und Tim Zeugnis“ (an): genau wie 3.1.0
+- OK: „Lena und Tim Zeugnis“ (aus): genau wie 3.1.0
+- OK: „Lena Zeugnis krank“ (an): genau wie 3.1.0
+- OK: „Lena Zeugnis krank“ (aus): genau wie 3.1.0
+- OK: „1. Lena Zeugnis krank“ (an): genau wie 3.1.0
+- OK: „1. Lena Zeugnis krank“ (aus): genau wie 3.1.0
+- OK: „Lena Zeugnis“ (an): genau wie 3.1.0
+- OK: „Lena Zeugnis“ (aus): genau wie 3.1.0
+- OK: „Lena Zeugnis, 7b“ (an): genau wie 3.1.0
+- OK: „Lena Zeugnis, 7b“ (aus): genau wie 3.1.0
+- OK: „Den Schülern Tim Zeugnis und Jonas Pinsel gefällt es.“ (an): genau wie 3.1.0
+- OK: „Den Schülern Tim Zeugnis und Jonas Pinsel gefällt es.“ (aus): genau wie 3.1.0
+- OK: „Anna Zeugnis geboren am 3.4.2015“ (an): genau wie 3.1.0
+- OK: „Anna Zeugnis geboren am 3.4.2015“ (aus): genau wie 3.1.0
+- OK: „Heute kam Anna Zeugnis, geb. Okonkwo.“ (an): genau wie 3.1.0
+- OK: „Heute kam Anna Zeugnis, geb. Okonkwo.“ (aus): genau wie 3.1.0
+- OK: „Heute kam Anna Zeugnis (geborene Okonkwo).“ (an): genau wie 3.1.0
+- OK: „Heute kam Anna Zeugnis (geborene Okonkwo).“ (aus): genau wie 3.1.0
+- OK: „Liebe Anna Zeugnis, wir kommen.“ (an): genau wie 3.1.0
+- OK: „Liebe Anna Zeugnis, wir kommen.“ (aus): genau wie 3.1.0
+- OK: „Heute kam Lena Zeugnis. Familie Zeugnis wartet.“ (an): genau wie 3.1.0
+- OK: „Heute kam Lena Zeugnis. Familie Zeugnis wartet.“ (aus): genau wie 3.1.0
+- OK: „Heute kam Lena Zeugnis. Herr Zeugnis wartet.“ (an): genau wie 3.1.0
+- OK: „Heute kam Lena Zeugnis. Herr Zeugnis wartet.“ (aus): genau wie 3.1.0
+- OK: „Heute kam Lena Zeugnis. Zeugnis, Jonas fehlt.“ (an): genau wie 3.1.0
+- OK: „Heute kam Lena Zeugnis. Zeugnis, Jonas fehlt.“ (aus): genau wie 3.1.0
+- OK: „Heute kam Lena Zeugnis. Post an lena.zeugnis@beispiel.de bitte.“ (an): genau wie 3.1.0
+- OK: „Heute kam Lena Zeugnis. Post an lena.zeugnis@beispiel.de bitte.“ (aus): genau wie 3.1.0
+- OK: „Heute hat Jonas Zeugnis dabei. Entschuldigt: Zeugnis, Müller“ (an): genau wie 3.1.0
+- OK: „Heute hat Jonas Zeugnis dabei. Entschuldigt: Zeugnis, Müller“ (aus): genau wie 3.1.0
+- OK: „Heute hat Jonas Zeugnis dabei.
+Zeugnis“ (an): genau wie 3.1.0
+- OK: „Heute hat Jonas Zeugnis dabei.
+Zeugnis“ (aus): genau wie 3.1.0
+- OK: „Heute hat Jonas Zeugnis dabei. Abu Zeugnis kommt.“ (an): genau wie 3.1.0
+- OK: „Heute hat Jonas Zeugnis dabei. Abu Zeugnis kommt.“ (aus): genau wie 3.1.0
+- OK: „Heute kam Lena Zeugnis an. Dann ging Lena Zeugnis nach Hause.“ (an): genau wie 3.1.0
+- OK: „Heute kam Lena Zeugnis an. Dann ging Lena Zeugnis nach Hause.“ (aus): genau wie 3.1.0
+- OK: „Ein Kind namens Lena Zeugnis fehlt heute.“ (an): genau wie 3.1.0
+- OK: „Ein Kind namens Lena Zeugnis fehlt heute.“ (aus): genau wie 3.1.0
+- OK: „Das Kind heißt Lena Zeugnis.“ (an): genau wie 3.1.0
+- OK: „Das Kind heißt Lena Zeugnis.“ (aus): genau wie 3.1.0
+- OK: „Heute kam Lena Zeugnis2 an.“ (an): genau wie 3.1.0
+- OK: „Heute kam Lena Zeugnis2 an.“ (aus): genau wie 3.1.0
+- OK: „Heute kam Lena Zeugnis-Petersen an.“ (an): genau wie 3.1.0
+- OK: „Heute kam Lena Zeugnis-Petersen an.“ (aus): genau wie 3.1.0
+- OK: „Heute kam Lena Zeugnis an. Anna Zeugnis-Petersen kommt.“ (an): genau wie 3.1.0
+- OK: „Heute kam Lena Zeugnis an. Anna Zeugnis-Petersen kommt.“ (aus): genau wie 3.1.0
+
+## Reihenprüfungen
+
+- OK: Liste, „Heute kam Jonas X vorbei. Auch Franzi X kam.“ (an): 13722 Wörter, 3.1.0 ersetzt 13670, frei 0, sonst alles gleich
+- OK: Liste, „Heute kam Jonas X vorbei. Auch Franzi X kam.“ (aus): 13722 Wörter, 3.1.0 ersetzt 13670, frei 0, sonst alles gleich
+- OK: Liste, „Heute ist Lena X Petersen krank. Der Ball gehört X.“ (an): 13722 Wörter, 3.1.0 ersetzt 13670, frei 0, sonst alles gleich
+- OK: Liste, „Heute ist Lena X Petersen krank. Der Ball gehört X.“ (aus): 13722 Wörter, 3.1.0 ersetzt 13670, frei 0, sonst alles gleich
+- OK: Liste, „Frau Anna Maria X kommt.“ (an): 13722 Wörter, 3.1.0 ersetzt 13670, frei 0, sonst alles gleich
+- OK: Liste, „Frau Anna Maria X kommt.“ (aus): 13722 Wörter, 3.1.0 ersetzt 13670, frei 0, sonst alles gleich
+- OK: Liste, „Heute hat Lena X von Öz bekommen.“ (an): 13722 Wörter, 3.1.0 ersetzt 13670, frei 0, sonst alles gleich
+- OK: Liste, „Heute hat Lena X von Öz bekommen.“ (aus): 13722 Wörter, 3.1.0 ersetzt 13670, frei 0, sonst alles gleich
+- OK: Liste, „Mutter: Anna X“ (an): 13722 Wörter, 3.1.0 ersetzt 13670, frei 0, sonst alles gleich
+- OK: Liste, „Mutter: Anna X“ (aus): 13722 Wörter, 3.1.0 ersetzt 13670, frei 0, sonst alles gleich
+- OK: Liste, „Schulleiterin Anna X kommt.“ (an): 13722 Wörter, 3.1.0 ersetzt 13670, frei 0, sonst alles gleich
+- OK: Liste, „Schulleiterin Anna X kommt.“ (aus): 13722 Wörter, 3.1.0 ersetzt 13670, frei 0, sonst alles gleich
+- OK: Liste, „Lena X, 7b“ (an): 13722 Wörter, 3.1.0 ersetzt 13670, frei 0, sonst alles gleich
+- OK: Liste, „Lena X, 7b“ (aus): 13722 Wörter, 3.1.0 ersetzt 13670, frei 0, sonst alles gleich
+- OK: Liste, „Heute hat Jonas X dabei. Das X liegt hier.“ (an): 13722 Wörter, 3.1.0 ersetzt 13670, frei 13654 (nur Listenwörter), sonst alles gleich
+- OK: Liste, „Heute hat Jonas X dabei. Das X liegt hier.“ (aus): 13722 Wörter, 3.1.0 ersetzt 13670, frei 13654 (nur Listenwörter), sonst alles gleich
+- OK: Wörter, die auch Namen sind, „Heute hat Jonas X dabei. Das X liegt hier.“ (an): 2614 Wörter, 3.1.0 ersetzt 2581, frei 0, sonst alles gleich
+- OK: Wörter, die auch Namen sind, „Heute hat Jonas X dabei. Das X liegt hier.“ (aus): 2614 Wörter, 3.1.0 ersetzt 2581, frei 0, sonst alles gleich
+- OK: Nachnamen (jeder 9. der Zusatzliste), „Heute hat Jonas X dabei. Das X liegt hier.“ (an): 3209 Wörter, 3.1.0 ersetzt 3209, frei 0, sonst alles gleich
+- OK: Nachnamen (jeder 9. der Zusatzliste), „Heute hat Jonas X dabei. Das X liegt hier.“ (aus): 3209 Wörter, 3.1.0 ersetzt 3209, frei 0, sonst alles gleich
+- OK: Nachnamen (jeder 9. der Hauptliste), „Heute hat Jonas X dabei. Das X liegt hier.“ (an): 2351 Wörter, 3.1.0 ersetzt 2219, frei 0, sonst alles gleich
+- OK: Nachnamen (jeder 9. der Hauptliste), „Heute hat Jonas X dabei. Das X liegt hier.“ (aus): 2351 Wörter, 3.1.0 ersetzt 2219, frei 0, sonst alles gleich
+- OK: mehrdeutige Wörter, „Heute hat Jonas X dabei. Das X liegt hier.“ (an): 1530 Wörter, 3.1.0 ersetzt 483, frei 0, sonst alles gleich
+- OK: mehrdeutige Wörter, „Heute hat Jonas X dabei. Das X liegt hier.“ (aus): 1530 Wörter, 3.1.0 ersetzt 483, frei 0, sonst alles gleich
+- OK: Wörter, die auch Namen sind, „Heute kam Jonas X vorbei. Auch Franzi X kam.“ (an): 2614 Wörter, 3.1.0 ersetzt 2581, frei 0, sonst alles gleich
+- OK: Wörter, die auch Namen sind, „Heute kam Jonas X vorbei. Auch Franzi X kam.“ (aus): 2614 Wörter, 3.1.0 ersetzt 2581, frei 0, sonst alles gleich
+- OK: Nachnamen (jeder 9. der Zusatzliste), „Heute kam Jonas X vorbei. Auch Franzi X kam.“ (an): 3209 Wörter, 3.1.0 ersetzt 3209, frei 0, sonst alles gleich
+- OK: Nachnamen (jeder 9. der Zusatzliste), „Heute kam Jonas X vorbei. Auch Franzi X kam.“ (aus): 3209 Wörter, 3.1.0 ersetzt 3209, frei 0, sonst alles gleich
+- OK: Nachnamen (jeder 9. der Hauptliste), „Heute kam Jonas X vorbei. Auch Franzi X kam.“ (an): 2351 Wörter, 3.1.0 ersetzt 2219, frei 0, sonst alles gleich
+- OK: Nachnamen (jeder 9. der Hauptliste), „Heute kam Jonas X vorbei. Auch Franzi X kam.“ (aus): 2351 Wörter, 3.1.0 ersetzt 2219, frei 0, sonst alles gleich
+- OK: mehrdeutige Wörter, „Heute kam Jonas X vorbei. Auch Franzi X kam.“ (an): 1530 Wörter, 3.1.0 ersetzt 483, frei 0, sonst alles gleich
+- OK: mehrdeutige Wörter, „Heute kam Jonas X vorbei. Auch Franzi X kam.“ (aus): 1530 Wörter, 3.1.0 ersetzt 483, frei 0, sonst alles gleich
+- OK: kurze Namen, „Tim hat Lena Fragen zu X gestellt.“ (an): 23 Wörter, 3.1.0 ersetzt 23, frei 0, sonst alles gleich
+- OK: kurze Namen, „Tim hat Lena Fragen zu X gestellt.“ (aus): 23 Wörter, 3.1.0 ersetzt 23, frei 0, sonst alles gleich
+- OK: kurze Namen, „Heute kam Lena X vorbei.“ (an): 23 Wörter, 3.1.0 ersetzt 23, frei 0, sonst alles gleich
+- OK: kurze Namen, „Heute kam Lena X vorbei.“ (aus): 23 Wörter, 3.1.0 ersetzt 23, frei 0, sonst alles gleich
+- OK: Vornamen der Zusatzliste, „Heute hat Jonas Zeugnis dabei. Auch X Zeugnis kam.“ (an): 12734 Wörter, 3.1.0 ersetzt 12690, frei 0, sonst alles gleich
+- OK: Vornamen der Zusatzliste, „Heute hat Jonas Zeugnis dabei. Auch X Zeugnis kam.“ (aus): 12734 Wörter, 3.1.0 ersetzt 12690, frei 0, sonst alles gleich
+
+## Alle Testtexte
+
+Word-, Excel- und PDF-Dateien: 83 von 84 gelesen (nicht lesbar, wie in 3.1.0: gescannt.pdf).
+
+- OK: 282 Texte, ohne und mit Ausnahmen (an, person): 11 Listenwörter frei, sonst alles gleich
+- OK: 282 Texte, ohne und mit Ausnahmen (an, name): 11 Listenwörter frei, sonst alles gleich
+- OK: 282 Texte, ohne und mit Ausnahmen (an, reversible): 11 Listenwörter frei, sonst alles gleich
+- OK: 282 Texte, ohne und mit Ausnahmen (aus, person): 11 Listenwörter frei, sonst alles gleich
+- OK: 282 Texte, ohne und mit Ausnahmen (aus, name): 11 Listenwörter frei, sonst alles gleich
+- OK: 282 Texte, ohne und mit Ausnahmen (aus, reversible): 11 Listenwörter frei, sonst alles gleich
+
+- Alltagstext mit Vornamen: Fortschritte, Stühle, Bilder, Eintritt, Postkarten, Gurken, Bretter, Lesen, Text, Verantwortung, Ideen
+
+## Zufallssätze
+
+- OK: 40000 Zufallssätze (alle Modi, an und aus, auch mit „Eigene Namen“ und Ausnahmen): 2395 mit freien Listenwörtern, sonst alles gleich
+
+## „Eigene Namen“, Umschalten, Tabellen, Dateiangaben
+
+- OK: „Eigene Namen“ Zeugnis (an, person): alles wie 3.1.0
+- OK: „Eigene Namen“ Lena Zeugnis (an, person): alles wie 3.1.0
+- OK: „Eigene Namen“ Jonas Zeugnis (an, person): alles wie 3.1.0
+- OK: „Eigene Namen“ Zeugnis (an, person): alles wie 3.1.0
+- OK: „Eigene Namen“ Lena Zeugnis (an, person): alles wie 3.1.0
+- OK: „Eigene Namen“ Jonas Zeugnis (an, person): alles wie 3.1.0
+- OK: Einrichtung „Haus Zeugnis“ (an, person): alles wie 3.1.0
+- OK: Autor der Datei heißt „Lena Zeugnis“ (an, person): alles wie 3.1.0
+- OK: Stelle „Jonas Zeugnis“ ausgeschaltet (an, person): „Jonas“ bleibt aus wie 3.1.0
+- OK: Tabelle, Spalten bisher (an, person): alles wie 3.1.0
+- OK: Tabelle, Spalten name (an, person): alles wie 3.1.0
+- OK: Tabelle, Spalten ganz (an, person): alles wie 3.1.0
+- OK: Tabelle, Spalten Vorschlag (an, person): alles wie 3.1.0
+- OK: „Eigene Namen“ Zeugnis (an, name): alles wie 3.1.0
+- OK: „Eigene Namen“ Lena Zeugnis (an, name): alles wie 3.1.0
+- OK: „Eigene Namen“ Jonas Zeugnis (an, name): alles wie 3.1.0
+- OK: „Eigene Namen“ Zeugnis (an, name): alles wie 3.1.0
+- OK: „Eigene Namen“ Lena Zeugnis (an, name): alles wie 3.1.0
+- OK: „Eigene Namen“ Jonas Zeugnis (an, name): alles wie 3.1.0
+- OK: Einrichtung „Haus Zeugnis“ (an, name): alles wie 3.1.0
+- OK: Autor der Datei heißt „Lena Zeugnis“ (an, name): alles wie 3.1.0
+- OK: Stelle „Jonas Zeugnis“ ausgeschaltet (an, name): „Jonas“ bleibt aus wie 3.1.0
+- OK: Tabelle, Spalten bisher (an, name): alles wie 3.1.0
+- OK: Tabelle, Spalten name (an, name): alles wie 3.1.0
+- OK: Tabelle, Spalten ganz (an, name): alles wie 3.1.0
+- OK: Tabelle, Spalten Vorschlag (an, name): alles wie 3.1.0
+- OK: „Eigene Namen“ Zeugnis (an, reversible): alles wie 3.1.0
+- OK: „Eigene Namen“ Lena Zeugnis (an, reversible): alles wie 3.1.0
+- OK: „Eigene Namen“ Jonas Zeugnis (an, reversible): alles wie 3.1.0
+- OK: „Eigene Namen“ Zeugnis (an, reversible): alles wie 3.1.0
+- OK: „Eigene Namen“ Lena Zeugnis (an, reversible): alles wie 3.1.0
+- OK: „Eigene Namen“ Jonas Zeugnis (an, reversible): alles wie 3.1.0
+- OK: Einrichtung „Haus Zeugnis“ (an, reversible): alles wie 3.1.0
+- OK: Autor der Datei heißt „Lena Zeugnis“ (an, reversible): alles wie 3.1.0
+- OK: Stelle „Jonas Zeugnis“ ausgeschaltet (an, reversible): „Jonas“ bleibt aus wie 3.1.0
+- OK: Tabelle, Spalten bisher (an, reversible): alles wie 3.1.0
+- OK: Tabelle, Spalten name (an, reversible): alles wie 3.1.0
+- OK: Tabelle, Spalten ganz (an, reversible): alles wie 3.1.0
+- OK: Tabelle, Spalten Vorschlag (an, reversible): alles wie 3.1.0
+- OK: „Eigene Namen“ Zeugnis (aus, person): alles wie 3.1.0
+- OK: „Eigene Namen“ Lena Zeugnis (aus, person): alles wie 3.1.0
+- OK: „Eigene Namen“ Jonas Zeugnis (aus, person): alles wie 3.1.0
+- OK: „Eigene Namen“ Zeugnis (aus, person): alles wie 3.1.0
+- OK: „Eigene Namen“ Lena Zeugnis (aus, person): alles wie 3.1.0
+- OK: „Eigene Namen“ Jonas Zeugnis (aus, person): alles wie 3.1.0
+- OK: Einrichtung „Haus Zeugnis“ (aus, person): alles wie 3.1.0
+- OK: Autor der Datei heißt „Lena Zeugnis“ (aus, person): alles wie 3.1.0
+- OK: Stelle „Jonas Zeugnis“ ausgeschaltet (aus, person): „Jonas“ bleibt aus wie 3.1.0
+- OK: Tabelle, Spalten bisher (aus, person): alles wie 3.1.0
+- OK: Tabelle, Spalten name (aus, person): alles wie 3.1.0
+- OK: Tabelle, Spalten ganz (aus, person): alles wie 3.1.0
+- OK: Tabelle, Spalten Vorschlag (aus, person): alles wie 3.1.0
+- OK: „Eigene Namen“ Zeugnis (aus, name): alles wie 3.1.0
+- OK: „Eigene Namen“ Lena Zeugnis (aus, name): alles wie 3.1.0
+- OK: „Eigene Namen“ Jonas Zeugnis (aus, name): alles wie 3.1.0
+- OK: „Eigene Namen“ Zeugnis (aus, name): alles wie 3.1.0
+- OK: „Eigene Namen“ Lena Zeugnis (aus, name): alles wie 3.1.0
+- OK: „Eigene Namen“ Jonas Zeugnis (aus, name): alles wie 3.1.0
+- OK: Einrichtung „Haus Zeugnis“ (aus, name): alles wie 3.1.0
+- OK: Autor der Datei heißt „Lena Zeugnis“ (aus, name): alles wie 3.1.0
+- OK: Stelle „Jonas Zeugnis“ ausgeschaltet (aus, name): „Jonas“ bleibt aus wie 3.1.0
+- OK: Tabelle, Spalten bisher (aus, name): alles wie 3.1.0
+- OK: Tabelle, Spalten name (aus, name): alles wie 3.1.0
+- OK: Tabelle, Spalten ganz (aus, name): alles wie 3.1.0
+- OK: Tabelle, Spalten Vorschlag (aus, name): alles wie 3.1.0
+- OK: „Eigene Namen“ Zeugnis (aus, reversible): alles wie 3.1.0
+- OK: „Eigene Namen“ Lena Zeugnis (aus, reversible): alles wie 3.1.0
+- OK: „Eigene Namen“ Jonas Zeugnis (aus, reversible): alles wie 3.1.0
+- OK: „Eigene Namen“ Zeugnis (aus, reversible): alles wie 3.1.0
+- OK: „Eigene Namen“ Lena Zeugnis (aus, reversible): alles wie 3.1.0
+- OK: „Eigene Namen“ Jonas Zeugnis (aus, reversible): alles wie 3.1.0
+- OK: Einrichtung „Haus Zeugnis“ (aus, reversible): alles wie 3.1.0
+- OK: Autor der Datei heißt „Lena Zeugnis“ (aus, reversible): alles wie 3.1.0
+- OK: Stelle „Jonas Zeugnis“ ausgeschaltet (aus, reversible): „Jonas“ bleibt aus wie 3.1.0
+- OK: Tabelle, Spalten bisher (aus, reversible): alles wie 3.1.0
+- OK: Tabelle, Spalten name (aus, reversible): alles wie 3.1.0
+- OK: Tabelle, Spalten ganz (aus, reversible): alles wie 3.1.0
+- OK: Tabelle, Spalten Vorschlag (aus, reversible): alles wie 3.1.0
+
+## Oberfläche (Chromium)
+
+- OK: text.txt, person, an: dieselben Fragen wie 3.1.0
+- OK: text.txt, person, an: gespeicherte Datei enthält „Zeugnis“ 2-mal, keinen Namen, 3.1.0 enthielt es nicht
+- OK: text.txt, person, an: Schlusscheck meldet nichts, Person heißt „Jonas“, Buchstaben wie 3.1.0
+- OK: text.txt, name, an: dieselben Fragen wie 3.1.0
+- OK: text.txt, name, an: gespeicherte Datei enthält „Zeugnis“ 2-mal, keinen Namen, 3.1.0 enthielt es nicht
+- OK: text.txt, name, an: Schlusscheck meldet nichts, Person heißt „Jonas“, Buchstaben wie 3.1.0
+- OK: text.txt, reversible, an: dieselben Fragen wie 3.1.0
+- OK: text.txt, reversible, an: gespeicherte Datei enthält „Zeugnis“ 2-mal, keinen Namen, 3.1.0 enthielt es nicht
+- OK: text.txt, reversible, an: Schlusscheck meldet nichts, Person heißt „Jonas“, Buchstaben wie 3.1.0
+- OK: text.txt, reversible, an: Schlüsseldatei ohne „Zeugnis“
+- OK: text.txt, reversible, an: Rückbau mit 3.2.0 genau wie das Original
+- OK: text.txt, reversible, an: Rückbau mit 3.1.0 genau wie das Original
+- OK: brief.docx, person, an: dieselben Fragen wie 3.1.0
+- OK: brief.docx, person, an: gespeicherte Datei enthält „Zeugnis“ 3-mal, keinen Namen, 3.1.0 enthielt es nicht
+- OK: brief.docx, person, an: Schlusscheck meldet nichts, Person heißt „Jonas“, Buchstaben wie 3.1.0
+- OK: brief.docx, name, an: dieselben Fragen wie 3.1.0
+- OK: brief.docx, name, an: gespeicherte Datei enthält „Zeugnis“ 3-mal, keinen Namen, 3.1.0 enthielt es nicht
+- OK: brief.docx, name, an: Schlusscheck meldet nichts, Person heißt „Jonas“, Buchstaben wie 3.1.0
+- OK: brief.docx, reversible, an: dieselben Fragen wie 3.1.0
+- OK: brief.docx, reversible, an: gespeicherte Datei enthält „Zeugnis“ 3-mal, keinen Namen, 3.1.0 enthielt es nicht
+- OK: brief.docx, reversible, an: Schlusscheck meldet nichts, Person heißt „Jonas“, Buchstaben wie 3.1.0
+- OK: brief.docx, reversible, an: Schlüsseldatei ohne „Zeugnis“
+- OK: brief.docx, reversible, an: Rückbau mit 3.2.0 genau wie das Original
+- OK: brief.docx, reversible, an: Rückbau mit 3.1.0 genau wie das Original
+- OK: autor.docx, person, an: dieselben Fragen wie 3.1.0
+- OK: autor.docx, person, an: „Zeugnis“ bleibt ersetzt, gespeicherte Datei und Schlusscheck wie 3.1.0
+- OK: autor.docx, name, an: dieselben Fragen wie 3.1.0
+- OK: autor.docx, name, an: „Zeugnis“ bleibt ersetzt, gespeicherte Datei und Schlusscheck wie 3.1.0
+- OK: autor.docx, reversible, an: dieselben Fragen wie 3.1.0
+- OK: autor.docx, reversible, an: „Zeugnis“ bleibt ersetzt, gespeicherte Datei und Schlusscheck wie 3.1.0
+- OK: autor.docx, reversible, an: Schlüsseldatei mit „Zeugnis“
+- OK: autor.docx, reversible, an: Rückbau mit 3.2.0 genau wie das Original
+- OK: autor.docx, reversible, an: Rückbau mit 3.1.0 genau wie das Original
+- OK: text.txt, person, aus: dieselben Fragen wie 3.1.0
+- OK: text.txt, person, aus: gespeicherte Datei enthält „Zeugnis“ 2-mal, keinen Namen, 3.1.0 enthielt es nicht
+- OK: text.txt, person, aus: Schlusscheck meldet nichts, Person heißt „Jonas“, Buchstaben wie 3.1.0
+- OK: text.txt, name, aus: dieselben Fragen wie 3.1.0
+- OK: text.txt, name, aus: gespeicherte Datei enthält „Zeugnis“ 2-mal, keinen Namen, 3.1.0 enthielt es nicht
+- OK: text.txt, name, aus: Schlusscheck meldet nichts, Person heißt „Jonas“, Buchstaben wie 3.1.0
+- OK: text.txt, reversible, aus: dieselben Fragen wie 3.1.0
+- OK: text.txt, reversible, aus: gespeicherte Datei enthält „Zeugnis“ 2-mal, keinen Namen, 3.1.0 enthielt es nicht
+- OK: text.txt, reversible, aus: Schlusscheck meldet nichts, Person heißt „Jonas“, Buchstaben wie 3.1.0
+- OK: text.txt, reversible, aus: Schlüsseldatei ohne „Zeugnis“
+- OK: text.txt, reversible, aus: Rückbau mit 3.2.0 genau wie das Original
+- OK: text.txt, reversible, aus: Rückbau mit 3.1.0 genau wie das Original
+- OK: brief.docx, person, aus: dieselben Fragen wie 3.1.0
+- OK: brief.docx, person, aus: gespeicherte Datei enthält „Zeugnis“ 3-mal, keinen Namen, 3.1.0 enthielt es nicht
+- OK: brief.docx, person, aus: Schlusscheck meldet nichts, Person heißt „Jonas“, Buchstaben wie 3.1.0
+- OK: brief.docx, name, aus: dieselben Fragen wie 3.1.0
+- OK: brief.docx, name, aus: gespeicherte Datei enthält „Zeugnis“ 3-mal, keinen Namen, 3.1.0 enthielt es nicht
+- OK: brief.docx, name, aus: Schlusscheck meldet nichts, Person heißt „Jonas“, Buchstaben wie 3.1.0
+- OK: brief.docx, reversible, aus: dieselben Fragen wie 3.1.0
+- OK: brief.docx, reversible, aus: gespeicherte Datei enthält „Zeugnis“ 3-mal, keinen Namen, 3.1.0 enthielt es nicht
+- OK: brief.docx, reversible, aus: Schlusscheck meldet nichts, Person heißt „Jonas“, Buchstaben wie 3.1.0
+- OK: brief.docx, reversible, aus: Schlüsseldatei ohne „Zeugnis“
+- OK: brief.docx, reversible, aus: Rückbau mit 3.2.0 genau wie das Original
+- OK: brief.docx, reversible, aus: Rückbau mit 3.1.0 genau wie das Original
+- OK: autor.docx, person, aus: dieselben Fragen wie 3.1.0
+- OK: autor.docx, person, aus: „Zeugnis“ bleibt ersetzt, gespeicherte Datei und Schlusscheck wie 3.1.0
+- OK: autor.docx, name, aus: dieselben Fragen wie 3.1.0
+- OK: autor.docx, name, aus: „Zeugnis“ bleibt ersetzt, gespeicherte Datei und Schlusscheck wie 3.1.0
+- OK: autor.docx, reversible, aus: dieselben Fragen wie 3.1.0
+- OK: autor.docx, reversible, aus: „Zeugnis“ bleibt ersetzt, gespeicherte Datei und Schlusscheck wie 3.1.0
+- OK: autor.docx, reversible, aus: Schlüsseldatei mit „Zeugnis“
+- OK: autor.docx, reversible, aus: Rückbau mit 3.2.0 genau wie das Original
+- OK: autor.docx, reversible, aus: Rückbau mit 3.1.0 genau wie das Original
+- OK: „Zeugnis“ unter „Eigene Namen“ eingetragen: überall ersetzt; wieder entfernt: wie vorher
+- OK: 0 Anfragen nach außen
+- OK: keine Fehler auf der Seite
+
+**Ergebnis: bestanden** (307/307)
