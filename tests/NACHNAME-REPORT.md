@@ -112,27 +112,27 @@ Still bleiben jetzt: Ende, Freitag, Freund, Glück, Grund, Herr, Just, Kind, Kü
 
 ## Testtexte gegen 3.0.0
 
-- OK: 199 Texte, ohne und mit Ausnahmen: Treffer und Hinweise gleich (an, person)
+- OK: 199 Texte, ohne und mit Ausnahmen: Treffer und Hinweise gleich, bis auf die Ausnahme von 3.2.0 (an, person)
 - OK: … jedes Wort der Sammelfrage mit allen Stellen noch da (an, person)
-- neue Wörter (an): alltag-vornamen: Ball, Gold
-- OK: 199 Texte, ohne und mit Ausnahmen: Treffer und Hinweise gleich (an, reversible)
+- neue Wörter (an): alltag-vornamen: Hunger, Durst, Ball, Gold, Ritterrüstungen, Bruchrechnung, Angst, Ruhe
+- OK: 199 Texte, ohne und mit Ausnahmen: Treffer und Hinweise gleich, bis auf die Ausnahme von 3.2.0 (an, reversible)
 - OK: … jedes Wort der Sammelfrage mit allen Stellen noch da (an, reversible)
-- OK: 199 Texte, ohne und mit Ausnahmen: Treffer und Hinweise gleich (aus, person)
+- OK: 199 Texte, ohne und mit Ausnahmen: Treffer und Hinweise gleich, bis auf die Ausnahme von 3.2.0 (aus, person)
 - OK: … jedes Wort der Sammelfrage mit allen Stellen noch da (aus, person)
-- neue Wörter (aus): alltag-vornamen: Ball, Gold
-- OK: 199 Texte, ohne und mit Ausnahmen: Treffer und Hinweise gleich (aus, reversible)
+- neue Wörter (aus): alltag-vornamen: Hunger, Durst, Ball, Gold, Ritterrüstungen, Bruchrechnung, Angst, Ruhe
+- OK: 199 Texte, ohne und mit Ausnahmen: Treffer und Hinweise gleich, bis auf die Ausnahme von 3.2.0 (aus, reversible)
 - OK: … jedes Wort der Sammelfrage mit allen Stellen noch da (aus, reversible)
 
 | Text | Wörter | „Unsichere Treffer“ | Sammelfrage 3.0.0 | jetzt | neu |
 |---|---|---|---|---|---|
 | Alltagstext ohne Namen | 636 | an | 29 | 29 | – |
-- OK: Alltagstext ohne Namen (an): höchstens 5 neue Wörter je 600 Wörter
+- OK: Alltagstext ohne Namen (an): höchstens 5 neue Wörter je 600 Wörter (ohne die 0 neuen aus 3.2.0)
 | Alltagstext ohne Namen | 636 | aus | 31 | 31 | – |
-- OK: Alltagstext ohne Namen (aus): höchstens 5 neue Wörter je 600 Wörter
-| Alltagstext mit Vornamen | 458 | an | 1 | 3 | Ball, Gold |
-- OK: Alltagstext mit Vornamen (an): höchstens 5 neue Wörter je 600 Wörter
-| Alltagstext mit Vornamen | 458 | aus | 1 | 3 | Ball, Gold |
-- OK: Alltagstext mit Vornamen (aus): höchstens 5 neue Wörter je 600 Wörter
+- OK: Alltagstext ohne Namen (aus): höchstens 5 neue Wörter je 600 Wörter (ohne die 0 neuen aus 3.2.0)
+| Alltagstext mit Vornamen | 458 | an | 1 | 9 | Hunger, Durst, Ball, Gold, Ritterrüstungen, Bruchrechnung, Angst, Ruhe |
+- OK: Alltagstext mit Vornamen (an): höchstens 5 neue Wörter je 600 Wörter (ohne die 6 neuen aus 3.2.0)
+| Alltagstext mit Vornamen | 458 | aus | 1 | 9 | Hunger, Durst, Ball, Gold, Ritterrüstungen, Bruchrechnung, Angst, Ruhe |
+- OK: Alltagstext mit Vornamen (aus): höchstens 5 neue Wörter je 600 Wörter (ohne die 6 neuen aus 3.2.0)
 
 ## Oberfläche (Chromium)
 
@@ -198,5 +198,34 @@ Still bleiben jetzt: Ende, Freitag, Freund, Glück, Grund, Herr, Just, Kind, Kü
 - OK: … Rückbau in 3.0.0 genau wie das Original (blatt.xlsx, rückbaufähig, aus)
 - OK: 0 Anfragen nach außen
 - OK: keine Fehler auf der Seite
+
+Ausnahme von 3.2.0 genutzt (Datei, Satz, Wort): 25 Stellen
+
+- alltag-vornamen: „ete einen Vogel. Als es regnete, hatte Jonas Hunger und Lena Durst. Zum Glück hat“ – „Hunger“ (hinter dem Vornamen, gefragt)
+- alltag-vornamen: „Als es regnete, hatte Jonas Hunger und Lena Durst. Zum Glück hatte Tim Brot dab“ – „Durst“ (hinter dem Vornamen, gefragt)
+- alltag-vornamen: „eb die Klasse eine Arbeit. In Mathe hat Lena Fortschritte gemacht, in Deutsch braucht T“ – „Fortschritte“ (hinter dem Vornamen)
+- alltag-vornamen: „Fortschritte gemacht, in Deutsch braucht Tim Hilfe bei den Texten. Im Kunstraum“ – „Hilfe“ (hinter dem Vornamen)
+- alltag-vornamen: „um malte Jonas Bäume, und danach räumte Mila Stühle und Tische auf. Wegen Kopfsch“ – „Stühle“ (hinter dem Vornamen)
+- alltag-vornamen: „esuchte die Klasse das Museum. Dort sah Lena Bilder aus alter Zeit, während Tim F“ – „Bilder“ (hinter dem Vornamen)
+- alltag-vornamen: „sah Lena Bilder aus alter Zeit, während Tim Fragen zu den Ritterrüstungen stellt“ – „Fragen“ (hinter dem Vornamen)
+- alltag-vornamen: „na Bilder aus alter Zeit, während Tim Fragen zu den Ritterrüstungen stellte.“ – „zu“ (dahinter im selben Namen)
+- alltag-vornamen: „Bilder aus alter Zeit, während Tim Fragen zu den Ritterrüstungen stellte. An d“ – „den“ (dahinter im selben Namen)
+- alltag-vornamen: „er aus alter Zeit, während Tim Fragen zu den Ritterrüstungen stellte. An der Kasse zahlte“ – „Ritterrüstungen“ (dahinter im selben Namen, gefragt)
+- alltag-vornamen: „rrüstungen stellte. An der Kasse zahlte Mila Eintritt für die kleine Gruppe. Im Mus“ – „Eintritt“ (hinter dem Vornamen)
+- alltag-vornamen: „kleine Gruppe. Im Museumsladen kaufte Jonas Postkarten. Auf der Heimfahrt schlief Le“ – „Postkarten“ (hinter dem Vornamen)
+- alltag-vornamen: „hl und Zucker mit, für den Salat besorgt Tim Gurken. Die Lichterkette hängt Mila“ – „Gurken“ (hinter dem Vornamen)
+- alltag-vornamen: „gt Mila Freitag auf. Beim Aufbau trägt Jonas Bretter und holt den Hammer aus dem W“ – „Bretter“ (hinter dem Vornamen)
+- alltag-vornamen: „ütze zurück und reichte Jonas die Hand. Lena Bescheid zu geben war nicht nötig, sie“ – „Bescheid“ (hinter dem Vornamen)
+- alltag-vornamen: „Zu Hause übt Lena Lesen, jeden Tag zehn Minuten. In d“ – „Lesen“ (hinter dem Vornamen)
+- alltag-vornamen: „hn Minuten. In der Freiarbeit bearbeitet Tim Aufgaben zur Bruchrechnung. Für das Th“ – „Aufgaben“ (hinter dem Vornamen)
+- alltag-vornamen: „n. In der Freiarbeit bearbeitet Tim Aufgaben zur Bruchrechnung. Für das Theate“ – „zur“ (dahinter im selben Namen)
+- alltag-vornamen: „n der Freiarbeit bearbeitet Tim Aufgaben zur Bruchrechnung. Für das Theaterstück lernt M“ – „Bruchrechnung“ (dahinter im selben Namen, gefragt)
+- alltag-vornamen: „uchrechnung. Für das Theaterstück lernt Mila Text und Lieder, und für die Kulis“ – „Text“ (hinter dem Vornamen)
+- alltag-vornamen: „Lehrerin Tim. Zu Beginn des Jahres hatte Tim Angst vor Referaten, inzwischen häl“ – „Angst“ (hinter dem Vornamen, gefragt)
+- alltag-vornamen: „hreiben gefunden. In der Betreuung hat Jonas Ruhe, wenn er in der Leseecke sitz“ – „Ruhe“ (hinter dem Vornamen, gefragt)
+- alltag-vornamen: „der Leseecke sitzt. Bei Ausflügen trägt Lena Verantwortung für die Erste Hilfe Tasche.“ – „Verantwortung“ (hinter dem Vornamen)
+- alltag-vornamen: „lügen trägt Lena Verantwortung für die Erste Hilfe Tasche.“ – „Hilfe“ (weitere Stelle)
+- alltag-vornamen: „Termin ist im Herbst. Bis dahin sammelt Mila Ideen für die Projektwoche, und Tim“ – „Ideen“ (hinter dem Vornamen)
+
 
 **Ergebnis: bestanden** (167/167)

@@ -6,9 +6,10 @@
 // Aufruf: node tests/korpus4-test.mjs <src 2.12.1> <src 2.13.0> <src 2.13.1> [--update]   (Ergebnis: tests/KORPUS4-REPORT.md)
 import fs from 'node:fs';
 import path from 'node:path';
+import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import pako from 'pako';
-import { fold } from '../src/core/fold.js';
+import { fold, umlautVariant } from '../src/core/fold.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
@@ -108,6 +109,31 @@ for (const k of new Set([...Object.keys(V['2.13.1'].names), ...Object.keys(V.jet
     const other = new Set(['FIRST', 'LAST', 'GND_FIRST', 'GND_LAST', 'GND_ASK', 'STOP'].flatMap((x) => N[x].split('|')));
     const soll = N.AMBIGUOUS.split('|').filter((x) => !other.has(x) && [...x].length >= 3 && (cnt.get(x) || 0) >= 250 && !['kind', 'gluck', 'grund', 'ende'].includes(x)).sort();
     check('GND_AFTER (neu in 3.1.0): 73 Schlüssel, genau nach der Regel', soll.length === 73 && soll.join('|') === n, `${soll.length} / ${n.split('|').length}`); continue;
+  }
+  if (k === 'COMMON_ASK') continue; // mit COMMON_NONAME geprüft
+  if (k === 'COMMON_NONAME') { // neu in 3.2.0: Regel hier nachgerechnet (Zusammensetzungen: eigene Zählung über alle Trennstellen)
+    const N = V.jetzt.names; const cnt = new Map();
+    for (const f of ['vornamen', 'nachnamen']) for (const l of fs.readFileSync(path.join(here, `../src/data/gnd-${f}.txt`), 'utf8').split('\n')) { const [w, c] = l.split('\t'); if (w) for (const y of [fold(w), fold(umlautVariant(w) || w)]) cnt.set(y, Math.max(cnt.get(y) || 0, Number(c))); }
+    const D = createRequire(import.meta.url)('all-the-german-words').map((w) => w.normalize('NFC'));
+    const all = new Set(D.map((w) => w.toLowerCase())); const low = new Set(D.filter((w) => w[0] === w[0].toLowerCase()).map((w) => w.toLowerCase()));
+    const forms = new Map(); for (const l of all) { const y = fold(l); if (!forms.has(y)) forms.set(y, []); forms.get(y).push(l); }
+    const uml = (y) => y.replace(/ae/g, 'a').replace(/oe/g, 'o').replace(/ue/g, 'u');
+    const formsOf = (y) => [...new Set([...(forms.get(y) || []), ...(uml(y) !== y ? (forms.get(uml(y)) || []).filter((f) => /[äöü]/.test(f)) : [])])];
+    const other = new Set(['FIRST', 'LAST', 'GND_FIRST', 'GND_LAST', 'GND_ASK', 'STOP', 'AMBIGUOUS'].flatMap((x) => N[x].split('|')));
+    const src = JSON.parse(fs.readFileSync(path.join(here, '../node_modules/@zxcvbn-ts/language-de/src/commonWords.json'), 'utf8')).map((w) => fold(w));
+    const soll = [...new Set([...src.filter((x) => [...x].length >= 3 && !other.has(x) && (cnt.get(x) || 0) < 250 && formsOf(x).length), 'deutsch', 'hunger'])].sort();
+    const FUGE = ['', 's', 'es', 'n', 'en', 'e', 'er']; const isW = (x) => x.length >= 3 && all.has(x);
+    const need = new Set(soll.flatMap(formsOf)); const comp = new Map(); const inc = (x) => comp.set(x, (comp.get(x) || 0) + 1);
+    for (const w of all) for (let i = 3; i <= w.length - 3; i++) {
+      const h = w.slice(0, i); const t = w.slice(i);
+      if (need.has(t) && FUGE.some((g) => h.endsWith(g) && isW(h.slice(0, h.length - g.length)))) inc(t);
+      if (need.has(h) && FUGE.some((g) => t.startsWith(g) && isW(t.slice(g.length)))) inc(h);
+    }
+    const cntL = new Map(); for (const l of fs.readFileSync(path.join(here, '../src/data/gnd-nachnamen.txt'), 'utf8').split('\n')) { const [w, c] = l.split('\t'); if (w) for (const y of [fold(w), fold(umlautVariant(w) || w)]) cntL.set(y, Math.max(cntL.get(y) || 0, Number(c))); }
+    const EXTRA = ['beethoven', 'hitler', 'shakespeare', 'stalin', 'steuermann', 'bootsmann', 'balken', 'besen', 'braten', 'esel', 'floh', 'graben', 'hals', 'kissen', 'knochen', 'leim', 'ofen', 'pinsel', 'riemen', 'schinken', 'schlussel', 'stab', 'trommel', 'weizen', 'zwiebel', 'gurke', 'daumen', 'elend'];
+    const ask = soll.filter((x) => (cnt.get(x) || 0) >= 20 || (x.endsWith('s') && !N.STOP.split('|').includes(x.slice(0, -1)) && (cntL.get(x.slice(0, -1)) || 0) >= 20) || EXTRA.includes(x) || !(formsOf(x).some((f) => low.has(f)) || Math.max(0, ...formsOf(x).map((f) => comp.get(f) || 0)) >= 3));
+    check(`COMMON_NONAME (neu in 3.2.0): 16.336 Schlüssel, genau nach der Regel`, soll.length === 16336 && soll.join('|') === n, `${soll.length} / ${n.split('|').length}`);
+    check(`COMMON_ASK (neu in 3.2.0): 2.614 Schlüssel, genau nach der Regel`, ask.length === 2614 && ask.join('|') === N.COMMON_ASK, `${ask.length} / ${N.COMMON_ASK.split('|').length}`); continue;
   }
   if (!PLUS[k]) { check(`${k} Zeichen für Zeichen wie 2.13.1`, a !== undefined && a === n); continue; }
   const now = new Set((n || '').split('|')); const was = (a || '').split('|');

@@ -13,6 +13,7 @@ import pako from 'pako';
 import JSZip from 'jszip';
 import { fold } from '../src/core/fold.js';
 import { testDocs } from './testtexte.mjs';
+import { ausnahme, trimHits, genutztZeilen } from './ausnahme-woerter.mjs';
 import { ALLTAG } from './namenbank/alltag.mjs';
 import { ALLTAG_VORNAMEN } from './namenbank/alltag-vornamen.mjs';
 import { startAnon, loadIn, goTo, saveKey, ackAll, exportWithAck, rbConfirm, columnsAsBefore } from './ui-helpers.mjs';
@@ -27,6 +28,7 @@ fs.mkdirSync(outDir, { recursive: true });
 const load = async (src) => { const m = (f) => import(pathToFileURL(path.join(path.resolve(src), f)).href); return { d: await m('core/detect.js'), rw: await m('core/restwoerter.js'), lex: await m('core/lexicon.js'), names: await m('generated/names.js') }; };
 const alt = await load(OLD);
 const neu = await load(path.join(here, '../src'));
+const v310 = await load(path.join(OLD, '../../src-3.1.0/src')); // neben dem Ordner von 3.0.0 (run-all.mjs)
 const dict = neu.rw.makeDict(new TextDecoder().decode(pako.inflateRaw(Buffer.from(fs.readFileSync(path.join(here, '../src/generated/woerter.b64'), 'utf8'), 'base64'))));
 const known = (w, f) => neu.rw.isKnown(dict, w, f);
 const out = ['# Nachname hinter einem Vornamen (Version 3.1.0 gegen 3.0.0)', ''];
@@ -129,13 +131,16 @@ for (const on of [true, false]) for (const mode of ['person', 'reversible']) {
   const hits = []; const lost = []; const plus = [];
   for (const [name, u] of docs) for (const exc of [[], ['Müller', 'Binder']]) {
     const a = run(alt, u, on, { mode, exc }); const n = run(neu, u, on, { mode, exc });
-    if (JSON.stringify([a.r.hits, a.r.orgWeak]) !== JSON.stringify([n.r.hits, n.r.orgWeak])) hits.push(name);
+    if (JSON.stringify([a.r.hits, a.r.orgWeak]) !== JSON.stringify([n.r.hits, n.r.orgWeak])) {
+      const x = ausnahme(a.r, n.r, n.rest, known, name); const slim = (h) => [h.s, h.e, h.type, h.on].join(':');
+      if (x.bad.length || trimHits(a.r, x.allowed).map(slim).sort().join() !== n.r.hits.map(slim).sort().join() || JSON.stringify(a.r.orgWeak) !== JSON.stringify(n.r.orgWeak)) hits.push(name);
+    }
     const now = new Map(n.rest.map((w) => [w.key, w]));
     for (const w of a.rest) if (JSON.stringify(now.get(w.key)) !== JSON.stringify(w)) lost.push(`${name}: ${w.word}`);
     const had = new Set(a.rest.map((w) => w.key)); const p = n.rest.filter((w) => !had.has(w.key));
     if (p.length && !exc.length) plus.push(`${name}: ${p.map((w) => w.word).join(', ')}`);
   }
-  check(`${docs.length} Texte, ohne und mit Ausnahmen: Treffer und Hinweise gleich (${sw(on)}, ${mode})`, !hits.length, hits.slice(0, 5).join(', '));
+  check(`${docs.length} Texte, ohne und mit Ausnahmen: Treffer und Hinweise gleich, bis auf die Ausnahme von 3.2.0 (${sw(on)}, ${mode})`, !hits.length, hits.slice(0, 5).join(', '));
   check(`… jedes Wort der Sammelfrage mit allen Stellen noch da (${sw(on)}, ${mode})`, !lost.length, lost.slice(0, 5).join(', '));
   if (mode === 'person') out.push(`- neue Wörter (${sw(on)}): ${plus.join('; ') || 'keine'}`);
 }
@@ -145,7 +150,10 @@ for (const [name, t] of [['Alltagstext ohne Namen', ALLTAG], ['Alltagstext mit V
   const a = run(alt, unitsOf(t), on).rest; const b = run(neu, unitsOf(t), on).rest; const had = new Set(a.map((w) => w.key));
   const p = b.filter((w) => !had.has(w.key)).map((w) => w.word);
   out.push(`| ${name} | ${n} | ${sw(on)} | ${a.length} | ${b.length} | ${p.join(', ') || '–'} |`);
-  check(`${name} (${sw(on)}): höchstens 5 neue Wörter je 600 Wörter`, p.length * 600 / n <= 5, p.join(', '));
+  // Version 3.2.0: Wörter, die 3.1.0 noch ersetzt hat und die jetzt gefragt werden, zählen nicht mit (Grenze dafür in woerter-test)
+  const v31 = run(v310, unitsOf(t), on); const in31 = new Set(v31.r.hits.filter((h) => h.on).flatMap((h) => neu.d.tokenize(v31.r.fullText.slice(h.s, h.e)).map((x) => fold(x.t))));
+  const old = p.filter((w) => !in31.has(fold(w)));
+  check(`${name} (${sw(on)}): höchstens 5 neue Wörter je 600 Wörter (ohne die ${p.length - old.length} neuen aus 3.2.0)`, old.length * 600 / n <= 5, old.join(', '));
 }
 
 // ---------- 4. Oberfläche ----------
@@ -250,6 +258,7 @@ await browser.close();
 check('0 Anfragen nach außen', !requests.length, requests.slice(0, 3).join(', '));
 check('keine Fehler auf der Seite', !errors.length, errors.slice(0, 3).join(' | '));
 
+out.push(...genutztZeilen());
 out.push('', `**Ergebnis: ${ok === total ? 'bestanden' : 'NICHT bestanden'}** (${ok}/${total})`);
 fs.writeFileSync(path.join(here, 'NACHNAME-REPORT.md'), out.join('\n') + '\n');
 console.log(out.join('\n'));

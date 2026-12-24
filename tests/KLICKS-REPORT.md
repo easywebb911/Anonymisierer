@@ -65,7 +65,7 @@ Je Zelle: Median / Höchstwert / Summe der Klicks je Dokument.
 | korpus3 | 18 | 0 / 1 / 6 | 0 / 1 / 6 | 1 / 5 / 22 | 1 / 7 / 25 | 1 / 5 / 16 | 1 / 7 / 19 | 1 / 5 / 23 | 1 / 7 / 26 | 1 |
 | korpus4 | 16 | 0 / 1 / 1 | 0 / 1 / 1 | 1,5 / 5 / 31 | 1,5 / 5 / 31 | 1 / 5 / 30 | 1 / 5 / 30 | 3 / 5 / 40 | 3 / 5 / 40 | 0 |
 | **alle 61 Texte** | 61 | 1 / 3 / 47 | 1 / 3 / 47 | 2 / 6 / 117 | 2 / 7 / 121 | 1 / 5 / 61 | 1 / 7 / 65 | 1 / 5 / 88 | 1 / 7 / 92 | 17 |
-| **8 Dateien** | 8 | 1 / 2 / 8 | 1 / 2 / 8 | 4 / 9 / 30 | 4 / 9 / 30 | 1 / 3 / 10 | 1 / 3 / 10 | 3,5 / 10 / 34 | 3,5 / 10 / 34 | 4 |
+| **8 Dateien** | 8 | 1 / 2 / 8 | 1 / 2 / 8 | 4 / 9 / 30 | 4 / 9 / 30 | 1 / 3 / 10 | 1 / 3 / 10 | 3,5 / 10 / 34 | 3,5 / 10 / 35 | 4 |
 | korpus5 | 14 | 0 / 2 / 4 | 0 / 2 / 5 | 0 / 2 / 7 | 1,5 / 8 / 33 | 0 / 1 / 2 | 1 / 8 / 27 | 0 / 6 / 7 | 3 / 8 / 44 | 0 |
 
 | Datei | Namensfragen: Klicks vorher | nachher | alle Klicks vorher | nachher |
@@ -98,13 +98,14 @@ Je Zelle: Median / Höchstwert / Summe der Klicks je Dokument.
 
 Fünf Dokumente mit den meisten Klicks für Namensfragen nachher: 1-tabelle 3 → 3; 1-liste 3 → 3; 1-kurse2 3 → 3; 2-notiz 3 → 3; 2-vertretung 3 → 3
 
-- OK: aus: 65 Dokumente – gleiche Stellen, gleiche Umschaltungen, gleiche Antworten, gleiche Listen, Ausgabe („Person A“ und rückbaufähig) und Schlüsseldatei gleich – 227 Antworten verglichen; Schlüsseldatei mit format,formatVersion,warnung,hinweis,modus,quelle,platzhalter,personen,einrichtungen
+- OK: aus: 64 Dokumente – gleiche Stellen, gleiche Umschaltungen, gleiche Antworten, gleiche Listen, Ausgabe („Person A“ und rückbaufähig) und Schlüsseldatei gleich – 227 Antworten verglichen; Schlüsseldatei mit format,formatVersion,warnung,hinweis,modus,quelle,platzhalter,personen,einrichtungen
 - OK: aus: 2-notiz – erlaubter Unterschied: ersetzt Reuter; Sammelfrage Reuter – ersetzt Reuter; Sammelfrage Reuter
 - OK: aus: 2-konferenz – erlaubter Unterschied: ersetzt Ben; Sammelfrage – – ersetzt Ben; Sammelfrage –
 - OK: aus: 3-liste – erlaubter Unterschied: ersetzt Hummel; Sammelfrage Hummel – ersetzt Hummel; Sammelfrage Hummel
 - OK: aus: 3-notiz – erlaubter Unterschied: ersetzt Storch, Lechner; Sammelfrage Storch, Lechner – ersetzt Storch, Lechner; Sammelfrage Storch, Lechner
+- OK: aus: protokoll.pdf – erlaubter Unterschied: ersetzt –; Sammelfrage Rolle – ersetzt –; Sammelfrage Rolle
 - OK: aus: kein Wort weniger ersetzt oder in der Sammelfrage als in der Vorversion (auch korpus5)
-- OK: aus: kein Dokument braucht mehr Klicks für Namensfragen als vorher; mehr Klicks insgesamt nur die 4 Dokumente mit erlaubtem Unterschied (Sammelfrage)
+- OK: aus: kein Dokument braucht mehr Klicks für Namensfragen als vorher; mehr Klicks insgesamt nur die 5 Dokumente mit erlaubtem Unterschied (Sammelfrage)
 
 ## 2. Reihenfolge der Antworten und Rücknahme wie bei Einzelfragen in dieser Reihenfolge
 
@@ -232,4 +233,4 @@ Fünf Dokumente mit den meisten Klicks für Namensfragen nachher: 1-tabelle 3 �
 
 Referenzen alter Versionen (tests/referenz/): gespeichert verwendet – 166 aus der Datei, 0 frisch gerechnet.
 
-**Prüfungen: 126 von 126 bestanden.**
+**Prüfungen: 127 von 127 bestanden.**

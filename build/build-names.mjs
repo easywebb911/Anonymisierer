@@ -141,7 +141,7 @@ const lowSet = new Set(); const capSet = new Set(); const allForms = new Map();
 for (const w of dictWords) { const l = w.normalize('NFC').toLowerCase(); (w[0] !== w[0].toLowerCase() ? capSet : lowSet).add(l); const k = fold(w); let e = allForms.get(k); if (!e) allForms.set(k, e = new Set()); e.add(l); }
 const formsOf = (k) => { const r = new Set(allForms.get(k) || []); const k2 = k.replace(/ae/g, 'a').replace(/oe/g, 'o').replace(/ue/g, 'u'); if (k2 !== k) for (const f of allForms.get(k2) || []) if (/[äöü]/.test(f)) r.add(f); return [...r]; };
 const gndCommon = gndNew.filter((k) => common.has(k));
-const wanted = new Set(); for (const k of [...gndUse, ...gndCommon]) for (const f of formsOf(k)) wanted.add(f);
+const wanted = new Set(); for (const k of [...gndUse, ...gndCommon, ...common]) for (const f of formsOf(k)) wanted.add(f);
 const FUGE = ['', 's', 'es', 'n', 'en', 'e', 'er'];
 const isWord = (x) => x.length >= 3 && (lowSet.has(x) || capSet.has(x));
 const comp = new Map();
@@ -193,6 +193,25 @@ const AFTER_MIN = 250;
 const AFTER_NOT = new Set(['kind', 'gluck', 'grund', 'ende']);
 const inUse = new Set([...first.keys(), ...last.keys(), ...GF, ...GL, ...GA]);
 const GN = [...amb].filter((k) => !inUse.has(k) && !stop.has(k) && !AFTER_NOT.has(k) && [...k].length >= 3 && (cntL.get(k) || 0) >= AFTER_MIN).sort();
+// Version 3.2.0: häufige deutsche Wörter, die in keiner Namensliste stehen und in der GND selten Name sind („Zeugnis“, „Leistungen“):
+// setzen einen Namen hinter einem Vornamen nicht fort. Nur Wörter der deutschen Wortliste: Die Quelle der häufigen Wörter kennt auch
+// Namen aus Filmen („Kaltenthal“), die weiter ersetzt werden.
+// CA = die davon, die hinter einem Vornamen gefragt werden: auch als Name belegt („Fieber“, „Knopf“) oder nicht sicher ein normales Wort
+// (keine kleingeschriebene Form und weniger als 3 Zusammensetzungen: „Bauchweh“, aber auch „Houdini“). Alle übrigen bleiben ohne Frage stehen
+const NONAME_MAX = 250;
+const NONAME_ASK = 20;
+const NONAME_EXTRA = ['deutsch', 'hunger'];
+const NONAME_COMP = 3;
+const ASK_EXTRA = new Set(['beethoven', 'hitler', 'shakespeare', 'stalin', // viele Zusammensetzungen, trotzdem ein Name
+  // normale Wörter, die vereinzelt auch Familienname sind (Guardian-Lauf 2, Fund 6; Entscheidung Easy)
+  'steuermann', 'bootsmann', 'balken', 'besen', 'braten', 'esel', 'floh', 'graben', 'hals', 'kissen', 'knochen', 'leim', 'ofen', 'pinsel', 'riemen', 'schinken',
+  'schlussel', 'stab', 'trommel', 'weizen', 'zwiebel', 'gurke', 'daumen', 'elend']);
+const cntOf = (k) => Math.max(cntF.get(k) || 0, cntL.get(k) || 0);
+const CN = [...new Set([...[...common].filter((k) => [...k].length >= 3 && !inUse.has(k) && !amb.has(k) && !stop.has(k) && formsOf(k).length && cntOf(k) < NONAME_MAX), ...NONAME_EXTRA])].sort();
+const plainWord = (k) => formsOf(k).some((f) => lowSet.has(f)) || compOf(k) >= NONAME_COMP;
+// auch der Genitiv eines Namens wird gefragt („Lena Wildes Jacke“, „Lena Tölles Heft“): ohne -s mindestens NONAME_ASK Datensätze als Nachname
+const genitive = (k) => /s$/.test(k) && (cntL.get(k.slice(0, -1)) || 0) >= NONAME_ASK;
+const CA = CN.filter((k) => cntOf(k) >= NONAME_ASK || genitive(k) || !plainWord(k) || ASK_EXTRA.has(k));
 
 const allKeys = [...new Set([...first.keys(), ...last.keys()])].sort();
 const F = allKeys.filter((k) => first.has(k));
@@ -214,9 +233,11 @@ export const GND_ASK = ${JSON.stringify(GA.join('|'))};
 export const GND_HERKUNFT = ${JSON.stringify(GH.join('|'))};
 export const GND_ASK_FIRST = ${JSON.stringify([...askFirst].sort().join('|'))};
 export const GND_AFTER = ${JSON.stringify(GN.join('|'))};
+export const COMMON_NONAME = ${JSON.stringify(CN.join('|'))};
+export const COMMON_ASK = ${JSON.stringify(CA.join('|'))};
 `;
 fs.mkdirSync(path.join(root, 'src/generated'), { recursive: true });
 fs.writeFileSync(path.join(root, 'src/generated/names.js'), out);
 const report = { vornamen: F.length, nachnamen: L.length, gesamtSchluessel: allKeys.length, mehrdeutigInListen: AMB.length, kurz: SHORT, gnd: { vornamen: GF.length, nachnamen: GL.length, sammelfrage: GA.length, weggelassen: gndUse.length - GF.length - GL.length - GA.length, herkunft: GH.length, haeufigeWoerterVerworfen: gndNew.length - gndUse.length }, locales: stats };
 fs.writeFileSync(path.join(root, 'src/generated/names-report.json'), JSON.stringify(report, null, 1));
-console.log(`Namen: ${F.length} Vornamen-Schlüssel, ${L.length} Nachnamen-Schlüssel, ${AMB.length} mehrdeutig, Zusatzliste GND ${GF.length} + ${GL.length}, Sammelfrage ${GA.length}, hinter Vornamen ${GN.length}, weggelassen ${gndUse.length - GF.length - GL.length - GA.length}, Herkunft ${GH.length} (${gndNew.length - gndUse.length} häufige Wörter verworfen), Datei ${(out.length / 1024).toFixed(0)} KB`);
+console.log(`Namen: ${F.length} Vornamen-Schlüssel, ${L.length} Nachnamen-Schlüssel, ${AMB.length} mehrdeutig, Zusatzliste GND ${GF.length} + ${GL.length}, Sammelfrage ${GA.length}, hinter Vornamen ${GN.length}, häufige Wörter ohne Name ${CN.length} (davon gefragt ${CA.length}), weggelassen ${gndUse.length - GF.length - GL.length - GA.length}, Herkunft ${GH.length} (${gndNew.length - gndUse.length} häufige Wörter verworfen), Datei ${(out.length / 1024).toFixed(0)} KB`);

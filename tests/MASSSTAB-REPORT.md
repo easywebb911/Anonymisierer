@@ -191,6 +191,76 @@ Ausnahmen: 37 (seit Guardian-Lauf 5 keine Ausnahme mehr erlaubt; seit 2.11.0 gen
 - fixtures-pfade/pfade-unueblich.xlsx, nach „Nein“: Blatt Liste Kühnel, Zelle A1, „Name“ (Stelle „Name“)
 - fixtures-pfade/pfade-unueblich.xlsx, nach „Ja“ → „Nein“: Blatt Liste Kühnel, Zelle A1, „Name“ (Stelle „Name“)
 - fixtures-pfade/pfade-unueblich.xlsx, Liste aus, dann markiert: Blatt Liste Kühnel, Zelle A1, „Name“ (Stelle „Name“)
+
+Ausnahme von 3.2.0 genutzt (Datei, Satz, Wort): 8 Stellen
+
+- fixtures/schrift-celik.txt: „Form ÇELİK: ÇELİK Unterlagen liegen vor.“ – „Unterlagen“ (hinter dem Vornamen)
+- fixtures/schrift-celik.txt: „Form ÇELİKS: ÇELİKS Unterlagen liegen vor.“ – „Unterlagen“ (weitere Stelle)
+- fixtures/schrift-celik.txt: „Form ÇELİK’S: ÇELİK’S Unterlagen liegen vor.“ – „Unterlagen“ (weitere Stelle)
+- fixtures/schrift-celik.txt: „Form ÇELİKs: ÇELİKs Unterlagen liegen vor.“ – „Unterlagen“ (weitere Stelle)
+- fixtures/schrift-yilmaz.txt: „Form YILMAZ: YILMAZ Unterlagen liegen vor.“ – „Unterlagen“ (hinter dem Vornamen)
+- fixtures/schrift-yilmaz.txt: „Form YILMAZS: YILMAZS Unterlagen liegen vor.“ – „Unterlagen“ (weitere Stelle)
+- fixtures/schrift-yilmaz.txt: „Form YILMAZ’S: YILMAZ’S Unterlagen liegen vor.“ – „Unterlagen“ (weitere Stelle)
+- fixtures/schrift-yilmaz.txt: „Form YILMAZs: YILMAZs Unterlagen liegen vor.“ – „Unterlagen“ (weitere Stelle)
+
+Betroffene Stellen der Vorversionen je Ablauf: 56
+- fixtures/schrift-celik.txt, gegen 2.8.0: „ÇELİK Unterlagen“
+- fixtures/schrift-celik.txt, gegen 2.8.0: „Unterlagen“
+- fixtures/schrift-celik.txt, gegen 2.8.0: „Unterlagen“
+- fixtures/schrift-celik.txt, gegen 2.8.0: „Unterlagen“
+- fixtures/schrift-celik.txt, ohne Antwort: „ÇELİK Unterlagen“
+- fixtures/schrift-celik.txt, ohne Antwort: „Unterlagen“
+- fixtures/schrift-celik.txt, ohne Antwort: „Unterlagen“
+- fixtures/schrift-celik.txt, ohne Antwort: „Unterlagen“
+- fixtures/schrift-celik.txt, nach „Nein“: „ÇELİK Unterlagen“
+- fixtures/schrift-celik.txt, nach „Nein“: „Unterlagen“
+- fixtures/schrift-celik.txt, nach „Nein“: „Unterlagen“
+- fixtures/schrift-celik.txt, nach „Nein“: „Unterlagen“
+- fixtures/schrift-celik.txt, nach „Ja“ → „Nein“: „ÇELİK Unterlagen“
+- fixtures/schrift-celik.txt, nach „Ja“ → „Nein“: „Unterlagen“
+- fixtures/schrift-celik.txt, nach „Ja“ → „Nein“: „Unterlagen“
+- fixtures/schrift-celik.txt, nach „Ja“ → „Nein“: „Unterlagen“
+- fixtures/schrift-celik.txt, „Unsichere“ aus: „ÇELİK Unterlagen“
+- fixtures/schrift-celik.txt, „Unsichere“ aus: „Unterlagen“
+- fixtures/schrift-celik.txt, „Unsichere“ aus: „Unterlagen“
+- fixtures/schrift-celik.txt, „Unsichere“ aus: „Unterlagen“
+- fixtures/schrift-celik.txt, „Unsichere“ aus, dann „Nein“: „ÇELİK Unterlagen“
+- fixtures/schrift-celik.txt, „Unsichere“ aus, dann „Nein“: „Unterlagen“
+- fixtures/schrift-celik.txt, „Unsichere“ aus, dann „Nein“: „Unterlagen“
+- fixtures/schrift-celik.txt, „Unsichere“ aus, dann „Nein“: „Unterlagen“
+- fixtures/schrift-celik.txt, Liste aus, dann markiert: „ÇELİK Unterlagen“
+- fixtures/schrift-celik.txt, Liste aus, dann markiert: „Unterlagen“
+- fixtures/schrift-celik.txt, Liste aus, dann markiert: „Unterlagen“
+- fixtures/schrift-celik.txt, Liste aus, dann markiert: „Unterlagen“
+- fixtures/schrift-yilmaz.txt, gegen 2.8.0: „YILMAZ Unterlagen“
+- fixtures/schrift-yilmaz.txt, gegen 2.8.0: „Unterlagen“
+- fixtures/schrift-yilmaz.txt, gegen 2.8.0: „Unterlagen“
+- fixtures/schrift-yilmaz.txt, gegen 2.8.0: „Unterlagen“
+- fixtures/schrift-yilmaz.txt, ohne Antwort: „YILMAZ Unterlagen“
+- fixtures/schrift-yilmaz.txt, ohne Antwort: „Unterlagen“
+- fixtures/schrift-yilmaz.txt, ohne Antwort: „Unterlagen“
+- fixtures/schrift-yilmaz.txt, ohne Antwort: „Unterlagen“
+- fixtures/schrift-yilmaz.txt, nach „Nein“: „YILMAZ Unterlagen“
+- fixtures/schrift-yilmaz.txt, nach „Nein“: „Unterlagen“
+- fixtures/schrift-yilmaz.txt, nach „Nein“: „Unterlagen“
+- fixtures/schrift-yilmaz.txt, nach „Nein“: „Unterlagen“
+- fixtures/schrift-yilmaz.txt, nach „Ja“ → „Nein“: „YILMAZ Unterlagen“
+- fixtures/schrift-yilmaz.txt, nach „Ja“ → „Nein“: „Unterlagen“
+- fixtures/schrift-yilmaz.txt, nach „Ja“ → „Nein“: „Unterlagen“
+- fixtures/schrift-yilmaz.txt, nach „Ja“ → „Nein“: „Unterlagen“
+- fixtures/schrift-yilmaz.txt, „Unsichere“ aus: „YILMAZ Unterlagen“
+- fixtures/schrift-yilmaz.txt, „Unsichere“ aus: „Unterlagen“
+- fixtures/schrift-yilmaz.txt, „Unsichere“ aus: „Unterlagen“
+- fixtures/schrift-yilmaz.txt, „Unsichere“ aus: „Unterlagen“
+- fixtures/schrift-yilmaz.txt, „Unsichere“ aus, dann „Nein“: „YILMAZ Unterlagen“
+- fixtures/schrift-yilmaz.txt, „Unsichere“ aus, dann „Nein“: „Unterlagen“
+- fixtures/schrift-yilmaz.txt, „Unsichere“ aus, dann „Nein“: „Unterlagen“
+- fixtures/schrift-yilmaz.txt, „Unsichere“ aus, dann „Nein“: „Unterlagen“
+- fixtures/schrift-yilmaz.txt, Liste aus, dann markiert: „YILMAZ Unterlagen“
+- fixtures/schrift-yilmaz.txt, Liste aus, dann markiert: „Unterlagen“
+- fixtures/schrift-yilmaz.txt, Liste aus, dann markiert: „Unterlagen“
+- fixtures/schrift-yilmaz.txt, Liste aus, dann markiert: „Unterlagen“
+
 - OK: 0 Anfragen ins Netz (0)
 - OK: 0 Fehler in der Seite (0)
 

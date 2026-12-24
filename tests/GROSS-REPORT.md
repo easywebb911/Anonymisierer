@@ -1400,8 +1400,8 @@ Sonnenblume“ in Tabelle – xl/worksheets/sheet1.xml
 - OK: grossform-einzig.txt: Kreislauf exakt – Urteil „passend“, Auffälligkeiten 0; 14 Platzhalter; z. B. Nachname A = „MÜLLER'S“, Nachname A2 = „MÜLLER’S“; Ausgabe enthält „Nachname AS“-artige Reste: nein
 - OK: grossform-einzig.csv: Kreislauf exakt – Urteil „passend“, Auffälligkeiten 0; 14 Platzhalter; z. B. Nachname A = „MÜLLER'S“, Nachname A2 = „MÜLLER’S“; Ausgabe enthält „Nachname AS“-artige Reste: nein
 - OK: schrift-strauss.txt: Kreislauf exakt – Urteil „passend“, Auffälligkeiten 0; 6 Platzhalter; z. B. Nachname A2 = „STRAUSS“, Nachname A3 = „STRAUSSES“; Ausgabe enthält „Nachname AS“-artige Reste: nein
-- OK: schrift-yilmaz.txt: Kreislauf exakt – Urteil „passend“, Auffälligkeiten 0; 7 Platzhalter; z. B. Nachname A3 = „YILMAZS“, Nachname A4 = „YILMAZ’S“; Ausgabe enthält „Nachname AS“-artige Reste: nein
-- OK: schrift-celik.txt: Kreislauf exakt – Urteil „passend“, Auffälligkeiten 0; 7 Platzhalter; z. B. Nachname A3 = „ÇELİKS“, Nachname A4 = „ÇELİK’S“; Ausgabe enthält „Nachname AS“-artige Reste: nein
+- OK: schrift-yilmaz.txt: Kreislauf exakt – Urteil „passend“, Auffälligkeiten 0; 5 Platzhalter; z. B. Nachname A3 = „YILMAZS“, Nachname A4 = „YILMAZ’S“; Ausgabe enthält „Nachname AS“-artige Reste: nein
+- OK: schrift-celik.txt: Kreislauf exakt – Urteil „passend“, Auffälligkeiten 0; 5 Platzhalter; z. B. Nachname A3 = „ÇELİKS“, Nachname A4 = „ÇELİK’S“; Ausgabe enthält „Nachname AS“-artige Reste: nein
 - OK: schrift-brzeczek.txt: Kreislauf exakt – Urteil „passend“, Auffälligkeiten 0; 5 Platzhalter; z. B. Nachname A3 = „BRZĘCZEKS“, Nachname A4 = „BRZĘCZEK’S“; Ausgabe enthält „Nachname AS“-artige Reste: nein
 - OK: schrift-mueller.txt: Kreislauf exakt – Urteil „passend“, Auffälligkeiten 0; 6 Platzhalter; z. B. Nachname A3 = „MÜLLERS“, Nachname B2 = „MUELLERS“; Ausgabe enthält „Nachname AS“-artige Reste: nein
 

@@ -109,8 +109,31 @@ function isInitial(toks, k) {
   return tk.word && [...tk.t].length === 1 && tk.cap && toks[k + 1] && toks[k + 1].t === '.' && toks[k + 1].s === tk.e;
 }
 
+// Version 3.2.0: Steht „Vorname Wort“ (Namensfolge ab Token j, Wort = Token k) im Fließtext? Nur dort setzt ein häufiges Wort den
+// Namen nicht fort. Fließtext: direkt davor oder dahinter ein kleingeschriebenes Wort, dazwischen nur Leerzeichen. Namens-Umfeld
+// (Verhalten wie 3.1.0) ist alles andere und immer: Anrede, Gruß- oder Rollenwort („Klassenlehrerin“) oder ein Doppelpunkt direkt
+// davor, „geb.“ dahinter
+const ROLE_END = [...lex.WEAK_TITLES].filter((x) => x.length >= 5);
+const BIRTH = new Set(['geb', 'geborene', 'geborener', 'geborenen']);
+function inProse(toks, j, k, ctx, gap, exceptions) {
+  const lower = (a, b, tk) => !!(a && b && tk.word && /^\p{Ll}/u.test(tk.t) && /^[^\S\n\r\t\u2028\u2029]+$/.test(gap(a.e, b.s)));
+  const pv = toks[j - 1]; const nx = toks[k + 1];
+  if (ctx && (ctx.strong || ctx.weak)) return false;
+  if ([nx, nx && !nx.word ? toks[k + 2] : null].some((x) => x && BIRTH.has(fold(x.t)))) return false; // auch „Anna Pinsel, geb. Okonkwo“
+  // zwei Nachnamen ohne Bindestrich („Lena Knopf Petersen“)
+  if (nx && nx.word && nx.cap && /^[^\S\n\r\t\u2028\u2029]+$/.test(gap(toks[k].e, nx.s))) { const ni = info(nx, exceptions); if (((ni.L && !ni.A) || ni.shaped) && !ni.stop && !ni.title && !ni.exception) return false; }
+  if (pv) {
+    if (pv.t === ':' || gap(pv.e, toks[j].s).includes(':')) return false;
+    const w = pv.t === '.' && toks[j - 2] ? toks[j - 2] : pv; // „Fr. Anna Pinsel“
+    const f = fold(w.t);
+    if (w.word && (lex.isTitle(f) || (w === pv && w.cap && ROLE_END.some((x) => f.endsWith(x))))) return false;
+  }
+  return lower(pv, toks[j], pv) || lower(toks[k], nx, nx);
+}
+
 // Liest eine mögliche Namensfolge ab Token j.
-function parseSeq(toks, j, ctx, text, base, covered, exceptions) {
+// long = true (seit 3.2.0): wie bis 3.1.0 auch mit häufigen Wörtern hinter einem Vornamen; nur, um die Wörter dahinter zu finden (tail)
+function parseSeq(toks, j, ctx, text, base, covered, exceptions, long = false) {
   const comps = [];
   let k = j;
   let words = 0;
@@ -163,8 +186,14 @@ function parseSeq(toks, j, ctx, text, base, covered, exceptions) {
       else accept = inf.known || inf.shaped || (!inf.A && !tk.allcaps && nextIsSurname(toks, k, text, base, covered, exceptions));
     } else {
       accept = (inf.known && (!inf.A || lastW.F)) || inf.shaped || inf.hy
-        || (prev.type === 'I' || prev.type === 'P') || (lastW.F && !lastW.A && !inf.A)
+        || (prev.type === 'I' || prev.type === 'P') || (lastW.F && !lastW.A && !inf.A && (long || !lex.isCommonNoName(inf.key) || !inProse(toks, j, k, ctx, (a, b) => text.slice(a - base, b - base), exceptions))) // 3.2.0: „Jonas Zeugnis ist gut“
         || (ctx.strong && words === 1 && lastW.F && !inf.A);
+      // Version 3.2.0: Bis 3.1.0 gehörten auch die Wörter danach zum Namen („Lena Pause vom Eichendorff“). Für die Sammelfrage
+      // merken, damit kein Name still wird (siehe tailParts); breakOf: das Wort selbst, auch hinter zwei Leerzeichen
+      if (!accept && !long && lastW.F && !lastW.A && !inf.A) {
+        tk.breakOf = lastW.e;
+        for (const c of parseSeq(toks, j, ctx, text, base, covered, exceptions, true).comps) if (c.type === 'W' && c.tokIdx > k) toks[c.tokIdx].tailOf = lastW.e;
+      }
     }
     if (!accept) break;
     comps.push({ type: 'W', s: tk.s, e: tk.e, stemEnd: inf.stemEnd, suffix: inf.suffix, key: inf.key, F: inf.F, L: inf.L,
@@ -354,15 +383,30 @@ function doubleKind(p, tk, exceptions) {
   return lex.isAmbiguous(f) || lex.inGndAsk(f) ? 'ask' : 'name';
 }
 const NO_EXC = new Set();
-// Version 3.1.0: Nachname, der auch ein gewöhnliches Wort ist, direkt hinter einem Vornamen („Frau Wiebke Sturm“). Liefert den
+// Version 3.1.0: Nachname, der auch ein gewöhnliches Wort ist, direkt hinter einem Vornamen („Frau Wiebke Sturm“); seit 3.2.0 auch
+// häufige Wörter, die selten Name sind („Lena Knopf“, „Tim Fieber“). Liefert den
 // Personen-Treffer davor (das Wort davor ist sein letztes Wort, ohne abgetrenntes Genitiv-s, und das ganze Wort
 // oder jeder seiner Teile ist ein Vorname: „Hans“, „Heide-Marie“, „Wiebke-Marie“) oder null
 function firstBefore(toks, k, gap, ui, hits, exceptions) {
   const key = fold(toks[k].t);
-  if (!lex.inGndAfter(key) || exceptions.has(key) || lex.isStopWord(toks[k].t) || lex.isTitle(key) || isCalendarWord(toks, k)) return null;
+  if (!lex.inAskAfter(key) || exceptions.has(key) || lex.isStopWord(toks[k].t) || lex.isTitle(key) || isCalendarWord(toks, k)) return null;
   const pv = prevWord(toks, k, gap);
   if (!pv || !(lex.isAnyFirst(fold(pv.t)) || pv.t.split(/[-‐‑]/).every((x) => lex.isAnyFirst(fold(x))))) return null;
-  return hits.find((h) => h.type === 'person' && h.unit === ui && h.e === pv.e && !h.suffix) || null;
+  const h = hits.find((x) => x.type === 'person' && x.unit === ui && x.e === pv.e && !x.suffix) || null;
+  // Version 3.2.0: häufige Wörter nur im Fließtext („Name Rolle Bemerkung“ bleibt wie in 3.1.0)
+  if (h && !lex.inGndAfter(key) && !inProse(toks, toks.findIndex((x) => x.s >= h.s), k, null, gap, exceptions)) return null;
+  return h;
+}
+// Version 3.2.0: Wort, das bis 3.1.0 noch zum Namen davor gehörte: Fragen, außer es ist ein häufiges Wort ohne Frage
+// (COMMON_NONAME ohne COMMON_ASK) und auch ohne Genitiv-s in keiner Namensliste. Liefert die Teile (Bindestrich, Apostroph:
+// „O'Leary“), die in die Sammelfrage kommen
+function tailParts(tk, exceptions) {
+  if (exceptions.has(fold(tk.t)) || lex.isStopWord(tk.t)) return [];
+  const inAny = (k) => lex.inLists(k) || lex.inGnd(k) || lex.inGndAsk(k) || lex.inAskAfter(k) || lex.isAmbiguous(k);
+  const isName = (t) => { const f = fold(t); return !lex.isCommonNoName(f) || inAny(f) || (/s$/.test(f) && inAny(f.slice(0, -1))); };
+  const parts = [...tk.t.matchAll(/[\p{L}\p{M}]+/gu)].map((m) => ({ s: tk.s + m.index, e: tk.s + m.index + m[0].length, t: m[0] }))
+    .filter((p) => [...p.t].length >= 3 && /^\p{Lu}/u.test(p.t) && !exceptions.has(fold(p.t)));
+  return parts.some((p) => isName(p.t)) ? parts.filter((p) => parts.length === 1 || isName(p.t)) : [];
 }
 const PLACE_PREP = new Set(['in', 'nach', 'aus', 'uber', 'bis', 'ab']); // Ortswörter, nur für die Sammelfrage
 // Liefert die Stellen für die Sammelfrage: Wörter aus GND_ASK (Wort oder Ort und zugleich häufiger Name) und seit 2.13.2 auch
@@ -386,7 +430,7 @@ function gndRule(units, unitToks, unitStarts, covered, tokHit, hits, exceptions,
       if (!tk.word || !tk.cap || covered[ui][k]) return;
       // Version 3.1.0: nur für die Sammelfrage merken; gilt, solange die Person davor nicht abgewählt ist (after, siehe restWords)
       const after = firstBefore(toks, k, gap, ui, hits, exceptions);
-      if (after) { askSpans.push({ s: tk.s, e: tk.e, key: fold(tk.t), after }); return; }
+      if (after) { askSpans.push({ s: tk.s, e: tk.e, key: fold(tk.t), after, ...(lex.inGndAfter(fold(tk.t)) ? {} : { forms: true }) }); return; }
       if (shortCaps(tk)) return;
       if (refused.some(([a, b]) => tk.s < b && tk.e > a)) return;
       const person = (key, suffix = '') => {
@@ -468,6 +512,16 @@ function gndRule(units, unitToks, unitStarts, covered, tokHit, hits, exceptions,
         return;
       }
       person(g.key, g.suffix);
+    });
+    // Version 3.2.0: Wörter, die bis 3.1.0 zum Namen davor gehörten und auch jetzt nicht ersetzt sind
+    toks.forEach((tk, k) => {
+      // auch in einem eigenen Treffer („Knopf Petersen“): die Frage zeigt dann die übrigen Stellen des Worts
+      if (!tk.word || !tk.cap || (tk.tailOf === undefined && tk.breakOf === undefined)) return;
+      const before = hits.find((h) => h.type === 'person' && h.unit === ui && h.e === (tk.tailOf ?? tk.breakOf));
+      const after = { forms: true, ...(before ? { after: before } : {}) };
+      if (tk.tailOf !== undefined) for (const p of tailParts(tk, exceptions)) askSpans.push({ s: p.s, e: p.e, key: fold(p.t), ...after });
+      // direkt hinter dem Vornamen, auch mit zwei Leerzeichen („Lena  Knopf“, dort greift firstBefore nicht)
+      else if (before && lex.inAskAfter(fold(tk.t)) && !exceptions.has(fold(tk.t)) && !isCalendarWord(toks, k)) askSpans.push({ s: tk.s, e: tk.e, key: fold(tk.t), ...after });
     });
   });
   return askSpans;
@@ -716,7 +770,11 @@ export function analyze(units, state, extra = {}) {
         const h = { s, e, type: 'person', cert, origin: 'auto', unit: ui, suffix: lastWc.suffix || '', comps, mk, titled: ctx.strong || ctx.weak,
           defaultOff: cert === 'unsicher' && (isNoun || calendarOnly || !st.settings.unsureOn) };
         if (calendarOnly) h.calendar = true;
-        if (W.length === 1 && W[0].key.length <= 2 && !ctx.strong && !ctx.weak && !ctx.post) h.defaultOff = true;
+        // Version 3.2.0: vor einem häufigen Wort, das bis 3.1.0 als Nachname mitersetzt wurde („Li Zeugnis“), bleibt „Li“ ersetzt wie bisher
+        const nxC = toks[next];
+        const beforeCommon = W[0].F && !W[0].A && nxC && nxC.word && nxC.cap && !nxC.allcaps && !cov[next] && comps.length === 1 && !W[0].suffix
+          && !gapHasBreak(u.text, base, lastWc.e, nxC.s) && lex.isCommonNoName(info(nxC, exceptions).key) && !info(nxC, exceptions).exception && !info(nxC, exceptions).title && !info(nxC, exceptions).stop;
+        if (W.length === 1 && W[0].key.length <= 2 && !ctx.strong && !ctx.weak && !ctx.post && !beforeCommon) h.defaultOff = true;
         hits.push(h);
         mentions.push(h);
         toks.forEach((t2, k) => { if (t2.s < e && t2.e > s) { cov[k] = true; tokHit[ui][k] = h; } });

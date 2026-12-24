@@ -102,6 +102,8 @@ export function restWords(units, result, exceptions, known) {
   // Version 2.13.2: Ist ein Wort an einer Stelle gemerkt, zählen alle seine Stellen im Dokument mit (auch „Der Binder“)
   const askKeys = new Set();
   if (asks.size) cands.forEach((list, ui) => { const base = result.unitStarts[ui]; for (const c of list) if (asks.has(`${base + c.s}:${base + c.e}`)) askKeys.add(fold(c.t.normalize('NFC'))); });
+  // Version 3.2.0: Bei Wörtern hinter einem Vornamen zählen auch die Formen mit und ohne Genitiv-s („Lena Knopf … Knopfs Heft“)
+  for (const x of result.gndAsk || []) if (x.forms && askKeys.has(x.key)) { askKeys.add(x.key + 's'); if (/s$/.test(x.key) && x.key.length > 3) askKeys.add(x.key.slice(0, -1)); }
   units.forEach((u, ui) => {
     const base = result.unitStarts[ui];
     const on = onBy.get(ui) || [];
