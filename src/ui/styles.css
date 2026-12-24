@@ -161,6 +161,11 @@ mark.hit.off:hover { text-decoration: underline dotted; }
 .restword { border: none; background: none; padding: 0; color: var(--fg); font: inherit; font-weight: 700; text-decoration: underline dotted; cursor: pointer; min-height: 32px; text-align: left; }
 .restn { color: var(--muted); font-size: 12px; white-space: nowrap; }
 .restbtns { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem; }
+.restneu { flex: none; padding: 0 .4rem; border-radius: 4px; background: var(--accent-light); color: var(--accent); font-size: 12px; font-weight: 700; white-space: nowrap; }
+.restrow.sel .restneu { background: var(--card); }
+.restnewhint { color: var(--fg); }
+/* lange Liste: um die Höhe des Hinweises kürzer, damit „Kein Name dabei“ nicht tiefer rutscht */
+.restnewhint ~ .restlist.scroll { max-height: 16.75rem; }
 .restkeep { border: none; background: none; padding: 0 .2rem; color: var(--muted); font-size: 12px; text-decoration: underline; cursor: pointer; min-height: 32px; }
 mark.restmark { color: inherit; background: none; }
 mark.restmark.cur { background: var(--cur); outline: 3px solid var(--cur-line); outline-offset: 0; font-weight: 700; border-radius: 3px; }

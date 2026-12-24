@@ -237,14 +237,14 @@ Bevor gespeichert wird, zeigt das Tool **eine kurze Liste** mit Wörtern, die **
 - Gelesen werden alle Textteile, die das Tool liest: Text, Kopf- und Fußzeilen, Fußnoten, Kommentare, Zellen, Blattnamen, Bildbeschreibungen, PDF-Text.
 - Jedes Wort steht einmal da, mit der Zahl seiner Stellen, in der Reihenfolge des ersten Vorkommens.
 
-**Was die Liste nicht zeigt:** Namen, die auch gewöhnliche Wörter sind oder in der Wortliste stehen (z. B. „Schuster“, „Regenbogen“, „Adler“). Sie bleiben Sache der Prüfung im Text (Ausnahme: siehe oben, seit 2.13.1). Kleingeschriebene Wörter und Wörter mit 1 oder 2 Buchstaben kommen nie in die Liste.
+**Was die Liste nicht zeigt:** Namen, die auch gewöhnliche Wörter sind oder in der Wortliste stehen (z. B. „Schuster“, „Regenbogen“, „Adler“). Sie bleiben Sache der Prüfung im Text (Ausnahme: siehe oben, seit 2.13.1). Kleingeschriebene Wörter und Wörter mit 1 oder 2 Buchstaben kommen nie in die Liste. Eine klein geschriebene Stelle („zeller-Müller“) zählt deshalb auch bei einem Wort der Liste nicht mit.
 
 **Die Frage** ist immer die **letzte Frage** in der Fragekarte und zählt im Zähler mit. Gibt es keine solchen Wörter, gibt es auch keine Frage.
 - Text: **„Diese Wörter bleiben stehen. Ist ein Name dabei?“**, darunter die Wörter (ab 40 Wörtern rollt die Liste; es gibt kein „alle übernehmen“).
 - **Klick auf ein Wort** zeigt seine erste Stelle im Text (rollen und kräftig markieren wie bei den anderen Fragen).
 - Je Wort **„Name“** und **„Einrichtung“**: wirken genau wie „Als Name markieren“ bzw. „Als Einrichtung markieren“ (ganzes Dokument, Endungen, GROSS-Formen). Das Wort verschwindet aus der Liste und lässt sich in der Personen- bzw. Einrichtungsliste wieder ausschalten.
 - Unauffällig: **„bleibt immer stehen“** trägt das Wort in „Ausnahmen“ ein. Wird dasselbe Wort an anderer Stelle ersetzt, fehlt dieser Knopf (eine Ausnahme würde dort die Ersetzung aufheben).
-- Großer Knopf **„Kein Name dabei“** (Taste **N**) beantwortet die Frage für die Wörter, die jetzt dastehen. **Ändert sich die Liste danach, ist die Frage wieder offen.** Die Antwort gilt nur für die gezeigten Stellen: Kommt bei einem Wort eine Stelle dazu (oder fällt eine weg), fragt das Tool noch einmal (seit 2.15.2). Vorige/Nächste Frage, Antwort ändern und die Regeln für Einstellungen und Listen gelten wie für alle Fragen (seit 2.6.1).
+- Großer Knopf **„Kein Name dabei“** (Taste **N**) beantwortet die Frage für die Wörter, die jetzt dastehen. **Ändert sich die Liste danach, ist die Frage wieder offen.** Die Antwort gilt nur für die gezeigten Stellen: Kommt bei einem Wort eine Stelle dazu (oder fällt eine weg), fragt das Tool noch einmal (seit 2.15.2). Sind Stellen dabei, die bei keiner früheren Antwort dabei waren, steht unter der Frage ein Hinweis, und die Wörter tragen die Marke „neu“ (seit 3.0.0). Ein Klick auf so ein Wort zeigt dann seine erste neue Stelle. Grenze: Änderst du bei einer Excel-Datei danach die Wahl der Spalten, liest das Tool die Datei neu ein. Die Frage ist dann wieder offen, aber ohne Hinweis und Marke, auch wenn Stellen dazugekommen sind. Vorige/Nächste Frage, Antwort ändern und die Regeln für Einstellungen und Listen gelten wie für alle Fragen (seit 2.6.1).
 - **Kein stilles Speichern:** Ist die Frage offen, steht auf „Speichern“ der Punkt **„n Wörter sind noch nicht geprüft. Ist ein Name dabei?“** mit „Ansehen“. Er läuft über das eine Häkchen und verschwindet, sobald die Frage beantwortet ist. (Er zählt nicht zusätzlich in „… Fragen sind noch offen“.)
 - **Ohne Klick ändert sich nichts:** Die Liste ersetzt selbst nichts; ohne Antwort sind alle Ausgaben wie in 2.8.1.
 
@@ -608,17 +608,19 @@ Die Datei muss in einem Browser geöffnet werden (z. B. über „Teilen → in S
 
 ## Version und Prüfsumme
 
-Version **2.15.2**, Stand 2026-12-23 (steht auch im Fußbereich des Tools).
+Version **3.0.0**, Stand 2026-12-24 (steht auch im Fußbereich des Tools).
 
 SHA-256 der `index.html` dieser Version:
 
 ```
-386eaa964086a53646a2387053f6bd87b883caabd4b44ee0b67fae2568ccccf5
+45170d961c213e410612891589f167faf814a7da8e44199008c8e72b17c6a53a
 ```
 
 Seit 2.9.0 ist die Datei rund 8 MB groß (vorher 3,7 MB): Sie enthält die gepackte Wortliste für „Diese Wörter bleiben stehen“. Seit 2.12.0 kommt die eingebettete Schrift Inter dazu (rund 0,3 MB, zusammen 8,3 MB bzw. 8,75 Millionen Bytes), seit 2.13.0 die Zusatzliste Namen (rund 0,3 MB, zusammen 8,6 MB bzw. 9,05 Millionen Bytes).
 
 Seit 2.12.0 sieht das Tool anders aus (ruhiges Glas in Grau und Anthrazit, Schrift Inter). Nur das Aussehen ist neu: Texte, Abläufe, Erkennung, Platzhalter, Schlüsseldatei und Ausgabedateien sind wie in 2.11.2.
+
+3.0.0 folgt auf 2.15.2; die neue Nummer fasst die Schritte seit 2.12 zusammen (neue Optik, Zusatzliste Namen, Namensliste), das Dateiformat ist unverändert.
 
 Hinweis: Bei Version 2.6.1 stand hier versehentlich ein veralteter Wert (d411bf2f…). Die `index.html` von 2.6.1 hat die Prüfsumme f5b29a3d6cd1127b23a7226fbd44d155471d705c0dc961a6cf8853a983f18cc9.
 
@@ -708,6 +710,7 @@ node tests/korpus4-test.mjs <src-Ordner 2.12.1> <src-Ordner 2.13.0> <src-Ordner 
 node tests/korpus5-test.mjs <src-Ordner 2.14.0> [--update]  # Fünfter Messkorpus, Namen-Prüfbank, Alltagstext ohne Namen, zurückgeholte Namen (seit 2.15.0) → tests/KORPUS5-REPORT.md, tests/ZURUECKGEHOLT-REPORT.md
 node tests/doppel-test.mjs <src-Ordner 2.15.0> <index.html-2.15.0>  # Doppelnamen mit Ausnahme bei einem Teil, ohne Ausnahmen gleich wie 2.15.0, Klickfolgen, Rückbau (seit 2.15.1) → tests/DOPPEL-REPORT.md
 node tests/stellen-test.mjs <src-Ordner 2.15.1> <index.html-2.15.1>  # Sammelfrage wieder offen, wenn eine Stelle dazukommt; geht nicht ohne Grund auf; zufällige Klickfolgen (seit 2.15.2) → tests/STELLEN-REPORT.md
+node tests/neu-test.mjs <src-Ordner 2.15.2> <index.html-2.15.2>  # Sammelfrage zeigt, welche Stelle neu ist: Hinweis, Marke, Klickziel, lange Liste, zufällige Klickfolgen (seit 3.0.0) → tests/NEU-REPORT.md
 node tests/vorversion-test.mjs <src-Ordner 2.14.0>  # nichts schwächer als 2.14.0, Länge der Sammelfrage, Rückbau (seit 2.13.2) → tests/VORVERSION-REPORT.md
 node tests/schwaecher-test.mjs <src-Ordner 2.12.1>  # nichts schwächer als die Vorversion, Einrichtungen und Fragen gleich → tests/SCHWAECHER-REPORT.md
 node tests/wortliste-test.mjs <src-Ordner 2.3.4>  # Wortliste „mehrdeutig“ und Wochentag vor Uhrzeit: Einzelprüfungen, Zusammenspiel → tests/WORTLISTE-REPORT.md

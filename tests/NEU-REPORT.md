@@ -1,0 +1,119 @@
+# Sammelfrage zeigt, welche Stelle neu ist (Version 3.0.0 gegen 2.15.2)
+
+## Kern: gleich wie 2.15.2
+
+- OK: 198 Texte, ohne und mit Ausnahmen: Treffer, Hinweise und Sammelfrage samt Stellen gleich (an)
+- OK: … 850 Einträge: places und where gleich viele, gleiche Reihenfolge, richtiger Text (an)
+- OK: 198 Texte, ohne und mit Ausnahmen: Treffer, Hinweise und Sammelfrage samt Stellen gleich (aus)
+- OK: … 938 Einträge: places und where gleich viele, gleiche Reihenfolge, richtiger Text (aus)
+
+## Oberfläche (Chromium)
+
+- OK: Fall A (TXT, an): am Anfang kein Hinweis, keine Marke
+- OK: … Klick auf „Zeller“ zeigt Zeile 1 (TXT, an)
+- OK: … nach Antwort und Ausnahme „Müller“: offen, Hinweis, „1 neu“ nur bei „Zeller“ (TXT, an)
+- OK: … Klick auf „Zeller“ zeigt die neue Stelle in Zeile 3 (TXT, an)
+- OK: … Klick auf „Tannhofen“ zeigt seine Stelle (TXT, an)
+- OK: … erneut „Kein Name dabei“: beantwortet, kein Hinweis, keine Marke (TXT, an)
+- OK: … Klick auf „Zeller“ zeigt wieder Zeile 1 (TXT, an)
+- OK: … Ausnahme wieder entfernt: offen, aber nichts neu, also kein Hinweis und keine Marke (TXT, an)
+- OK: Fall B (TXT, an): neues Wort „Tannhofen“ mit „neu“, Hinweis mit einer Stelle, „Zeller“ ohne Marke
+- OK: Fall A (DOCX, an): am Anfang kein Hinweis, keine Marke
+- OK: … Klick auf „Zeller“ zeigt Zeile 1 (DOCX, an)
+- OK: … nach Antwort und Ausnahme „Müller“: offen, Hinweis, „1 neu“ nur bei „Zeller“ (DOCX, an)
+- OK: … Klick auf „Zeller“ zeigt die neue Stelle in Zeile 3 (DOCX, an)
+- OK: … Klick auf „Tannhofen“ zeigt seine Stelle (DOCX, an)
+- OK: … erneut „Kein Name dabei“: beantwortet, kein Hinweis, keine Marke (DOCX, an)
+- OK: … Klick auf „Zeller“ zeigt wieder Zeile 1 (DOCX, an)
+- OK: … Ausnahme wieder entfernt: offen, aber nichts neu, also kein Hinweis und keine Marke (DOCX, an)
+- OK: Fall B (DOCX, an): neues Wort „Tannhofen“ mit „neu“, Hinweis mit einer Stelle, „Zeller“ ohne Marke
+- OK: Fall A (XLSX, an): am Anfang kein Hinweis, keine Marke
+- OK: … Klick auf „Zeller“ zeigt Zeile 1 (XLSX, an)
+- OK: … nach Antwort und Ausnahme „Müller“: offen, Hinweis, „1 neu“ nur bei „Zeller“ (XLSX, an)
+- OK: … Klick auf „Zeller“ zeigt die neue Stelle in Zeile 3 (XLSX, an)
+- OK: … Klick auf „Tannhofen“ zeigt seine Stelle (XLSX, an)
+- OK: … erneut „Kein Name dabei“: beantwortet, kein Hinweis, keine Marke (XLSX, an)
+- OK: … Klick auf „Zeller“ zeigt wieder Zeile 1 (XLSX, an)
+- OK: … Ausnahme wieder entfernt: offen, aber nichts neu, also kein Hinweis und keine Marke (XLSX, an)
+- OK: Fall B (XLSX, an): neues Wort „Tannhofen“ mit „neu“, Hinweis mit einer Stelle, „Zeller“ ohne Marke
+- OK: Stellen kommen vor der ersten Antwort dazu: kein Hinweis, keine Marke (an)
+- OK: Antwort mit Taste N, dann drei neue Stellen: Hinweis „3 Stellen“, Marken „2 neu“ und „neu“ (an)
+- OK: Marke steht direkt beim Wort und ist kein Tab-Stopp, Hinweis steht als Absatz unter der Frage (an)
+- OK: Enter auf dem Wort zeigt die erste neue Stelle (an)
+- OK: langes Dokument (TXT, an): Klick rollt zur neuen Stelle weit unten
+- OK: langes Dokument (DOCX, an): Klick rollt zur neuen Stelle weit unten
+- OK: XLSX, neue Stelle auf dem zweiten Blatt (an): Klick öffnet Blatt 2, nach der Antwort wieder Blatt 1
+- OK: Antwort geändert: neue Stelle mit Hinweis und Marke; zurückgeändert: offen ohne Hinweis und ohne Marke (an)
+- OK: „Unsichere Treffer“ oder Spaltenwahl umgestellt: offen ohne Hinweis; danach neue Stelle wird trotzdem gezeigt (an)
+- OK: neues Dokument (an): kein Hinweis, keine Marke
+- OK: gezeigte Stellen stehen weder im Browser-Speicher noch in den Einstellungen (an)
+- OK: neue Stelle in einer abgelehnten Einrichtung (an): Klick rollt hin und markiert sie
+- OK: Einrichtung über einen Zeilenumbruch (an): Hinweis da, Klick rollt zur neuen Stelle in der zweiten Zeile und markiert sie
+- OK: … ohne neue Stelle wie 2.15.2 (an): „Quandtner“ und „Tannhofen“ in der zweiten Zeile markiert
+- OK: Rückbau 2.15.2 → jetzt (TXT, an): Schlüssel angenommen, Text genau wie das Original
+- OK: Rückbau jetzt → 2.15.2 (TXT, an): Schlüssel angenommen, Text genau wie das Original
+- OK: Rückbau 2.15.2 → jetzt (DOCX, an): Schlüssel angenommen, Text genau wie das Original
+- OK: Rückbau jetzt → 2.15.2 (DOCX, an): Schlüssel angenommen, Text genau wie das Original
+- OK: Rückbau 2.15.2 → jetzt (XLSX, an): Schlüssel angenommen, Text genau wie das Original
+- OK: Rückbau jetzt → 2.15.2 (XLSX, an): Schlüssel angenommen, Text genau wie das Original
+- OK: nie gezeigtes Wort kommt zurück: gilt nicht als gesehen (an)
+- OK: … „Kein Name dabei“ steht mit Hinweis nicht tiefer in der Karte als in 2.15.2 (an)
+- OK: 49 Wörter in der Liste, 1366×768 (an): Hinweis, Marke und Knopf ohne Überlauf; Klick zeigt die neue Stelle
+- OK: 500 zufällige Schritte (TXT, an): Hinweis, Marken und Klickziel genau nach den nie gezeigten Stellen
+- OK: 500 zufällige Schritte (XLSX, an): Hinweis, Marken und Klickziel genau nach den nie gezeigten Stellen
+- OK: Fall A (TXT, aus): am Anfang kein Hinweis, keine Marke
+- OK: … Klick auf „Zeller“ zeigt Zeile 1 (TXT, aus)
+- OK: … nach Antwort und Ausnahme „Müller“: offen, Hinweis, „1 neu“ nur bei „Zeller“ (TXT, aus)
+- OK: … Klick auf „Zeller“ zeigt die neue Stelle in Zeile 3 (TXT, aus)
+- OK: … Klick auf „Tannhofen“ zeigt seine Stelle (TXT, aus)
+- OK: … erneut „Kein Name dabei“: beantwortet, kein Hinweis, keine Marke (TXT, aus)
+- OK: … Klick auf „Zeller“ zeigt wieder Zeile 1 (TXT, aus)
+- OK: … Ausnahme wieder entfernt: offen, aber nichts neu, also kein Hinweis und keine Marke (TXT, aus)
+- OK: Fall B (TXT, aus): neues Wort „Tannhofen“ mit „neu“, Hinweis mit einer Stelle, „Zeller“ ohne Marke
+- OK: Fall A (DOCX, aus): am Anfang kein Hinweis, keine Marke
+- OK: … Klick auf „Zeller“ zeigt Zeile 1 (DOCX, aus)
+- OK: … nach Antwort und Ausnahme „Müller“: offen, Hinweis, „1 neu“ nur bei „Zeller“ (DOCX, aus)
+- OK: … Klick auf „Zeller“ zeigt die neue Stelle in Zeile 3 (DOCX, aus)
+- OK: … Klick auf „Tannhofen“ zeigt seine Stelle (DOCX, aus)
+- OK: … erneut „Kein Name dabei“: beantwortet, kein Hinweis, keine Marke (DOCX, aus)
+- OK: … Klick auf „Zeller“ zeigt wieder Zeile 1 (DOCX, aus)
+- OK: … Ausnahme wieder entfernt: offen, aber nichts neu, also kein Hinweis und keine Marke (DOCX, aus)
+- OK: Fall B (DOCX, aus): neues Wort „Tannhofen“ mit „neu“, Hinweis mit einer Stelle, „Zeller“ ohne Marke
+- OK: Fall A (XLSX, aus): am Anfang kein Hinweis, keine Marke
+- OK: … Klick auf „Zeller“ zeigt Zeile 1 (XLSX, aus)
+- OK: … nach Antwort und Ausnahme „Müller“: offen, Hinweis, „1 neu“ nur bei „Zeller“ (XLSX, aus)
+- OK: … Klick auf „Zeller“ zeigt die neue Stelle in Zeile 3 (XLSX, aus)
+- OK: … Klick auf „Tannhofen“ zeigt seine Stelle (XLSX, aus)
+- OK: … erneut „Kein Name dabei“: beantwortet, kein Hinweis, keine Marke (XLSX, aus)
+- OK: … Klick auf „Zeller“ zeigt wieder Zeile 1 (XLSX, aus)
+- OK: … Ausnahme wieder entfernt: offen, aber nichts neu, also kein Hinweis und keine Marke (XLSX, aus)
+- OK: Fall B (XLSX, aus): neues Wort „Tannhofen“ mit „neu“, Hinweis mit einer Stelle, „Zeller“ ohne Marke
+- OK: Stellen kommen vor der ersten Antwort dazu: kein Hinweis, keine Marke (aus)
+- OK: Antwort mit Taste N, dann drei neue Stellen: Hinweis „3 Stellen“, Marken „2 neu“ und „neu“ (aus)
+- OK: Marke steht direkt beim Wort und ist kein Tab-Stopp, Hinweis steht als Absatz unter der Frage (aus)
+- OK: Enter auf dem Wort zeigt die erste neue Stelle (aus)
+- OK: langes Dokument (TXT, aus): Klick rollt zur neuen Stelle weit unten
+- OK: langes Dokument (DOCX, aus): Klick rollt zur neuen Stelle weit unten
+- OK: XLSX, neue Stelle auf dem zweiten Blatt (aus): Klick öffnet Blatt 2, nach der Antwort wieder Blatt 1
+- OK: Antwort geändert: neue Stelle mit Hinweis und Marke; zurückgeändert: offen ohne Hinweis und ohne Marke (aus)
+- OK: „Unsichere Treffer“ oder Spaltenwahl umgestellt: offen ohne Hinweis; danach neue Stelle wird trotzdem gezeigt (aus)
+- OK: neues Dokument (aus): kein Hinweis, keine Marke
+- OK: gezeigte Stellen stehen weder im Browser-Speicher noch in den Einstellungen (aus)
+- OK: neue Stelle in einer abgelehnten Einrichtung (aus): Klick rollt hin und markiert sie
+- OK: Einrichtung über einen Zeilenumbruch (aus): Hinweis da, Klick rollt zur neuen Stelle in der zweiten Zeile und markiert sie
+- OK: … ohne neue Stelle wie 2.15.2 (aus): „Quandtner“ und „Tannhofen“ in der zweiten Zeile markiert
+- OK: Rückbau 2.15.2 → jetzt (TXT, aus): Schlüssel angenommen, Text genau wie das Original
+- OK: Rückbau jetzt → 2.15.2 (TXT, aus): Schlüssel angenommen, Text genau wie das Original
+- OK: Rückbau 2.15.2 → jetzt (DOCX, aus): Schlüssel angenommen, Text genau wie das Original
+- OK: Rückbau jetzt → 2.15.2 (DOCX, aus): Schlüssel angenommen, Text genau wie das Original
+- OK: Rückbau 2.15.2 → jetzt (XLSX, aus): Schlüssel angenommen, Text genau wie das Original
+- OK: Rückbau jetzt → 2.15.2 (XLSX, aus): Schlüssel angenommen, Text genau wie das Original
+- OK: nie gezeigtes Wort kommt zurück: gilt nicht als gesehen (aus)
+- OK: … „Kein Name dabei“ steht mit Hinweis nicht tiefer in der Karte als in 2.15.2 (aus)
+- OK: 61 Wörter in der Liste, 1366×768 (aus): Hinweis, Marke und Knopf ohne Überlauf; Klick zeigt die neue Stelle
+- OK: 500 zufällige Schritte (TXT, aus): Hinweis, Marken und Klickziel genau nach den nie gezeigten Stellen
+- OK: 500 zufällige Schritte (XLSX, aus): Hinweis, Marken und Klickziel genau nach den nie gezeigten Stellen
+- OK: 0 Anfragen nach außen
+- OK: keine Fehler auf der Seite
+
+**Ergebnis: bestanden** (110/110)

@@ -1,9 +1,9 @@
 # Anonymisierer – Regeln für Claude
 
 ## Meldungen
-- Keine Zwischenstände. Wartest du auf einen Lauf, schreibst du nur das Wort „läuft“.
-- Jede andere Meldung beginnt mit genau einer Zeile: `FERTIG – Bericht vollständig.` oder `WARTE AUF EASY – <Frage in einem Satz>`. Diese Wörter stehen sonst nirgends im Text.
-- Antwortet Easy nur „Status?“, gibst du nur „läuft“ zurück (oder die passende erste Zeile) und arbeitest weiter.
+- Zwischendurch meldest du dich nur, wenn es etwas Neues gibt, und dann in einem kurzen Satz in einfacher Sprache (was fertig ist, was als Nächstes läuft). Wartest du nur auf einen Lauf, schreibst du nichts.
+- Jede andere Meldung (Bericht oder Frage) beginnt mit genau einer Zeile: `FERTIG – Bericht vollständig.` oder `WARTE AUF EASY – <Frage in einem Satz>`. Diese Wörter stehen sonst nirgends im Text.
+- Schreibt Easy nur „Status?“, antwortest du mit einem kurzen Satz zum Stand und arbeitest weiter.
 
 ## Tests
 - Kein Vorher-Lauf mehr: Der Stand von main steht in `tests/STAND.md`.

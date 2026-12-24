@@ -40,7 +40,7 @@ out.push('## Kern: gleich wie 2.15.1', '');
     for (const [name, u] of docs) for (const exc of [[], ['Müller', 'Binder']]) {
       const go = (v) => { const st = v.d.defaultState(); st.settings.unsureOn = on; st.exceptions = exc; const r = v.d.analyze(u, st); return { r, rest: v.rw.restWords(u, r, exc, known) }; };
       const a = go(alt); const b = go(neu); const c = go(neu);
-      if (JSON.stringify([a.r.hits, a.r.orgWeak, a.rest]) !== JSON.stringify([b.r.hits, b.r.orgWeak, b.rest.map(({ where, ...w }) => w)])) diff.push(name);
+      if (JSON.stringify([a.r.hits, a.r.orgWeak, a.rest]) !== JSON.stringify([b.r.hits, b.r.orgWeak, b.rest.map(({ where, places, ...w }) => w)])) diff.push(name);
       for (const w of b.rest) {
         n++;
         const p = w.where.map((x) => x.split(':').map(Number));
