@@ -25,10 +25,27 @@ const TITLE_MORE = new Set(['hrn', 'hr', 'hrrn', 'herren', 'frauen', 'damen', 'f
 const CALLED = /^(?:heisst|heissen|heisse|heiss|hiess|hiessen|namens|genannt\p{L}*|nennt|nennen|nannte\p{L}*|\p{L}*namen?s?)$/u;
 const ROLE_PART = [...lex.WEAK_TITLES].filter((x) => x.length >= 5).concat(['familie', 'eltern', 'leitung', 'leiter', 'leiterin', 'erzieher', 'erzieherin', 'padagoge', 'padagogin',
   'therapeut', 'therapeutin', 'psychologe', 'psychologin', 'berater', 'beraterin', 'sprecher', 'sprecherin', 'praktikant', 'praktikantin', 'assistent', 'assistentin', 'referent', 'referentin', 'helfer', 'helferin', 'pfleger', 'pflegerin', 'tutor', 'dozent', 'wart', 'meister', 'beamter', 'beamte', 'auszubildende', 'angehorige', 'verwandte', 'arzt', 'arztin', 'vertreter', 'vertreterin', 'begleitung', 'begleiter', 'begleiterin', 'trainer', 'trainerin', 'kraft', 'vertretung', 'geschwister']);
+// weitere Titel, Berufe und Rollen, auch solche, die zugleich in den Namenslisten stehen („Graf“, „Koch“), und kleingeschrieben
+const ROLE_MORE = new Set([
+  'graf', 'grafin', 'baron', 'baronin', 'baroness', 'freiherr', 'freifrau', 'freiin', 'herzog', 'konig', 'prinz', 'prinzessin', 'furst', 'kaiser', 'ritter', 'edler', 'lord', 'lady', 'sir', 'kaplan', 'kantor',
+  'abt', 'abtissin', 'imam', 'rabbi', 'rabbiner', 'papst', 'bischof', 'bischofin', 'kardinal', 'diakon', 'diakonisse', 'priester', 'vikar', 'kuster', 'mesner', 'propst', 'superintendent', 'monch', 'nonne',
+  'prediger', 'organist', 'hodscha', 'seelsorger', 'ministrant', 'konfirmand', 'major', 'general', 'feldwebel', 'polizist', 'soldat', 'schoffe', 'tater', 'opfer', 'forster', 'koch', 'kochin', 'backer',
+  'metzger', 'fahrer', 'handwerker', 'gartner', 'maler', 'schreiner', 'tischler', 'friseur', 'verkaufer', 'kaufmann', 'kauffrau', 'putzfrau', 'techniker', 'ingenieur', 'architekt', 'programmierer', 'kunstler',
+  'musiker', 'autor', 'journalist', 'fotograf', 'schwager', 'vetter', 'cousin', 'kusine', 'enkelkind', 'schwiegersohn', 'pflegekind', 'uroma', 'partner', 'verlobter', 'verlobte', 'witwe', 'witwer', 'bub',
+  'bube', 'madel', 'mann', 'manner', 'coach', 'bewerber', 'mieter', 'vermieter', 'bewohner', 'teilnehmer', 'dolmetscher', 'ubersetzer', 'hebamme', 'arbeiter', 'fsjler', 'bfdler', 'bufdi', 'antragsteller',
+  'gast', 'besucher', 'betroffener', 'betroffene', 'pflegebedurftiger', 'fluchtling', 'schutzling', 'mundel', 'spieler', 'mitglied', 'vorstand', 'inhaber', 'besitzer', 'senator', 'stadtrat', 'studierende',
+  'referendar', 'anwarter', 'lehrling', 'hospitant', 'doktorand', 'absolvent', 'kamerad', 'sportler', 'klassler', 'abiturient', 'schlichter', 'logopade', 'logopadin', 'sanitater', 'apotheker', 'heilpraktiker',
+  'orthopade', 'psychiater', 'chirurg', 'babysitter', 'kinderfrau', 'elternteil', 'berechtigter', 'berechtigte', 'bezugsperson', 'kontaktperson', 'kontakt', 'ansprechpartner', 'sachbearbeiter', 'moderator',
+  'mentor', 'boss', 'lotse', 'lotsin', 'zivi', 'aushilfe', 'ehrenamtliche', 'ehrenamtlicher', 'freiwillige', 'freiwilliger', 'beauftragte', 'beauftragter', 'bevollmachtigter', 'bevollmachtigte', 'unterzeichner',
+  'empfanger', 'absender', 'verfasser', 'geschadigter', 'geschadigte', 'verletzter', 'verletzte', 'verstorbene', 'verstorbener', 'erbe', 'erbin', 'schwesterherz', 'hauptmann', 'feuerwehrmann', 'feuerwehrfrau',
+  'obmann', 'fachmann', 'schulkoch']);
+const ROLE_VERB = new Set(['kochen', 'koche', 'malern']); // Tätigkeitswörter, keine Rolle
+const ROLE_TAIL = [...ROLE_MORE].filter((x) => x.length >= 6 || x === 'graf'); // auch als Ende eines Worts („Busfahrer“, „Schulsozialarbeiter“)
 const ROLE_END = ['', 'n', 'en', 's', 'es', 'in', 'innen', 'r', 'e'];
 function isRole(word) {
   const k = letters(word);
   if (!k) return false;
+  if (/\p{L}[-‐‑]\p{L}/u.test(word) && word.split(/[-‐‑]/u).some(isRole)) return true; // „Ex-Mann“, „Co-Trainer“
   if (lex.isTitle(k) || TITLE_MORE.has(k) || CALLED.test(k)) return true;
   if (k.length >= 7 && /(?:er|ist|ent|ant|tor|sor|loge|log|arzt|wart|age)in(?:nen)?$/.test(k)) return true; // „praktikantin“, „ergotherapeutin“
   for (const e of ROLE_END) {
@@ -36,6 +53,7 @@ function isRole(word) {
     const b = k.slice(0, k.length - e.length);
     if (b.length >= 3 && lex.isTitle(b) && b.length + e.length >= 5) return true;
     if (ROLE_PART.some((x) => b.endsWith(x))) return true;
+    if (!ROLE_VERB.has(k) && (ROLE_MORE.has(b) || ROLE_TAIL.some((x) => b.endsWith(x)))) return true;
   }
   return false;
 }
@@ -43,6 +61,7 @@ const LINK = new Set(['und', 'oder', 'sowie', 'bzw', 'u', 'ist', 'war', 'sind', 
   'ben', 'abu', 'ter', 'ten', 'zu', 'zum', 'zur', 'af', 'y', 'e', 'mac', 'ap']);
 const MAX_BACK = 12;
 const MAX_SCAN = 60;
+const MONTH_ABBR = new Set(['jan', 'jän', 'feb', 'febr', 'mär', 'mrz', 'apr', 'jun', 'jul', 'aug', 'sep', 'sept', 'okt', 'nov', 'dez'].map(fold));
 
 // Steht das Wort toks[k] hinter Anrede, Titel, Rolle, „Familie“ (auch mit Vornamen, Zeichen, Zeilenwechsel oder „ist“ dazwischen)?
 // names(tok): bekannter Name aus den Listen. word(text): steht in der deutschen Wortliste. Zurück bis zum ersten gewöhnlichen Wort.
@@ -51,7 +70,9 @@ function behindRole(unitToks, ui, k, names, word) {
   let j = k - 1;
   // Punkt nach einem Kürzel („Hrn.“, „Geschw.“, „Sozialpäd.“, „mult.“, „A.“) ist kein Satzende
   const abbrev = (p) => [...p.t].length <= 2 || isRole(p.t) || (!names(p) && ((p.cap && [...p.t].length <= 3) || !word(p.t)));
-  const ends = (i) => /^[.!?…;]$/.test(toks[i].t) && !(toks[i].t === '.' && i > 0 && toks[i - 1].word && toks[i - 1].e === toks[i].s && abbrev(toks[i - 1]));
+  // auch nicht nach einer Zahl oder einem Monatskürzel („ab 1. August“, „01.08.2025“, „8.30 Uhr“, „Sept. 2025“)
+  const dotted = (p) => /\p{N}$/u.test(p.t) || (p.word && (MONTH_ABBR.has(fold(p.t)) || abbrev(p)));
+  const ends = (i) => /^[.!?…;]$/.test(toks[i].t) && !(toks[i].t === '.' && i > 0 && (toks[i - 1].e === toks[i].s || !toks[i - 1].word) && dotted(toks[i - 1]));
   // Rolle an dieser Stelle, auch „M.A.“, „B. Sc.“
   const roleAt = (i) => toks[i].word && (isRole(toks[i].t) || (/^[MB]$/.test(toks[i].t) && !!toks[i + 2] && toks[i + 1].t === '.' && /^(?:A|Sc|Ed|Eng)$/.test(toks[i + 2].t)));
   // Beim ersten gewöhnlichen Wort: Steht vorher im selben Satz (auch über Zeilen hinweg) eine Rolle, im Zweifel sperren

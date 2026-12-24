@@ -27,7 +27,8 @@
 
 ## Sperre: Anrede, Titel, Rolle, „Familie“
 
-- OK: 11400 Texte mit Anrede, Rolle, „Familie“ oder „heißt“ vor dem Wort: nie angeboten (Unsichere an)
+- OK: 12960 Texte mit Anrede, Rolle, „Familie“ oder „heißt“ vor dem Wort: nie angeboten (Unsichere an)
+- OK: 425 Titel, Berufe und Rollen, groß und klein, je 5 Sätze (4250): nie angeboten (Unsichere an)
 - OK: kein Angebot: „Schulleiterin ist Anna Zeugnis.“ (an)
 - OK: kein Angebot: „Mutter – Anna Zeugnis kommt.“ (an)
 - OK: kein Angebot: „Mutter = Anna Zeugnis kommt.“ (an)
@@ -44,13 +45,15 @@
 - OK: Angebot: „Heute hat Lena Geburtstag. Lena lacht.“ -> Geburtstag 1 (an)
 - OK: Angebot: „Gestern gab es Jonas Zeugnis und Mappe.“ -> Zeugnis 1 (an)
 - OK: Angebot: „Heute hat Lena Geburtstag. Lena Hilfe kam.“ -> Geburtstag 1, Hilfe 1 (an)
+- OK: Angebot: „Heute kochen wir. Um 8.30 Uhr hat Jonas Zeugnis und Mappe geholt.“ -> Zeugnis 1 (an)
 - OK: Angebot: „Frau Müller lacht. Dann hat Jonas Zeugnis und Mappe geholt.“ -> Zeugnis 1 (an)
 - OK: Probe verhindert das Angebot: „Heute kam Jonas Zeugnis. Auch Franzi Zeugnis kam.“ (an)
 - OK: Probe verhindert das Angebot: „Heute kam Lena Unterlagen von Öz holen.“ (an)
 - OK: Probe verhindert das Angebot: „Lena Pause vom Eichendorff. Eichendorff lacht.“ (an)
 - OK: Wort steht in Texten, die man nicht sieht: kein Angebot (an)
 - OK: Name aus den Dateiangaben, „Eigene Namen“, Einrichtung: kein Angebot (an)
-- OK: 11400 Texte mit Anrede, Rolle, „Familie“ oder „heißt“ vor dem Wort: nie angeboten (Unsichere aus)
+- OK: 12960 Texte mit Anrede, Rolle, „Familie“ oder „heißt“ vor dem Wort: nie angeboten (Unsichere aus)
+- OK: 425 Titel, Berufe und Rollen, groß und klein, je 5 Sätze (4250): nie angeboten (Unsichere aus)
 - OK: kein Angebot: „Schulleiterin ist Anna Zeugnis.“ (aus)
 - OK: kein Angebot: „Mutter – Anna Zeugnis kommt.“ (aus)
 - OK: kein Angebot: „Mutter = Anna Zeugnis kommt.“ (aus)
@@ -67,6 +70,7 @@
 - OK: Angebot: „Heute hat Lena Geburtstag. Lena lacht.“ -> Geburtstag 1 (aus)
 - OK: Angebot: „Gestern gab es Jonas Zeugnis und Mappe.“ -> Zeugnis 1 (aus)
 - OK: Angebot: „Heute hat Lena Geburtstag. Lena Hilfe kam.“ -> Geburtstag 1, Hilfe 1 (aus)
+- OK: Angebot: „Heute kochen wir. Um 8.30 Uhr hat Jonas Zeugnis und Mappe geholt.“ -> Zeugnis 1 (aus)
 - OK: Angebot: „Frau Müller lacht. Dann hat Jonas Zeugnis und Mappe geholt.“ -> Zeugnis 1 (aus)
 - OK: Probe verhindert das Angebot: „Heute kam Jonas Zeugnis. Auch Franzi Zeugnis kam.“ (aus)
 - OK: Probe verhindert das Angebot: „Heute kam Lena Unterlagen von Öz holen.“ (aus)
@@ -178,4 +182,4 @@
 - OK: 0 Anfragen nach außen
 - OK: keine Fehler auf der Seite
 
-**Ergebnis: bestanden** (166/166)
+**Ergebnis: bestanden** (170/170)

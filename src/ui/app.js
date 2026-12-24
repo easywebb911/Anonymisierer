@@ -923,7 +923,7 @@ function renderMit() {
           ...o.places.map((p) => contextOf({ unit: p.unit, s: app.result.unitStarts[p.unit] + p.s, e: app.result.unitStarts[p.unit] + p.e })),
           h('button', { type: 'button', class: 'secondary small', 'data-mit': 'frei', 'aria-label': `„${o.word}“ ist kein Name, stehen lassen`, onclick: () => mitFree(o) }, 'Kein Name, stehen lassen')))));
     }
-    if (m.probed && m.probed.no.length) list.push(h('p', { class: 'hint', id: 'mit-no' }, `Nicht angeboten, weil sonst noch mehr stehen bliebe: ${m.probed.no.map((w) => w.word).join(', ')}.`));
+    if (m.probed && m.probed.no.length) list.push(h('p', { class: 'hint', id: 'mit-no' }, `Nicht angeboten, weil das Tool sich nicht sicher ist: ${m.probed.no.map((w) => w.word).join(', ')}.`));
     if (nf) list.push(h('ul', { class: 'mitfree' }, ...app.docFree.map((w) => h('li', { 'data-key': w.key }, h('span', {}, `„${w.word}“ bleibt stehen.`), ' ',
       h('button', { type: 'button', class: 'textlink', 'data-mit': 'zurueck', 'aria-label': `„${w.word}“ doch ersetzen`, onclick: () => mitBack(w) }, 'Doch ersetzen')))));
     kids.push(h('div', { id: 'mit-list' }, ...list));
