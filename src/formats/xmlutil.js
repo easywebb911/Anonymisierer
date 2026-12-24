@@ -163,6 +163,37 @@ function userTextNode(el, v) {
 }
 const CUSTOM_DATA = /(^|\/)customXml\/item\d*\.xml$/i;
 
+// Version 3.2.0: Nutzertexte einer Word-/Excel-Datei, die in der Prüfansicht NICHT zu sehen sind (Dateieigenschaften,
+// Feldfunktionen, Link-Ziele, Zusatzdaten …), dazu die Bezeichnungen der Abschnitte (Blattnamen). raw: Ergebnis von readDocx/readXlsx.
+export async function collectOutsideTexts(raw) {
+  if (!raw || !raw.zip) return [];
+  const out = [];
+  for (const u of raw.units) if (u.label && !/^(Text|Tabelle|Textfeld)$/.test(u.label)) out.push(u.label);
+  const own = raw.ownedAttrs || new Map();
+  for (const name of Object.keys(raw.zip.files).filter((n) => !raw.zip.files[n].dir)) {
+    if (!/\.(xml|rels|vml)$/i.test(name)) {
+      const bytes = await raw.zip.file(name).async('uint8array');
+      for (const enc of ['utf-8', 'utf-16le']) out.push(new TextDecoder(enc).decode(bytes).replace(/[^\p{L}\p{M}\p{N} ]+/gu, ' '));
+      continue;
+    }
+    let doc = (raw.docs && raw.docs.get(name)) || (raw.vmlDocs && raw.vmlDocs.get(name));
+    if (!doc) { const str = await raw.zip.file(name).async('string'); try { doc = parseXml(str, name); } catch { out.push(str); continue; } }
+    const root = doc.documentElement;
+    const known = !CUSTOM_DATA.test(name) && !!root && ((root.namespaceURI && OOXML_NS.test(root.namespaceURI)) || /\.vml$/i.test(name));
+    for (const el of allElements(doc)) {
+      const mine = own.get(el);
+      for (const a of Array.from(el.attributes)) {
+        if (/^xmlns/.test(a.name) || (mine && mine.has(a.name))) continue;
+        const v = known ? userAttr(el, a) : a.value;
+        if (v) out.push(v);
+      }
+      if (raw.owned && raw.owned.has(el)) continue;
+      for (const c of Array.from(el.childNodes)) if ((c.nodeType === 3 || c.nodeType === 4) && /\p{L}/u.test(c.nodeValue)) out.push(known ? userTextNode(el, c.nodeValue) : c.nodeValue);
+    }
+  }
+  return out;
+}
+
 // Alle Texte eines (Ausgabe-)ZIPs für den Schlusscheck: Textknoten und Attributwerte aller XML-Teile,
 // dazu UTF-8/UTF-16-Dekodierung kleiner Binärteile.
 // opts.inflatePng: zusätzlich komprimierte PNG-Textblöcke (zTXt, iTXt) entpacken (Schlusscheck beim Anonymisieren)

@@ -9,6 +9,7 @@
 //      wird NICHT eingebettet
 //  (7) all-the-german-words (MIT), seit Version 2.13.1: stuft die Wörter aus (5) ein (ersetzen, Sammelfrage, weglassen); hier nur
 //      beim Bau
+//  (8) src/data/normale-woerter.txt, seit Version 3.2.0: feste Liste sicher normaler Wörter (unverändert übernommen)
 // Deterministisch: sortierte Ausgabe, keine Zeitstempel.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -214,6 +215,7 @@ export const GND_ASK = ${JSON.stringify(GA.join('|'))};
 export const GND_HERKUNFT = ${JSON.stringify(GH.join('|'))};
 export const GND_ASK_FIRST = ${JSON.stringify([...askFirst].sort().join('|'))};
 export const GND_AFTER = ${JSON.stringify(GN.join('|'))};
+export const NORMAL = ${JSON.stringify(readWords('src/data/normale-woerter.txt').join('|'))};
 `;
 fs.mkdirSync(path.join(root, 'src/generated'), { recursive: true });
 fs.writeFileSync(path.join(root, 'src/generated/names.js'), out);

@@ -169,6 +169,12 @@ mark.hit.off:hover { text-decoration: underline dotted; }
 .restkeep { border: none; background: none; padding: 0 .2rem; color: var(--muted); font-size: 12px; text-decoration: underline; cursor: pointer; min-height: 32px; }
 mark.restmark { color: inherit; background: none; }
 mark.restmark.cur { background: var(--cur); outline: 3px solid var(--cur-line); outline-offset: 0; font-weight: 700; border-radius: 3px; }
+.mitbox { margin: .5rem 0 0; font-size: 14px; }
+#mit-list { max-height: 24rem; overflow: auto; }
+.mitwords, .mitfree { list-style: none; margin: .3rem 0; padding: 0; }
+.mitrow { padding: .45rem 0; border-top: 1px solid var(--line); }
+.mitrow p { margin: 0 0 .3rem; }
+.mitrow .qctx { font-size: 14px; overflow-wrap: anywhere; }
 .listline { margin: .5rem 0 .25rem; }
 #entities { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); }
 .entity { display: flex; align-items: center; gap: .3rem; padding: 0 .3rem; border-top: 1px solid var(--line); flex-wrap: wrap; }
