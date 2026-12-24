@@ -83,7 +83,7 @@ export function candidates(text) {
 
 // Restwörter eines Dokuments. units: [{text}], result: Ergebnis von analyze (hits mit on, unit, unit2, s, e; unitStarts),
 // exceptions: Liste „Ausnahmen“, known(word, fragment): Wortliste.
-// Liefert [{key, word, count, first: {unit, s, e}, where: ['unit:s', …], replacedElsewhere}] in der Reihenfolge des ersten Vorkommens.
+// Liefert [{key, word, count, first: {unit, s, e}, where: ['unit:s', …], places: [{unit, s, e}, …], replacedElsewhere}] in der Reihenfolge des ersten Vorkommens.
 export function restWords(units, result, exceptions, known) {
   const exc = new Set();
   // wie die Erkennung: nur ein ganzer Eintrag zählt (eine Ausnahme „Haus Wenzelhof“ blendet „Wenzelhof“ allein nicht aus)
@@ -111,8 +111,9 @@ export function restWords(units, result, exceptions, known) {
       if (known(c.t, c.fragment) && !askKeys.has(key)) continue;
       const r = map.get(key);
       // Version 2.15.2: alle Stellen merken (where, in der Reihenfolge des Dokuments), damit die Oberfläche erkennt, wenn eine dazukommt
-      if (r) { r.count++; r.where.push(`${ui}:${c.s}`); }
-      else map.set(key, { key, word: c.t, count: 1, first: { unit: ui, s: c.s, e: c.e }, where: [`${ui}:${c.s}`] });
+      // Version 3.0.0: places = dieselben Stellen als {unit, s, e}, damit die Oberfläche eine neue Stelle zeigen kann
+      if (r) { r.count++; r.where.push(`${ui}:${c.s}`); r.places.push({ unit: ui, s: c.s, e: c.e }); }
+      else map.set(key, { key, word: c.t, count: 1, first: { unit: ui, s: c.s, e: c.e }, where: [`${ui}:${c.s}`], places: [{ unit: ui, s: c.s, e: c.e }] });
     }
   });
   return [...map.values()].map((r) => ({ ...r, replacedElsewhere: replaced.has(r.key) }));

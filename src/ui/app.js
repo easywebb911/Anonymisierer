@@ -122,6 +122,7 @@ const app = {
   qCurrent: null, // Kennung der gezeigten Frage; null = erste offene; '' = „Alle Fragen beantwortet“
   qShown: undefined, // zuletzt gezeigte Frage (zum Rollen nur bei einem Wechsel)
   restSel: null, // Version 2.9.0: gewähltes Wort der Sammelfrage (Schlüssel)
+  restSeen: new Map(), // Version 3.0.0: Wort (Schlüssel) -> Stellen, die die Sammelfrage bei „Kein Name dabei“ gezeigt hat
   qNote: false, // Hinweis „Du hast eine Einstellung geändert …“ (bis zur nächsten Antwort)
   inAnswer: false, // während eine Antwort angewendet oder zurückgenommen wird (keine Listen-Regel)
   listSig: undefined, // Stand der Listen bei der letzten Berechnung (Listen-Regel)
@@ -757,7 +758,7 @@ const restCache = { doc: null, known: new Map(), sig: null, list: [], id: '' };
 function restList() {
   const r = app.result;
   if (!r || !app.doc) return [];
-  if (restCache.doc !== app.doc) { restCache.doc = app.doc; restCache.known = new Map(); restCache.sig = null; }
+  if (restCache.doc !== app.doc) { restCache.doc = app.doc; restCache.known = new Map(); restCache.sig = null; app.restSeen = new Map(); }
   let bits = '';
   for (const x of r.hits) bits += x.on ? '1' : '0';
   const sig = JSON.stringify(app.state.exceptions) + '#' + bits;
@@ -780,33 +781,53 @@ function shownRest() {
   const q = qs[idx];
   return q && q.kind === 'rest' ? q : null;
 }
-// gewähltes Wort der Sammelfrage: erste Stelle {unit, s, e} (nur solange die Sammelfrage gezeigt wird)
+// Version 3.0.0: Stellen, die die Sammelfrage bei „Kein Name dabei“ gezeigt hat (je Wort, nur für das geladene Dokument).
+// Geht die Frage wieder auf, weil eine Stelle dazugekommen ist, zeigt sie, welche Stellen neu sind.
+function restMarkSeen(q) {
+  for (const w of q.words) {
+    if (!app.restSeen.has(w.key)) app.restSeen.set(w.key, new Set());
+    for (const p of w.where) app.restSeen.get(w.key).add(p);
+  }
+}
+// neue Stellen eines Worts, die bei keiner früheren Antwort dabei waren (leer, solange noch nie geantwortet wurde)
+function restNew(w) {
+  if (!app.restSeen.size) return [];
+  const seen = app.restSeen.get(w.key);
+  return seen ? w.places.filter((p, i) => !seen.has(w.where[i])) : w.places;
+}
+// Stelle, die ein Klick auf das Wort zeigt: die erste neue, sonst die erste
+function restTarget(w) { return restNew(w)[0] || w.first; }
+// gewähltes Wort der Sammelfrage: gezeigte Stelle {unit, s, e} (nur solange die Sammelfrage gezeigt wird)
 function restPlace() {
   const q = shownRest();
   const w = q && app.restSel ? q.words.find((x) => x.key === app.restSel) : null;
-  return w ? w.first : null;
+  return w ? restTarget(w) : null;
 }
-// Treffer (z. B. „unsicher, aus“), in dem die gewählte Stelle liegt – wird dann kräftig markiert
+// Freigegebene Einrichtung, in der andere Stellen liegen: wird in der Prüfansicht nicht gezeichnet (siehe docContext)
+function notDrawn(x) { return x.released && app.result.hits.some((y) => y !== x && y.s < x.e && y.e > x.s); }
+// Treffer (z. B. „unsicher, aus“), in dem die gewählte Stelle liegt – wird dann kräftig markiert (nur gezeichnete Treffer;
+// die Fortsetzung in der nächsten Zeile, unit2, zeichnet docContext immer)
 function restHit(p) {
   if (!p) return null;
   const base = app.result.unitStarts[p.unit];
-  return app.result.hits.find((x) => (x.unit === p.unit || x.unit2 === p.unit) && x.s < base + p.e && x.e > base + p.s) || null;
+  return app.result.hits.find((x) => (x.unit === p.unit || x.unit2 === p.unit) && x.s < base + p.e && x.e > base + p.s && (x.unit2 === p.unit || !notDrawn(x))) || null;
 }
-// Klick auf ein Wort: erste Stelle zeigen (Rollen und kräftige Markierung wie bei den anderen Fragen)
+// Klick auf ein Wort: erste neue, sonst erste Stelle zeigen (Rollen und kräftige Markierung wie bei den anderen Fragen)
 function showRest(w) {
   app.restSel = w.key;
+  const place = restTarget(w);
   const sheets = app.doc.kind === 'xlsx' && app.doc.raw.view ? app.doc.raw.view : null;
   if (sheets) {
-    const si = sheets.findIndex((sh) => sh.cells.some((c) => c.u === w.first.unit));
+    const si = sheets.findIndex((sh) => sh.cells.some((c) => c.u === place.unit));
     if (si >= 0) app.sheetTab = si;
   }
   renderDoc();
   renderQuestions();
   requestAnimationFrame(() => {
-    const x = restHit(w.first);
+    const x = restHit(place);
     const el = x ? document.querySelector(`#docview mark[data-h="${x.id}"]`) : document.querySelector('#docview mark.restmark');
     if (el) scrollToEl(el);
-    else showUnit(w.first.unit);
+    else showUnit(place.unit);
   });
 }
 // „Name“ und „Einrichtung“ wirken genau wie Markieren von Hand (derselbe Weg); „bleibt immer stehen“ trägt das Wort in
@@ -1068,6 +1089,7 @@ function answer(q, yes) {
   const before = app.answers.get(q.id);
   app.qNote = false;
   app.batchPick.delete(q.id);
+  if (q.kind === 'rest') restMarkSeen(q);
   if (before === val) { advanceAfter(q.id); refreshMarks(); renderQuestions(); return; }
   if (before === undefined) applyAnswer(q, val, ++app.answerSeq);
   else changeAnswer(q, val);
@@ -1277,11 +1299,16 @@ function renderQuestions() {
       h('p', { class: 'qstate', id: 'q-state' }, q.hit.on ? 'Wird im Moment ersetzt.' : 'Bleibt im Moment stehen.'));
     yes = 'Ja, ersetzen';
   } else if (q.kind === 'rest') {
+    const neu = q.words.reduce((n, w) => n + restNew(w).length, 0);
+    const newMark = (w) => { const n = restNew(w).length; return n ? h('small', { class: 'restneu' }, n === w.count ? 'neu' : `${n} neu`) : null; };
     kids.push(h('p', { class: 'qask' }, 'Diese Wörter bleiben stehen. Ist ein Name dabei?'),
+      neu ? h('p', { class: 'hint restnewhint', id: 'rest-new' }, neu === 1
+        ? 'Seit deiner Antwort ist eine Stelle dazugekommen. Sie ist mit „neu“ gekennzeichnet, ein Klick auf das Wort zeigt sie.'
+        : `Seit deiner Antwort sind ${neu} Stellen dazugekommen. Sie sind mit „neu“ gekennzeichnet, ein Klick auf das Wort zeigt sie.`) : null,
       h('p', { class: 'hint' }, 'Sie stehen in keiner Liste gewöhnlicher deutscher Wörter oder sind auch häufige Namen. Klick auf ein Wort zeigt seine erste Stelle.'),
       h('ul', { class: 'restlist' + (q.words.length > 40 ? ' scroll' : ''), id: 'rest-list' }, ...q.words.map((w) => h('li', { class: 'restrow' + (app.restSel === w.key ? ' sel' : ''), 'data-key': w.key },
-        h('span', { class: 'restw' }, h('button', { type: 'button', class: 'restword', title: 'Erste Stelle zeigen', onclick: () => showRest(w) }, w.word),
-          h('small', { class: 'restn' }, w.count === 1 ? '1 Stelle' : w.count + ' Stellen')),
+        h('span', { class: 'restw' }, h('button', { type: 'button', class: 'restword', title: restNew(w).length ? 'Erste neue Stelle zeigen' : 'Erste Stelle zeigen', onclick: () => showRest(w) }, w.word),
+          h('small', { class: 'restn' }, w.count === 1 ? '1 Stelle' : w.count + ' Stellen'), newMark(w)),
         h('span', { class: 'restbtns' },
           h('button', { type: 'button', class: 'secondary small', 'data-act': 'name', onclick: () => restTake(w, 'name') }, 'Name'),
           h('button', { type: 'button', class: 'secondary small', 'data-act': 'einr', onclick: () => restTake(w, 'einr') }, 'Einrichtung'),
@@ -1503,7 +1530,7 @@ function docContext() {
   for (const x of r.hits) {
     // Nachbesserung 2.8.0: freigegebene Einrichtung nicht zeichnen, wenn darin andere Stellen liegen (die Personen dort
     // sollen sichtbar und anklickbar sein); wieder einschalten über Frage oder Liste
-    if (x.released && r.hits.some((y) => y !== x && y.s < x.e && y.e > x.s)) continue;
+    if (notDrawn(x)) continue;
     if (!byUnit.has(x.unit)) byUnit.set(x.unit, []);
     byUnit.get(x.unit).push(x);
   }
@@ -2397,6 +2424,7 @@ function resetDoc() {
   app.qCurrent = null;
   app.qShown = undefined;
   app.qNote = false;
+  app.restSeen = new Map();
   app.restSel = null;
   batchReset();
   app.listSig = undefined;

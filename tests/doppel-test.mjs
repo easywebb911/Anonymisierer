@@ -69,8 +69,8 @@ for (const k of new Set([...Object.keys(alt.names), ...Object.keys(neu.names)]))
 const docs = await testDocs();
 for (const n of [3, 4, 5]) for (const [sec, t] of Object.entries((await import(`./korpus${n}/korpus${n}-quelle.mjs`)).SECTIONS)) docs.push([`korpus${n}/${sec}`, t.replace(/[⟦⟧]/g, '').split('\n').map((text) => ({ text }))]);
 docs.push(['alltag', (await import('./namenbank/alltag.mjs')).ALLTAG.split('\n').map((text) => ({ text }))]);
-// seit 2.15.2 merkt jeder Eintrag der Sammelfrage seine Stellen (where); 2.15.0 kennt das Feld nicht
-const sig = (x) => JSON.stringify([x.r.hits, x.r.orgWeak, x.rest.map(({ where, ...w }) => w)]);
+// seit 2.15.2 merkt jeder Eintrag der Sammelfrage seine Stellen (where, seit 3.0.0 auch places); 2.15.0 kennt die Felder nicht
+const sig = (x) => JSON.stringify([x.r.hits, x.r.orgWeak, x.rest.map(({ where, places, ...w }) => w)]);
 for (const on of [true, false]) {
   const bad = docs.filter(([, u]) => sig(run(alt, u, on)) !== sig(run(neu, u, on))).map(([n]) => n);
   check(`${docs.length} Texte ohne Ausnahmen: Treffer, Hinweise und Sammelfrage gleich (${sw(on)})`, !bad.length, bad.slice(0, 5).join(', '));
