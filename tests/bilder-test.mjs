@@ -10,7 +10,7 @@ import crypto from 'node:crypto';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import JSZip from 'jszip';
-import { startAnon, loadIn, goTo, ackAll, ackImages, exportOnce, exportWithAck, saveKey } from './ui-helpers.mjs';
+import { startAnon, loadIn, goTo, ackAll, ackImages, exportOnce, exportWithAck, saveKey, rbNext } from './ui-helpers.mjs';
 import { waitCheck, rbConfirm } from './ui-helpers.mjs';
 import { BILDER_PEOPLE } from './make-bilder.mjs';
 
@@ -165,7 +165,7 @@ for (const [file, fmt] of FILES) {
   const altTile = tiles.find((t) => t.text.includes(BILDER_PEOPLE.nurAlt.full));
   const titleTile = tiles.find((t) => t.text.includes(BILDER_PEOPLE.nurTitel.full));
   check('Fundort in einfacher Sprache und Beschreibung (Alt-Text, Titel) je Bild', !!altTile && /Beschreibung \(Alt-Text\)/.test(altTile.text) && !!titleTile && /Titel:/.test(titleTile.text)
-    && tiles.every((t) => /Fundort: \S/.test(t.text)), [altTile, titleTile].map((t) => t && (t.text.match(/Fundort: [^·]*?(?= Beschreibung| Titel| Keine| Die Beschreibung|$)/) || [''])[0]).join(' | '));
+    && tiles.every((t) => /Stelle: \S/.test(t.text)), [altTile, titleTile].map((t) => t && (t.text.match(/Stelle: [^·]*?(?= Beschreibung| Titel| Keine| Die Beschreibung|$)/) || [''])[0]).join(' | '));
   if (fmt === 'docx') check('Word: Fundorte Text („im Text bei …“), Tabelle, Kopfzeile', ['im Text bei „', 'Tabelle bei „', 'Kopfzeile bei „'].every((x) => tiles.some((t) => t.text.includes(x))));
   else check('Excel: Fundorte Blattname mit Zelle und Kopf-/Fußzeile', ['Blatt „Teilnehmer“, Zelle A4', 'Kopf-/Fußzeile, Blatt „Teilnehmer“'].every((x) => tiles.some((t) => t.text.includes(x))));
   // Größer anzeigen (auf derselben Seite), z. B. um einen Namen auf einem Scan zu lesen
@@ -284,7 +284,7 @@ async function restore(file, key) {
   await page.waitForFunction(() => document.querySelector('#rb-key-status').textContent);
   await page.click('#rb-btn-check');
   await rbConfirm(page, true);
-  await page.click('#r2-next');
+  await rbNext(page);
   const dlP = page.waitForEvent('download');
   await page.click('#rb-btn-save');
   const dl = await dlP;

@@ -8,7 +8,7 @@ import crypto from 'node:crypto';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import JSZip from 'jszip';
-import { startAnon, loadIn, ackAll, goTo, exportWithAck, saveKey, rbConfirm } from './ui-helpers.mjs';
+import { startAnon, loadIn, ackAll, goTo, exportWithAck, saveKey, rbConfirm, rbNext } from './ui-helpers.mjs';
 import { ORG, KOLLISION, ORIG_WORDS, MANUAL_NAME, ZIFFERN } from './make-kollision.mjs';
 import { analyze, defaultState, replacementsByUnit, applyReplacements } from '../src/core/detect.js';
 import { buildRestoreKey } from '../src/core/reversible.js';
@@ -91,7 +91,7 @@ async function restoreUI(html, file, key) {
   const rests = rbi.rests;
   await rbConfirm(page, true);
   const plan = await page.evaluate(() => ({ verdict: window.__anon.rb.plan.verdict, issues: window.__anon.rb.plan.issues.map((x) => x.art + ' ' + x.text) }));
-  await page.click('#r2-next');
+  await rbNext(page);
   const dlP = page.waitForEvent('download', { timeout: 20000 }).catch(() => null);
   await page.click('#rb-btn-save');
   let dl = await Promise.race([dlP, page.waitForFunction(() => /blockiert/.test(document.querySelector('#rb-status').textContent), null, { timeout: 20000 }).then(() => null).catch(() => null)]);

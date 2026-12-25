@@ -1,6 +1,6 @@
 # Testbericht Anonymisierer
 
-Erzeugt mit tests/run-tests.mjs in Chromium (Playwright, headless) gegen index.html (SHA-256 c84f604fd25a1580…). Alle Testpersonen sind erfunden.
+Erzeugt mit tests/run-tests.mjs in Chromium (Playwright, headless) gegen index.html (SHA-256 6e7218b48180cebb…). Alle Testpersonen sind erfunden.
 
 ## protokoll.txt
 - Laden: Gelesen: protokoll.txt (TXT, 22 Textabschnitte).
@@ -10,13 +10,13 @@ Erzeugt mit tests/run-tests.mjs in Chromium (Playwright, headless) gegen index.h
 - Fallen im Text: 13, davon als unsicher markiert aber AUS (richtig stehen gelassen): 11
 - Personen in der Prüfansicht: 35; Treffer gesamt: 57 (sicher 42, unsicher 15)
 - Schlusscheck vor Nacharbeit hat den Export BLOCKIERT („Schlusscheck-Funde mit dem Häkchen bestätigt“). Fundstellen: „Mai“ steht noch in: Zeile 10 bestätigter Name · „…(Leitung: Person U) bietet ab Mai wieder Suppe an. Auf dem Tisc…“ Ersetzen. Nach Bestätigung exportiert.
-- Export (.txt) vor Nacharbeit: Status „Gespeichert: anonymisiert_text.txt – mit bestätigten Restfunden.“
+- Export (.txt) vor Nacharbeit: Status „Gespeichert: anonymisiert_text.txt – mit bestätigten Stellen.“
   - Unabhängige Nachprüfung der Ausgabedatei: 2 Klarnamen-Vorkommen übrig (Ijeoma, Uchendu)
   - Manuell per Antippen markiert: „Ijeoma“ (über die Oberfläche)
   - Weitere manuell markiert: Uchendu
   - Nach manuellem Markieren: 69 von 69 Vorkommen abgedeckt
   - Schlusscheck nach Nacharbeit blockierte zunächst; Fundstellen: „Mai“ steht noch in: Zeile 10 bestätigter Name · „…(Leitung: Person U) bietet ab Mai wieder Suppe an. Auf dem Tisc…“ Ersetzen
-  - Export nach Nacharbeit: Status „Gespeichert: anonymisiert_text.txt – mit bestätigten Restfunden.“; unabhängige Nachprüfung: 0 Klarnamen-Vorkommen übrig
+  - Export nach Nacharbeit: Status „Gespeichert: anonymisiert_text.txt – mit bestätigten Stellen.“; unabhängige Nachprüfung: 0 Klarnamen-Vorkommen übrig
 - JavaScript-Fehler auf der Seite: keine
 
 ## mitarbeiter.csv
@@ -39,13 +39,13 @@ Erzeugt mit tests/run-tests.mjs in Chromium (Playwright, headless) gegen index.h
 - Fallen im Text: 14, davon als unsicher markiert aber AUS (richtig stehen gelassen): 12
 - Personen in der Prüfansicht: 37; Treffer gesamt: 72 (sicher 54, unsicher 18)
 - Schlusscheck vor Nacharbeit hat den Export BLOCKIERT („Schlusscheck-Funde mit dem Häkchen bestätigt“). Fundstellen: „Mai“ steht noch in: Text bestätigter Name · „…(Leitung: Person U) bietet ab Mai wieder Suppe an. Auf dem Tisc…“ Ersetzen. Nach Bestätigung exportiert.
-- Export (.docx) vor Nacharbeit: Status „Gespeichert: anonymisiert_dokument.docx – mit bestätigten Restfunden.“
+- Export (.docx) vor Nacharbeit: Status „Gespeichert: anonymisiert_dokument.docx – mit bestätigten Stellen.“
   - Unabhängige Nachprüfung der Ausgabedatei: 2 Klarnamen-Vorkommen übrig (Ijeoma, Uchendu)
   - Manuell per Antippen markiert: „Ijeoma“ (über die Oberfläche)
   - Weitere manuell markiert: Uchendu
   - Nach manuellem Markieren: 92 von 92 Vorkommen abgedeckt
   - Schlusscheck nach Nacharbeit blockierte zunächst; Fundstellen: „Mai“ steht noch in: Text bestätigter Name · „…(Leitung: Person U) bietet ab Mai wieder Suppe an. Auf dem Tisc…“ Ersetzen
-  - Export nach Nacharbeit: Status „Gespeichert: anonymisiert_dokument.docx – mit bestätigten Restfunden.“; unabhängige Nachprüfung: 0 Klarnamen-Vorkommen übrig
+  - Export nach Nacharbeit: Status „Gespeichert: anonymisiert_dokument.docx – mit bestätigten Stellen.“; unabhängige Nachprüfung: 0 Klarnamen-Vorkommen übrig
   - LibreOffice öffnet die Ausgabe: ja; Klarnamen im LibreOffice-Text: 0
   - Zusätzlich .txt-Export: Klarnamen übrig: 0
 - JavaScript-Fehler auf der Seite: keine
@@ -71,13 +71,13 @@ Erzeugt mit tests/run-tests.mjs in Chromium (Playwright, headless) gegen index.h
 - Fallen im Text: 13, davon als unsicher markiert aber AUS (richtig stehen gelassen): 11
 - Personen in der Prüfansicht: 39; Treffer gesamt: 70 (sicher 52, unsicher 18)
 - Schlusscheck vor Nacharbeit hat den Export BLOCKIERT („Schlusscheck-Funde mit dem Häkchen bestätigt“). Fundstellen: „Mai“ steht noch in: Seite 1 bestätigter Name · „…(Leitung: Person U) bietet ab Mai wieder Suppe an. Auf dem Tisc…“ Ersetzen. Nach Bestätigung exportiert.
-- Export (.docx) vor Nacharbeit: Status „Gespeichert: anonymisiert_dokument.docx – mit bestätigten Restfunden.“
+- Export (.docx) vor Nacharbeit: Status „Gespeichert: anonymisiert_dokument.docx – mit bestätigten Stellen.“
   - Unabhängige Nachprüfung der Ausgabedatei: 2 Klarnamen-Vorkommen übrig (Ijeoma, Uchendu)
   - Manuell per Antippen markiert: „Ijeoma“ (über die Oberfläche)
   - Weitere manuell markiert: Uchendu
   - Nach manuellem Markieren: 87 von 87 Vorkommen abgedeckt
   - Schlusscheck nach Nacharbeit blockierte zunächst; Fundstellen: „Mai“ steht noch in: Seite 1 bestätigter Name · „…(Leitung: Person U) bietet ab Mai wieder Suppe an. Auf dem Tisc…“ Ersetzen
-  - Export nach Nacharbeit: Status „Gespeichert: anonymisiert_dokument.docx – mit bestätigten Restfunden.“; unabhängige Nachprüfung: 0 Klarnamen-Vorkommen übrig
+  - Export nach Nacharbeit: Status „Gespeichert: anonymisiert_dokument.docx – mit bestätigten Stellen.“; unabhängige Nachprüfung: 0 Klarnamen-Vorkommen übrig
   - LibreOffice öffnet die Ausgabe: ja; Klarnamen im LibreOffice-Text: 0
   - Zusätzlich .txt-Export: Klarnamen übrig: 0
 - JavaScript-Fehler auf der Seite: keine
@@ -135,10 +135,10 @@ Erzeugt mit tests/run-tests.mjs in Chromium (Playwright, headless) gegen index.h
 - Nach „Merkliste löschen“: localStorage 0 Einträge
 
 ## Größe/Geschwindigkeit (Desktop-Chromium, headless)
-- TXT 1 MB: Laden+Analyse 4.3 s, Export+Schlusscheck 2.4 s, JS-Speicher ca. 93 MB – Gelesen: gross.txt (TXT, 13289 Textabschnitte).
-- TXT 5 MB: Laden+Analyse 14.6 s, Export+Schlusscheck 14.5 s, JS-Speicher ca. 202 MB – Gelesen: gross.txt (TXT, 66419 Textabschnitte).
-- TXT 10 MB: Laden+Analyse 27.4 s, Export+Schlusscheck 32.6 s, JS-Speicher ca. 468 MB – Gelesen: gross.txt (TXT, 132815 Textabschnitte).
-- XLSX mit 20 000 Zeilen × 4 Spalten (0.5 MB gepackt): Laden+Analyse 8.2 s, Export+Schlusscheck 5.3 s, JS-Speicher ca. 141 MB – Gelesen: gross.xlsx (XLSX, 60052 Textabschnitte).
+- TXT 1 MB: Laden+Analyse 5.9 s, Export+Schlusscheck 2.8 s, JS-Speicher ca. 87 MB – Gelesen: gross.txt (TXT, 13289 Textabschnitte).
+- TXT 5 MB: Laden+Analyse 18.2 s, Export+Schlusscheck 17.3 s, JS-Speicher ca. 228 MB – Gelesen: gross.txt (TXT, 66419 Textabschnitte).
+- TXT 10 MB: Laden+Analyse 36.3 s, Export+Schlusscheck 40.1 s, JS-Speicher ca. 257 MB – Gelesen: gross.txt (TXT, 132815 Textabschnitte).
+- XLSX mit 20 000 Zeilen × 4 Spalten (0.5 MB gepackt): Laden+Analyse 8.6 s, Export+Schlusscheck 5.6 s, JS-Speicher ca. 202 MB – Gelesen: gross.xlsx (XLSX, 60052 Textabschnitte).
 
 ## Netzwerkzugriffe während aller Tests
 - Anfragen gesamt: 23; davon nicht lokal (http/https/ws …): 0

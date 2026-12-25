@@ -111,7 +111,7 @@
         </fieldset>
         <fieldset>
           <legend>Weitere Einstellungen</legend>
-          <label class="check"><input type="checkbox" id="opt-unsureOn"> Unsichere Treffer standardmäßig ersetzen (außer z. B. „die Rose“, „im Winter“)</label>
+          <label class="check"><input type="checkbox" id="opt-unsureOn"> Unsichere Stellen standardmäßig ersetzen (außer z. B. „die Rose“, „im Winter“)</label>
           <label class="check"><input type="radio" name="mode" value="name"> Überall nur „[NAME]“ statt „Person A, Person B …“ (kein Rückbau möglich)</label>
         </fieldset>
       </div>
@@ -126,8 +126,8 @@
   <!-- ===================== A2 Prüfen ===================== -->
   <section class="screen wide" id="scr-a2" data-screen="a2" hidden>
     <div id="review">
-      <h1>Namen prüfen</h1>
-      <p class="lead">Gelb wird ersetzt. Klick auf ein Wort schaltet es um. <span id="a2-file" class="muted"></span></p>
+      <div class="a2head"><h1>Namen prüfen</h1>
+      <p class="lead">Gelb wird ersetzt. Klick auf ein Wort schaltet es um. <span id="a2-file" class="muted"></span></p></div>
       <div class="cols">
         <div id="docview" class="docview" lang="de"></div>
         <aside class="side">
@@ -157,7 +157,7 @@
     <div class="saveline">
       <div id="filecards" class="filenames"></div>
       <span class="navbtns">
-        <button type="button" id="btn-key" class="primary" hidden>1 Schlüssel speichern</button>
+        <button type="button" id="btn-key" class="primary" hidden>1 Schlüsseldatei speichern</button>
         <button type="button" id="btn-save" class="primary">Datei speichern</button>
         <button type="button" id="btn-next-doc" class="secondary" hidden>Nächstes Dokument</button>
       </span>

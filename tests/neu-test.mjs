@@ -12,7 +12,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import pako from 'pako';
 import JSZip from 'jszip';
 import { testDocs } from './testtexte.mjs';
-import { startAnon, loadIn, goTo, saveKey, ackAll, exportWithAck, rbConfirm } from './ui-helpers.mjs';
+import { startAnon, loadIn, goTo, saveKey, ackAll, exportWithAck, rbConfirm, rbNext } from './ui-helpers.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const [OLD, OLD_HTML] = process.argv.slice(2);
@@ -302,7 +302,7 @@ for (const on of [true, false]) {
     const st = await page.textContent('#rb-key-status');
     await page.click('#rb-btn-check');
     await rbConfirm(page, true);
-    await page.click('#r2-next');
+    await rbNext(page);
     const dl = page.waitForEvent('download');
     await page.click('#rb-btn-save');
     await (await dl).saveAs(`${base}-zurueck.${kind}`);

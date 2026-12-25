@@ -15,7 +15,7 @@ import { fold } from '../src/core/fold.js';
 import { testDocs } from './testtexte.mjs';
 import { ALLTAG } from './namenbank/alltag.mjs';
 import { ALLTAG_VORNAMEN } from './namenbank/alltag-vornamen.mjs';
-import { startAnon, loadIn, goTo, saveKey, ackAll, exportWithAck, rbConfirm, columnsAsBefore } from './ui-helpers.mjs';
+import { startAnon, loadIn, goTo, saveKey, ackAll, exportWithAck, rbConfirm, columnsAsBefore, rbNext } from './ui-helpers.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const [OLD, OLD_HTML] = process.argv.slice(2);
@@ -231,7 +231,7 @@ for (const on of [true, false]) for (const file of Object.keys(FILES)) for (cons
     await b.page.waitForFunction(() => document.querySelector('#rb-key-status').textContent);
     await b.page.click('#rb-btn-check');
     await rbConfirm(b.page, true);
-    await b.page.click('#r2-next');
+    await rbNext(b.page);
     const dl = b.page.waitForEvent('download');
     await b.page.click('#rb-btn-save');
     const back = `${base}-zurueck-${n}.${ext}`;

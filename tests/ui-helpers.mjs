@@ -83,7 +83,7 @@ export async function formatButton(page, fmt) {
   if (!(await page.$eval('details.otherways', (d) => d.open))) await page.click('details.otherways > summary');
   return fmt === 'copy' ? '#btn-copy' : `#btn-${fmt}`;
 }
-// Rückbaufähig: zuerst „1 Schlüssel speichern“
+// Rückbaufähig: zuerst „1 Schlüsseldatei speichern“
 export async function saveKey(page) {
   const dlP = page.waitForEvent('download', { timeout: 60000 });
   await page.click('#btn-key');
@@ -137,6 +137,13 @@ export async function rbConfirm(page, confirm = true) {
   });
   if (confirm && await page.$('#rb-ack')) await page.check('#rb-ack');
   return info;
+}
+// Rückbau „Prüfen“ -> „Speichern“. Seit Version 3.3.0 geht das Tool ohne Klick weiter, wenn es keinen Punkt gibt; mit Punkten
+// (und in älteren Versionen immer) braucht es den Knopf
+export async function rbNext(page, opt = {}) {
+  // erst wenn der Schlusscheck fertig ist, steht fest, ob es ohne Klick weitergeht
+  await page.waitForFunction(() => { const r = window.__anon.rb; return !r || !('left' in r) || !r.plan || r.plan.verdict === 'falsch' || r.left !== null; }, null, { timeout: opt.timeout || 120000 });
+  if ((await screenOf(page)) !== 'r3') await page.click('#r2-next', opt);
 }
 // Version 2.14.0: gezeigte Frage beantworten – Einzelfrage („Ja“/„Nein“) oder ab drei Namensfragen die Liste „Welche dieser
 // Wörter sind Namen?“ (jede Zeile nach yes, Liste bis zum Ende rollen, übernehmen). Ältere Versionen kennen nur

@@ -9,7 +9,7 @@ import crypto from 'node:crypto';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import JSZip from 'jszip';
-import { startAnon, loadIn, goTo, ackAll, exportWithAck, saveKey, screenOf, rbConfirm } from './ui-helpers.mjs';
+import { startAnon, loadIn, goTo, ackAll, exportWithAck, saveKey, screenOf, rbConfirm, rbNext } from './ui-helpers.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..');
@@ -101,7 +101,7 @@ async function restore(fileBytes, name, keyPath, { confirm = true } = {}) {
   if (plan && plan.verdict !== 'falsch') {
     const rbi = await rbConfirm(page, confirm);
     reportText = await page.textContent('#rb-report');
-    await page.click('#r2-next', { timeout: 5000 }).catch(() => {}); // Bildschirm „Prüfen“ -> „Speichern“ (gesperrt ohne Häkchen)
+    await rbNext(page, { timeout: 5000 }).catch(() => {}); // Bildschirm „Prüfen“ -> „Speichern“ (gesperrt ohne Häkchen)
     res = await download(page, '#rb-btn-save', '#rb-status', /Gespeichert/);
     res.rests = rbi.rests;
     if (rbi.left.length) res.blocked = rbi.left;

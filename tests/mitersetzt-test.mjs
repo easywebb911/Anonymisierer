@@ -16,7 +16,7 @@ import JSZip from 'jszip';
 import { testDocs } from './testtexte.mjs';
 import { ALLTAG } from './namenbank/alltag.mjs';
 import { ALLTAG_VORNAMEN } from './namenbank/alltag-vornamen.mjs';
-import { startAnon, loadIn, goTo, saveKey, ackAll, exportWithAck, rbConfirm, savePoints } from './ui-helpers.mjs';
+import { startAnon, loadIn, goTo, saveKey, ackAll, exportWithAck, rbConfirm, savePoints, rbNext } from './ui-helpers.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const [OLD, OLD_HTML] = process.argv.slice(2);
@@ -247,7 +247,7 @@ for (const on of [true, false]) {
     const r = await newPage(); await r.page.click('#go-restore'); await r.page.setInputFiles('#rb-file', of);
     await r.page.waitForFunction(() => document.querySelector('#rb-file-status').textContent);
     await r.page.setInputFiles('#rb-key', kf); await r.page.waitForFunction(() => document.querySelector('#rb-key-status').textContent);
-    await r.page.click('#rb-btn-check'); await rbConfirm(r.page); await r.page.click('#r2-next');
+    await r.page.click('#rb-btn-check'); await rbConfirm(r.page); await rbNext(r.page);
     const [rd] = await Promise.all([r.page.waitForEvent('download'), r.page.click('#rb-btn-save')]); const rf = path.join(outDir, `r${++seq}.txt`); await rd.saveAs(rf);
     chk(`Rückbau: Zeichen für Zeichen das Original ${s}`, fs.readFileSync(rf, 'utf8').replace(/^\uFEFF/, '') === L1.join('\n') + '\n', fs.readFileSync(rf, 'utf8'));
     await r.ctx.close();

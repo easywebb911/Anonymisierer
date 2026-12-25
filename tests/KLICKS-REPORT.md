@@ -154,9 +154,9 @@ Fünf Dokumente mit den meisten Klicks für Namensfragen nachher: 1-tabelle 3 �
 - OK: Wort weggenommen (aus): der Haken seiner übernommenen Stelle verschwindet sichtbar mit, mit dem Wort kommt er zurück – Person A kommt. Info an Person A wegen der Liste.
 - OK: … Stelle danach selbst wieder angehakt: Was angehakt ist, wird ersetzt – Rose kommt. Info an Person A wegen der Liste.
 - OK: … nur das Wort weggenommen und übernommen: wie „Antwort ändern“ der Einzelfrage in 2.14.0
-- OK: Fenster 1093×520: nach dem Rollen der rechten Spalte ist der Knopf frei; mit Tab bis zur letzten Zeile und N übernommen – am Anfang gesperrt, 3 Antworten
-- OK: Fenster 911×512: nach dem Rollen der rechten Spalte ist der Knopf frei; mit Tab bis zur letzten Zeile und N übernommen – am Anfang gesperrt, 3 Antworten
-- OK: Fenster 1366×500: nach dem Rollen der rechten Spalte ist der Knopf frei; mit Tab bis zur letzten Zeile und N übernommen – am Anfang gesperrt, 3 Antworten
+- OK: Fenster 1093×520: nach dem Rollen der rechten Spalte ist der Knopf frei; mit Tab bis zur letzten Zeile und N übernommen – am Anfang frei (Liste ganz zu sehen), 3 Antworten
+- OK: Fenster 911×512: nach dem Rollen der rechten Spalte ist der Knopf frei; mit Tab bis zur letzten Zeile und N übernommen – am Anfang frei (Liste ganz zu sehen), 3 Antworten
+- OK: Fenster 1366×500: nach dem Rollen der rechten Spalte ist der Knopf frei; mit Tab bis zur letzten Zeile und N übernommen – am Anfang frei (Liste ganz zu sehen), 3 Antworten
 - OK: Eigener Name „Winter“, vor dem Laden eingetragen (an): steht oben, Haken an, „aus deiner Liste“; kein anderer Haken – [x] Winter bringt Kuchen mit. · [ ] Bauer kommt morgen. · [ ] Fuchs schreibt das Protokoll.
 - OK: … „Übernehmen“ ohne weiteren Klick ersetzt das Wort – Bauer kommt morgen. Fuchs schreibt das Protokoll. Person C bringt Kuchen mit.
 - OK: … Haken entfernt und übernommen: das Wort bleibt stehen – Bauer kommt morgen. Fuchs schreibt das Protokoll. Winter bringt Kuchen mit.
@@ -202,9 +202,9 @@ Fünf Dokumente mit den meisten Klicks für Namensfragen nachher: 1-tabelle 3 �
 - OK: … „Beantworten“ führt zur Liste
 - OK: … nicht übernommene Haken stehen als eigener Punkt da – In dieser Datei wird nichts ersetzt. Bitte prüfe Schulname, Firma, Webadresse und Konto und markiere sie von Hand. Prüfen | 2 Fragen sind noch offen. Ohne Antwort bleibt jede Stelle so, wie sie im Moment ist. Beantworten | Ein Haken ist in der Namensliste noch nicht übernommen. Ohne „Übernehmen“ hat das keine Wirkung. Ansehen
 - OK: … „Ansehen“ führt zur Liste, Haken noch da
-- OK: 1366×768, protokoll.docx: Liste und Knopf ohne Rollen der Seite erreichbar – Liste 396–644, Knopf bis 736 px
-- OK: 1366×768, protokoll.pdf: Liste und Knopf ohne Rollen der Seite erreichbar – Liste 396–644, Knopf bis 736 px
-- OK: 1366×768, kurse.docx: Liste und Knopf ohne Rollen der Seite erreichbar – Liste 396–644, Knopf bis 736 px
+- OK: 1366×768, protokoll.docx: Liste und Knopf ohne Rollen der Seite erreichbar – Liste 291–538, Knopf bis 607 px
+- OK: 1366×768, protokoll.pdf: Liste und Knopf ohne Rollen der Seite erreichbar – Liste 291–538, Knopf bis 607 px
+- OK: 1366×768, kurse.docx: Liste und Knopf ohne Rollen der Seite erreichbar – Liste 291–538, Knopf bis 607 px
 - OK: Tastatur: Haken mit Tab und Leertaste (Zeile 1 und 3), J ohne Wirkung – Bauer an, Koch aus, Fuchs an
 - OK: Tastatur: N übernimmt – ja,nein,ja
 - OK: Ohne Antwort zum Rückbau: nach dem Laden bleibt „Datei wählen“

@@ -21,7 +21,7 @@ import JSZip from 'jszip';
 import { isPureHeaderCell, tokenize } from '../src/core/detect.js';
 import { inGnd } from '../src/core/lexicon.js';
 import { fold } from '../src/core/fold.js';
-import { startAnon, loadIn, goTo, ackPoints, saveKey, exportWithAck, rbConfirm, savePoints, waitCheck } from './ui-helpers.mjs';
+import { startAnon, loadIn, goTo, ackPoints, saveKey, exportWithAck, rbConfirm, savePoints, waitCheck, rbNext } from './ui-helpers.mjs';
 import { FXW, HEADERS, EXPECT, EXPECT_MAIN, GUARDIAN_CASES, makeAll } from './make-spaltenwahl.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -108,7 +108,7 @@ async function restore(file, key, html = NEW) {
   let bytes = null;
   if (plan && plan.verdict !== 'falsch') {
     await rbConfirm(page, true);
-    await page.click('#r2-next', { timeout: 5000 }).catch(() => {});
+    await rbNext(page, { timeout: 5000 }).catch(() => {});
     const dlP = page.waitForEvent('download', { timeout: 60000 }).catch(() => null);
     await page.click('#rb-btn-save');
     const dl = await dlP;

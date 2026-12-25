@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
-import { startAnon, loadIn, goTo, ackAll, ackImages, exportOnce, exportWithAck, saveKey, screenOf, visiblePrimaries, visibleScreens, answerShown } from './ui-helpers.mjs';
+import { startAnon, loadIn, goTo, ackAll, ackImages, exportOnce, exportWithAck, saveKey, screenOf, visiblePrimaries, visibleScreens, answerShown, rbNext } from './ui-helpers.mjs';
 import { waitCheck, savePoints, rbConfirm } from './ui-helpers.mjs';
 
 const { chromium } = createRequire('/opt/node22/lib/node_modules/')('playwright');
@@ -154,7 +154,7 @@ log('## Durchlauf 3: zurückbauen (Datei und Schlüssel aus Durchlauf 1)');
   ok = (await stepCheck(page, 'Dateien (geladen)', steps)) && ok;
   await page.click('#rb-btn-check');
   ok = (await stepCheck(page, 'Prüfen', steps)) && ok;
-  await page.click('#r2-next');
+  await rbNext(page);
   ok = (await stepCheck(page, 'Speichern', steps)) && ok;
   const dlP = page.waitForEvent('download');
   await page.click('#rb-btn-save');

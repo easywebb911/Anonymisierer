@@ -12,7 +12,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import JSZip from 'jszip';
 import * as esbuild from 'esbuild';
-import { startAnon, loadIn, ackAll, goTo, exportWithAck, saveKey, rbConfirm } from './ui-helpers.mjs';
+import { startAnon, loadIn, ackAll, goTo, exportWithAck, saveKey, rbConfirm, rbNext } from './ui-helpers.mjs';
 import { XLSX_NAMES, DOCX_NAMES, GEGEN, FX } from './make-pfade.mjs';
 
 const pw = createRequire('/opt/node22/lib/node_modules/')('playwright');
@@ -81,7 +81,7 @@ async function restoreUI(browser, html, file, key) {
   await page.click('#rb-btn-check');
   const rbi = await rbConfirm(page, true);
   const verdict = await page.evaluate(() => window.__anon.rb.plan.verdict);
-  await page.click('#r2-next');
+  await rbNext(page);
   const dlP = page.waitForEvent('download', { timeout: 20000 }).catch(() => null);
   await page.click('#rb-btn-save');
   let dl = await Promise.race([dlP, page.waitForFunction(() => /blockiert/.test(document.querySelector('#rb-status').textContent), null, { timeout: 20000 }).then(() => null).catch(() => null)]);

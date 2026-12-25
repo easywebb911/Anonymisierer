@@ -16,7 +16,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import JSZip from 'jszip';
-import { startAnon, loadIn, goTo, ackPoints, saveKey, exportWithAck, rbConfirm } from './ui-helpers.mjs';
+import { startAnon, loadIn, goTo, ackPoints, saveKey, exportWithAck, rbConfirm, rbNext } from './ui-helpers.mjs';
 import { FXW, HEADERS, makeAll } from './make-spaltenwahl.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -104,7 +104,7 @@ async function restore(file, key, html = NEW) {
   let bytes = null;
   if (plan && plan.verdict !== 'falsch') {
     await rbConfirm(page, true);
-    await page.click('#r2-next', { timeout: 5000 }).catch(() => {});
+    await rbNext(page, { timeout: 5000 }).catch(() => {});
     const dlP = page.waitForEvent('download', { timeout: 60000 }).catch(() => null);
     await page.click('#rb-btn-save');
     const dl = await dlP;

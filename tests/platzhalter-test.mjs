@@ -9,7 +9,7 @@ import crypto from 'node:crypto';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import JSZip from 'jszip';
-import { startAnon, loadIn, ackAll, exportWithAck, saveKey, rbConfirm } from './ui-helpers.mjs';
+import { startAnon, loadIn, ackAll, exportWithAck, saveKey, rbConfirm, rbNext } from './ui-helpers.mjs';
 import { ORG, orgLines, ORG_HEADER, ORG_DESCR, orgs, GEGEN_PLATZHALTER } from './make-platzhalter.mjs';
 import { analyze, defaultState, replacementsByUnit, applyReplacements } from '../src/core/detect.js';
 import { buildRestoreKey } from '../src/core/reversible.js';
@@ -94,7 +94,7 @@ async function restoreUI(html, file, key, { ackRests = true } = {}) {
   let bytes = null;
   let left = leftR2;
   if (!blockedAfter) {
-    await page.click('#r2-next');
+    await rbNext(page);
     const dlP = page.waitForEvent('download', { timeout: 20000 }).catch(() => null);
     await page.click('#rb-btn-save');
     let dl = await Promise.race([dlP, page.waitForFunction(() => /blockiert/.test(document.querySelector('#rb-status').textContent), null, { timeout: 20000 }).then(() => null).catch(() => null)]);

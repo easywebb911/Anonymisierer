@@ -30,17 +30,17 @@ Ausgabedatei entpackt, ALLE Teile (XML, VML, Bilder, Verweise) nach den Testname
 - OK: Häkchen ist gesperrt, bevor die Liste geöffnet wurde
 - OK: Speichern blockiert, solange die Bilder nicht angesehen sind – Speichern blockiert – bitte zuerst die Punkte oben ansehen und „Ich habe alle Punkte gesehen und speichere so.“ abhaken.
 - OK: Liste öffnet auf derselben Seite (kein neues Fenster), eine Kachel je Bild – 6 Kacheln
-  - Kachel 1: Größer anzeigen Bild 1 · PNG Fundort: im Text bei „Foto vom Empfang:“ Beschreibung (Alt-Text): „Foto von Frau Wiebke Sandmann am Empfang“ Die Beschreibung wird wie Text geprüft und ersetzt (Schritt 2). [Vorschau angezeigt, 48 px breit, Quelle blob:…]
-  - Kachel 2: Größer anzeigen Bild 2 · GIF Fundort: Tabelle bei „Zeichen der Abteilung“ Beschreibung (Alt-Text): „Abteilungszeichen“ Die Beschreibung wird wie Text geprüft und ersetzt (Schritt 2). [Vorschau angezeigt, 1 px breit, Quelle blob:…]
-  - Kachel 3: EMF Kann hier nicht angezeigt werden. Bitte in Word ansehen. Bild 3 · EMF Fundort: im Text bei „Grafik aus der Präsentation:“ Keine Beschreibung. [Platzhalter]
-  - Kachel 4: Verknüpftes Bild verknüpft, nicht in der Datei Bild 4 · verknüpft Fundort: im Text bei „Plan aus dem Netzlaufwerk:“ Beschreibung (Alt-Text): „Lageplan“ Die Beschreibung wird wie Text geprüft und ersetzt (Schritt 2). [Platzhalter]
-  - Kachel 5: Größer anzeigen Bild 5 · SVG Fundort: im Text bei „Logo als Vektorgrafik:“ Keine Beschreibung. [Vorschau angezeigt, 80 px breit, Quelle blob:…]
-  - Kachel 6: Größer anzeigen Bild 6 · JPEG Fundort: Kopfzeile bei „Interne Notiz“ Titel: „Porträt von Herrn Torben Kleinschmidt“ Die Beschreibung wird wie Text geprüft und ersetzt (Schritt 2). [Vorschau angezeigt, 48 px breit, Quelle blob:…]
+  - Kachel 1: Größer anzeigen Bild 1 · PNG Stelle: im Text bei „Foto vom Empfang:“ Beschreibung (Alt-Text): „Foto von Frau Wiebke Sandmann am Empfang“ Die Beschreibung wird wie Text geprüft und ersetzt (Schritt 2). [Vorschau angezeigt, 48 px breit, Quelle blob:…]
+  - Kachel 2: Größer anzeigen Bild 2 · GIF Stelle: Tabelle bei „Zeichen der Abteilung“ Beschreibung (Alt-Text): „Abteilungszeichen“ Die Beschreibung wird wie Text geprüft und ersetzt (Schritt 2). [Vorschau angezeigt, 1 px breit, Quelle blob:…]
+  - Kachel 3: EMF Kann hier nicht angezeigt werden. Bitte in Word ansehen. Bild 3 · EMF Stelle: im Text bei „Grafik aus der Präsentation:“ Keine Beschreibung. [Platzhalter]
+  - Kachel 4: Verknüpftes Bild verknüpft, nicht in der Datei Bild 4 · verknüpft Stelle: im Text bei „Plan aus dem Netzlaufwerk:“ Beschreibung (Alt-Text): „Lageplan“ Die Beschreibung wird wie Text geprüft und ersetzt (Schritt 2). [Platzhalter]
+  - Kachel 5: Größer anzeigen Bild 5 · SVG Stelle: im Text bei „Logo als Vektorgrafik:“ Keine Beschreibung. [Vorschau angezeigt, 80 px breit, Quelle blob:…]
+  - Kachel 6: Größer anzeigen Bild 6 · JPEG Stelle: Kopfzeile bei „Interne Notiz“ Titel: „Porträt von Herrn Torben Kleinschmidt“ Die Beschreibung wird wie Text geprüft und ersetzt (Schritt 2). [Vorschau angezeigt, 48 px breit, Quelle blob:…]
 - OK: PNG, JPEG, GIF und SVG werden als kleine Vorschau gezeigt (nur blob:-Adressen) – PNG, GIF, SVG, JPEG
-- OK: EMF: Platzhalter-Kachel mit Typ und „Kann hier nicht angezeigt werden.“ – EMF Kann hier nicht angezeigt werden. Bitte in Word ansehen. Bild 3 · EMF Fundort: im Text
-- OK: Verknüpftes Bild: eigene Kachel „verknüpft, nicht in der Datei“, Pfad wird nicht geladen – Verknüpftes Bild verknüpft, nicht in der Datei Bild 4 · verknüpft Fundort: im Te
+- OK: EMF: Platzhalter-Kachel mit Typ und „Kann hier nicht angezeigt werden.“ – EMF Kann hier nicht angezeigt werden. Bitte in Word ansehen. Bild 3 · EMF Stelle: im Text 
+- OK: Verknüpftes Bild: eigene Kachel „verknüpft, nicht in der Datei“, Pfad wird nicht geladen – Verknüpftes Bild verknüpft, nicht in der Datei Bild 4 · verknüpft Stelle: im Tex
 - OK: SVG nie als Markup eingebettet: kein <svg> in der Liste, SVG nur als <img>
-- OK: Fundort in einfacher Sprache und Beschreibung (Alt-Text, Titel) je Bild – Fundort: im Text bei „Foto vom Empfang:“ | Fundort: Kopfzeile bei „Interne Notiz“
+- OK: Fundort in einfacher Sprache und Beschreibung (Alt-Text, Titel) je Bild – Stelle: im Text bei „Foto vom Empfang:“ | Stelle: Kopfzeile bei „Interne Notiz“
 - OK: Word: Fundorte Text („im Text bei …“), Tabelle, Kopfzeile
 - OK: „Größer anzeigen“ vergrößert die Vorschau auf derselben Seite – 104 → 884 px
 - OK: Nach dem Öffnen ist das Häkchen wählbar; Speichern bleibt bis zum Haken blockiert
@@ -55,17 +55,17 @@ Ausgabedatei entpackt, ALLE Teile (XML, VML, Bilder, Verweise) nach den Testname
 - OK: Häkchen ist gesperrt, bevor die Liste geöffnet wurde
 - OK: Speichern blockiert, solange die Bilder nicht angesehen sind – Speichern blockiert – bitte zuerst die Punkte oben ansehen und „Ich habe alle Punkte gesehen und speichere so.“ abhaken.
 - OK: Liste öffnet auf derselben Seite (kein neues Fenster), eine Kachel je Bild – 6 Kacheln
-  - Kachel 1: Größer anzeigen Bild 1 · PNG Fundort: Blatt „Teilnehmer“, Zelle A4 Beschreibung (Alt-Text): „Foto von Frau Wiebke Sandmann am Empfang“ Die Beschreibung wird wie Text geprüft und ersetzt (Schritt 2). [Vorschau angezeigt, 48 px breit, Quelle blob:…]
-  - Kachel 2: Größer anzeigen Bild 2 · JPEG Fundort: Blatt „Teilnehmer“, Zelle B4 Titel: „Porträt von Herrn Torben Kleinschmidt“ Die Beschreibung wird wie Text geprüft und ersetzt (Schritt 2). [Vorschau angezeigt, 48 px breit, Quelle blob:…]
-  - Kachel 3: EMF Kann hier nicht angezeigt werden. Bitte in Excel ansehen. Bild 3 · EMF Fundort: Blatt „Teilnehmer“, Zelle C4 Keine Beschreibung. [Platzhalter]
-  - Kachel 4: Verknüpftes Bild verknüpft, nicht in der Datei Bild 4 · verknüpft Fundort: Blatt „Teilnehmer“, Zelle D4 Beschreibung (Alt-Text): „Lageplan“ Die Beschreibung wird wie Text geprüft und ersetzt (Schritt 2). [Platzhalter]
-  - Kachel 5: Größer anzeigen Bild 5 · SVG Fundort: Blatt „Teilnehmer“, Zelle E4 Keine Beschreibung. [Vorschau angezeigt, 80 px breit, Quelle blob:…]
-  - Kachel 6: Größer anzeigen Bild 6 · GIF Fundort: Kopf-/Fußzeile, Blatt „Teilnehmer“ Titel: „Kopfzeilenzeichen“ Die Beschreibung wird wie Text geprüft und ersetzt (Schritt 2). [Vorschau angezeigt, 1 px breit, Quelle blob:…]
+  - Kachel 1: Größer anzeigen Bild 1 · PNG Stelle: Blatt „Teilnehmer“, Zelle A4 Beschreibung (Alt-Text): „Foto von Frau Wiebke Sandmann am Empfang“ Die Beschreibung wird wie Text geprüft und ersetzt (Schritt 2). [Vorschau angezeigt, 48 px breit, Quelle blob:…]
+  - Kachel 2: Größer anzeigen Bild 2 · JPEG Stelle: Blatt „Teilnehmer“, Zelle B4 Titel: „Porträt von Herrn Torben Kleinschmidt“ Die Beschreibung wird wie Text geprüft und ersetzt (Schritt 2). [Vorschau angezeigt, 48 px breit, Quelle blob:…]
+  - Kachel 3: EMF Kann hier nicht angezeigt werden. Bitte in Excel ansehen. Bild 3 · EMF Stelle: Blatt „Teilnehmer“, Zelle C4 Keine Beschreibung. [Platzhalter]
+  - Kachel 4: Verknüpftes Bild verknüpft, nicht in der Datei Bild 4 · verknüpft Stelle: Blatt „Teilnehmer“, Zelle D4 Beschreibung (Alt-Text): „Lageplan“ Die Beschreibung wird wie Text geprüft und ersetzt (Schritt 2). [Platzhalter]
+  - Kachel 5: Größer anzeigen Bild 5 · SVG Stelle: Blatt „Teilnehmer“, Zelle E4 Keine Beschreibung. [Vorschau angezeigt, 80 px breit, Quelle blob:…]
+  - Kachel 6: Größer anzeigen Bild 6 · GIF Stelle: Kopf-/Fußzeile, Blatt „Teilnehmer“ Titel: „Kopfzeilenzeichen“ Die Beschreibung wird wie Text geprüft und ersetzt (Schritt 2). [Vorschau angezeigt, 1 px breit, Quelle blob:…]
 - OK: PNG, JPEG, GIF und SVG werden als kleine Vorschau gezeigt (nur blob:-Adressen) – PNG, JPEG, SVG, GIF
-- OK: EMF: Platzhalter-Kachel mit Typ und „Kann hier nicht angezeigt werden.“ – EMF Kann hier nicht angezeigt werden. Bitte in Excel ansehen. Bild 3 · EMF Fundort: Blatt 
-- OK: Verknüpftes Bild: eigene Kachel „verknüpft, nicht in der Datei“, Pfad wird nicht geladen – Verknüpftes Bild verknüpft, nicht in der Datei Bild 4 · verknüpft Fundort: Blatt
+- OK: EMF: Platzhalter-Kachel mit Typ und „Kann hier nicht angezeigt werden.“ – EMF Kann hier nicht angezeigt werden. Bitte in Excel ansehen. Bild 3 · EMF Stelle: Blatt „
+- OK: Verknüpftes Bild: eigene Kachel „verknüpft, nicht in der Datei“, Pfad wird nicht geladen – Verknüpftes Bild verknüpft, nicht in der Datei Bild 4 · verknüpft Stelle: Blatt 
 - OK: SVG nie als Markup eingebettet: kein <svg> in der Liste, SVG nur als <img>
-- OK: Fundort in einfacher Sprache und Beschreibung (Alt-Text, Titel) je Bild – Fundort: Blatt „Teilnehmer“, Zelle A4 | Fundort: Blatt „Teilnehmer“, Zelle B4
+- OK: Fundort in einfacher Sprache und Beschreibung (Alt-Text, Titel) je Bild – Stelle: Blatt „Teilnehmer“, Zelle A4 | Stelle: Blatt „Teilnehmer“, Zelle B4
 - OK: Excel: Fundorte Blattname mit Zelle und Kopf-/Fußzeile
 - OK: „Größer anzeigen“ vergrößert die Vorschau auf derselben Seite – 104 → 884 px
 - OK: Nach dem Öffnen ist das Häkchen wählbar; Speichern bleibt bis zum Haken blockiert

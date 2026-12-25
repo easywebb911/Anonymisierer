@@ -52,6 +52,7 @@ const OLD = {
   '2.15.2': ['000419a39e80ee6bfd68b0281ad42e79afb50dd9', '386eaa964086a536'],
   '3.0.0': ['607434c21d922e3c9b886bbcca6e69f1ac35ad4a', '45170d961c213e41'],
   '3.1.0': ['11d36047fde91791f4d40f1f88298bd7e75ee2db', '526bbe625730100d'],
+  '3.2.0': ['c6c62bebe9088e86f18eb45d79a1599985b306da', 'c84f604fd25a1580'],
 };
 const SRC_234 = '479aa0af98ff3d82723c6cc7e9715a4cafa5f349'; // src/ von Version 2.3.4 (wortliste-test)
 const SRC_2121 = '5d09ff718cbd756408c08728d45984fffaa5af17'; // src/ von Version 2.12.1 (korpus2, schwaecher)
@@ -78,6 +79,7 @@ const TESTS = [
   ['neu', 'neu-test.mjs', [path.join(ALT, 'src-2.15.2', 'src'), alt('2.15.2')]], // Version 3.0.0: Sammelfrage zeigt, welche Stelle neu ist
   ['nachname', 'nachname-test.mjs', [path.join(ALT, 'src-3.0.0', 'src'), alt('3.0.0')]], // Version 3.1.0: Nachname hinter einem Vornamen fragen
   ['mitersetzt', 'mitersetzt-test.mjs', [path.join(ALT, 'src-3.1.0', 'src'), alt('3.1.0')]], // Version 3.2.0: Anzeige „mit ersetzte Wörter“
+  ['oberflaeche', 'oberflaeche-test.mjs', [alt('3.2.0')]], // Version 3.3.0: Prüfen passt in das Fenster, Rückbau, Texte
   ['vorversion', 'vorversion-test.mjs', [path.join(ALT, 'src-2.14.0', 'src')]], // seit 2.15.0: nichts schwächer als 2.14.0
   ['schwaecher', 'schwaecher-test.mjs', [path.join(ALT, 'src-2.12.1', 'src')]], // Version 2.13.0: nichts schwächer als 2.12.1
   ['wortliste', 'wortliste-test.mjs', [path.join(ALT, 'src-2.3.4', 'src')]],
@@ -97,7 +99,7 @@ const TESTS = [
   ['pfade', 'pfade-test.mjs', [alt('2.4.0')]],
   ['bedienung', 'bedienung-test.mjs', [alt('2.4.1')]],
   ['anzeige', 'anzeige-test.mjs', []],
-  ['regression', 'regression.mjs', [alt('3.1.0')]], // Version 3.2.0: Regression gegen main (3.1.0)
+  ['regression', 'regression.mjs', [alt('3.2.0')]], // Version 3.3.0: Regression gegen main (3.2.0)
   ['bildrauschen', 'bildrauschen-test.mjs', [alt('2.11.1')]], // Version 2.11.2: Häkchen und Bilder, Zufallstreffer in Bilddaten
   ['traeger', 'traeger-test.mjs', [alt('2.7.0')]],
   ['massstab', 'massstab-test.mjs', [alt('2.7.0'), alt('2.8.0')]],

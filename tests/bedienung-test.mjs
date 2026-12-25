@@ -12,7 +12,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { orgTermTokens } from '../src/core/detect.js';
-import { startAnon, loadIn, goTo, saveKey, waitCheck, ackImages, exportOnce, rbConfirm, answerShown } from './ui-helpers.mjs';
+import { startAnon, loadIn, goTo, saveKey, waitCheck, ackImages, exportOnce, rbConfirm, answerShown, rbNext } from './ui-helpers.mjs';
 import { FXB, META_NAME } from './make-bedienung.mjs';
 import { FX as FXP } from './make-pfade.mjs';
 import { PEOPLE } from './make-gross.mjs';
@@ -453,7 +453,7 @@ for (const [file, kind] of FILES) {
   await p2.page.waitForFunction(() => document.querySelector('#rb-key-status').textContent);
   await p2.page.click('#rb-btn-check');
   await rbConfirm(p2.page, true);
-  await p2.page.click('#r2-next');
+  await rbNext(p2.page);
   const dlP = p2.page.waitForEvent('download');
   await p2.page.click('#rb-btn-save');
   const dl = await dlP;

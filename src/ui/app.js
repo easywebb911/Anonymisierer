@@ -920,7 +920,7 @@ function renderMit() {
       list.push(h('p', { class: 'hint' }, 'Diese Wörter standen hinter einem Vornamen und wurden deshalb mit ersetzt. Ist ein Wort kein Name, kannst du es stehen lassen. Es bleibt dann überall stehen. Das gilt nur für diese Datei.'),
         h('ul', { class: 'mitwords' }, ...m.probed.ok.map((o) => h('li', { class: 'mitrow', 'data-key': o.key },
           h('p', { class: 'mitw' }, h('strong', {}, o.word), ` – ${o.places.length} ${o.places.length === 1 ? 'Stelle' : 'Stellen'}`),
-          ...o.places.map((p) => contextOf({ unit: p.unit, s: app.result.unitStarts[p.unit] + p.s, e: app.result.unitStarts[p.unit] + p.e })),
+          ...o.places.map((p) => sentenceBox({ unit: p.unit, s: app.result.unitStarts[p.unit] + p.s, e: app.result.unitStarts[p.unit] + p.e })),
           h('button', { type: 'button', class: 'secondary small', 'data-mit': 'frei', 'aria-label': `„${o.word}“ ist kein Name, stehen lassen`, onclick: () => mitFree(o) }, 'Kein Name, stehen lassen')))));
     }
     if (m.probed && m.probed.no.length) list.push(h('p', { class: 'hint', id: 'mit-no' }, `Nicht angeboten, weil das Tool sich nicht sicher ist: ${m.probed.no.map((w) => w.word).join(', ')}.`));
@@ -1129,6 +1129,8 @@ function batchShow(it) {
   for (const r of document.querySelectorAll('#batch-list .batchrow')) r.classList.toggle('sel', r.dataset.id === it.id);
   requestAnimationFrame(() => scrollToHit(batchHit(it)));
 }
+// unterer Rand des sichtbaren Bereichs auf „Prüfen“: Oberkante der festen Leiste mit „Weiter zum Speichern“ (Version 3.3.0)
+function viewBottom() { return Math.min(window.innerHeight, $('#scr-a2 .navbar').getBoundingClientRect().top); }
 const batchSig = (items) => items.map((it) => it.id).join('|');
 // „Übernehmen“ erst, wenn das Ende der Liste zu sehen war, damit kein Wort ungesehen als „kein Name“ gilt. Zählt nur, wenn
 // die Liste wirklich gezeigt wird (nicht auf einem verborgenen Bildschirm) und ihr Ende im Fenster liegt.
@@ -1137,7 +1139,8 @@ function batchCheckSeen() {
   const btn = $('#q-batch');
   if (!list || !btn || app.screen !== 'a2') return;
   const r = list.getBoundingClientRect();
-  const end = Math.min(window.innerHeight, list.closest('.side').getBoundingClientRect().bottom); // die rechte Spalte rollt selbst
+  // die rechte Spalte und (Version 3.3.0) die Karte rollen selbst; die Leiste unten verdeckt den Rand des Fensters
+  const end = Math.min(viewBottom(), list.closest('.side').getBoundingClientRect().bottom, $('#qcard').getBoundingClientRect().bottom);
   if (list.clientHeight > 0 && r.bottom > 0 && r.bottom <= end + 4 && list.scrollTop + list.clientHeight >= list.scrollHeight - 4) app.batchSeen = list.dataset.sig;
   const ok = app.batchSeen === list.dataset.sig;
   btn.disabled = !ok;
@@ -1155,7 +1158,7 @@ function renderBatch(box, q, idx, total, note) {
     cb.addEventListener('change', () => { batchPickSet(q.items, it, cb.checked); renderQuestions(); });
     // Tastatur: Zeile ganz zeigen (die Maus lässt die Rollposition, wie sie ist)
     cb.addEventListener('focus', () => { if (cb.matches(':focus-visible')) cb.closest('.batchrow').scrollIntoView({ block: 'nearest' }); });
-    const ctx = contextOf(x);
+    const ctx = contextOf(x, 44);
     ctx.classList.add('batchctx');
     ctx.addEventListener('click', () => batchShow(it));
     // dieselben Hinweise wie bei der Einzelfrage
@@ -1372,8 +1375,9 @@ function goQuestion(delta) {
   refreshMarks();
   renderQuestions();
 }
-// Kontext: der Satz (bzw. die Zeile) um das Vorkommen, das Wort hervorgehoben
-function contextOf(hit) {
+// Kontext: der Satz (bzw. die Zeile) um die Stelle, das Wort hervorgehoben
+// max: höchstens so viele Zeichen vor und nach der Stelle (Version 3.3.0: in der Namensliste kürzer, damit mehr Zeilen passen)
+function contextOf(hit, max = 120) {
   const r = app.result;
   const ui = hit.unit;
   const base = r.unitStarts[ui];
@@ -1381,12 +1385,59 @@ function contextOf(hit) {
   const s = hit.s - base;
   const e = Math.min(hit.e - base, t.length);
   let a = s;
-  while (a > 0 && !/[.!?\n]/.test(t[a - 1]) && s - a < 120) a--;
+  while (a > 0 && !/[.!?\n]/.test(t[a - 1]) && s - a < max) a--;
   let b = e;
-  while (b < t.length && !/[.!?\n]/.test(t[b]) && b - e < 120) b++;
+  while (b < t.length && !/[.!?\n]/.test(t[b]) && b - e < max) b++;
   if (b < t.length && /[.!?]/.test(t[b])) b++;
+  // gekürzt: nicht mitten im Wort abschneiden (ein Wort direkt an der Stelle bleibt ganz)
+  if (max < 120) {
+    if (s - a === max && a > 0 && /\S/.test(t[a - 1])) { const m = t.slice(a, s).search(/\s/); if (m >= 0) a += m; }
+    if (b - e === max && b < t.length && /\S/.test(t[b])) { const m = t.slice(e, b).search(/\s\S*$/); if (m >= 0) b = e + m; }
+  }
   return h('p', { class: 'qctx' }, (a > 0 ? '…' : '') + t.slice(a, s).trimStart(), h('mark', {}, t.slice(s, e)), t.slice(e, b).trimEnd() + (b < t.length ? '…' : ''));
 }
+// Version 3.3.0: der ganze Satz um die Stelle, ungekürzt („Mit ersetzte Wörter“). Kein Satzende ist ein Zeichen, dem kein Leerraum
+// und großes Wort folgt („(neu!)“), „…“, der Punkt nach Zahl, Kürzel oder unbekanntem Wort („1. August“, „ggf.“): im Zweifel mehr zeigen.
+// In TXT und PDF ist jede Zeile ein Abschnitt; ein Satz läuft dort über den Zeilenwechsel weiter, bis zu einer leeren Zeile.
+const SHORT = new Set(['bzw', 'evtl', 'inkl', 'engl', 'allg', 'komm', 'vorm', 'nachm', 'verh', 'gesch', 'ehem', 'insb', 'sept', 'febr', 'exkl', 'stellv', 'zzgl', 'mind']);
+const SHORT_END = new Set('ab an auf aus bei da ein her hin ist los mit um vor weg war hat kam gab sah lag las tat bat zu es ihn ihm ihr uns gut neu alt rot nie nun ja'.split(' ')); // kurze Wörter, die oft einen Satz beenden
+const SENTENCE_LINES = 8; // höchstens so viele Zeilen davor und danach (Listen ohne Satzzeichen)
+function sentenceEnd(t, i) {
+  if (!/[.!?]/.test(t[i]) || /[.!?…]/.test(t[i + 1] || '') || /[.…]/.test(t[i - 1] || '')) return false;
+  // direkt danach ein schließendes Anführungszeichen („Wer forscht mit?“ Tim …): Der Satz kann weitergehen, also kein Ende
+  const next = t.slice(i + 1, i + 60).match(/^(\s+|$)["„“»«‚'(]*(.?)/su);
+  if (!next || /\p{Ll}/u.test(next[2])) return false;
+  if (t[i] !== '.') return true;
+  const w = (t.slice(Math.max(0, i - 40), i).match(/[\p{L}\p{M}\p{N}]+$/u) || [''])[0];
+  if (SHORT_END.has(w)) return true;
+  return !/\p{N}/u.test(w) && [...w].length > 3 && !SHORT.has(w.toLowerCase()) && knownWord(w);
+}
+function sentenceOf(hit) {
+  const units = app.doc.units;
+  const ui = hit.unit;
+  const base = app.result.unitStarts[ui];
+  let t = units[ui].text;
+  let s = hit.s - base;
+  let e = Math.min(hit.e - base, t.length);
+  let cutA = false;
+  let cutB = false;
+  if (app.doc.kind === 'txt' || app.doc.kind === 'pdf') {
+    let i = ui;
+    while (i > 0 && ui - i < SENTENCE_LINES && units[i - 1].text.trim()) { i--; t = units[i].text + '\n' + t; s += units[i].text.length + 1; e += units[i].text.length + 1; }
+    cutA = i > 0 && !!units[i - 1].text.trim();
+    let j = ui;
+    while (j < units.length - 1 && j - ui < SENTENCE_LINES && units[j + 1].text.trim()) { j++; t += '\n' + units[j].text; }
+    cutB = j < units.length - 1 && !!units[j + 1].text.trim();
+  }
+  let a = s;
+  while (a > 0 && !sentenceEnd(t, a - 1) && !/\n\s*\n$/.test(t.slice(Math.max(0, a - 3), a))) a--;
+  let b = e;
+  while (b < t.length && !sentenceEnd(t, b) && !/^\n\s*\n/.test(t.slice(b, b + 3))) b++;
+  if (b < t.length && /[.!?]/.test(t[b])) b++;
+  while (b < t.length && /["”“»«’']/.test(t[b])) b++;
+  return { before: (cutA && a === 0 ? '…' : '') + t.slice(a, s).trimStart(), word: t.slice(s, e), after: t.slice(e, b).trimEnd() + (cutB && b === t.length ? '…' : '') };
+}
+function sentenceBox(hit) { const x = sentenceOf(hit); return h('p', { class: 'qctx' }, x.before, h('mark', {}, x.word), x.after); }
 // Kopfzeile der Karte: Zähler, „Vorige Frage“ / „Nächste Frage“ (Version 2.6.1)
 function qHead(text, prevOn, nextOn) {
   const nav = (id, label, arrow, on, d) => h('button', { type: 'button', class: 'qnav', id, 'aria-label': label, title: label, disabled: on ? null : '', onclick: () => goQuestion(d) }, arrow);
@@ -1491,7 +1542,7 @@ function scrollToEl(el) {
   if (app.screen !== 'a2') return;
   const r = el.getBoundingClientRect();
   const top = $('.top') ? $('.top').getBoundingClientRect().bottom : 0;
-  let visible = r.top >= top && r.bottom <= window.innerHeight && r.left >= 0 && r.right <= document.documentElement.clientWidth;
+  let visible = r.top >= top && r.bottom <= viewBottom() && r.left >= 0 && r.right <= document.documentElement.clientWidth;
   for (let p = el.parentElement; p && visible; p = p.parentElement) {
     const cs = getComputedStyle(p);
     if (/(auto|scroll|hidden)/.test(cs.overflowX + cs.overflowY)) {
@@ -2165,7 +2216,7 @@ function savePoints() {
   if (!p || p.busy) pts.push({ id: 'busy', busy: true, text: 'Der Schlusscheck läuft …' });
   else if (p.error) pts.push({ id: 'check-error', text: 'Schlusscheck: Fehler – ' + p.error });
   else { const offered = new Set(); p.leaks.slice(0, 200).forEach((l, i) => pts.push(leakPoint(l, i, offered))); }
-  if (p && !p.busy && p.leaks.length > 200) pts.push({ id: 'more', text: `… und ${p.leaks.length - 200} weitere Fundstellen.` });
+  if (p && !p.busy && p.leaks.length > 200) pts.push({ id: 'more', text: `… und ${p.leaks.length - 200} weitere Stellen.` });
   return pts;
 }
 // Version 2.7.0: Stellen im Text (Original), die von keinem eingeschalteten Treffer berührt werden
@@ -2367,7 +2418,7 @@ function imageTile(im, prog) {
       canZoom ? h('button', { type: 'button', class: 'textlink zoom', 'aria-pressed': big ? 'true' : 'false', onclick: () => { if (big) app.imageBig.delete(im.nr); else app.imageBig.add(im.nr); renderSave(); } }, big ? 'Kleiner anzeigen' : 'Größer anzeigen') : null),
     h('div', { class: 'imginfo' },
       h('p', {}, h('strong', {}, `Bild ${im.nr}`), ` · ${im.linked ? 'verknüpft' : im.type}`),
-      h('p', {}, 'Fundort: ', im.place),
+      h('p', {}, 'Stelle: ', im.place),
       im.alt ? h('p', {}, 'Beschreibung (Alt-Text): „', im.alt, '“') : null,
       im.title ? h('p', {}, 'Titel: „', im.title, '“') : null,
       !im.alt && !im.title ? h('p', { class: 'hint' }, 'Keine Beschreibung.') : h('p', { class: 'hint' }, 'Die Beschreibung wird wie Text geprüft und ersetzt (Schritt 2).')));
@@ -2410,12 +2461,12 @@ function renderFileCards() {
   const fmt = mainFormat();
   const kids = [h('span', {}, h('span', { class: 'fname', id: 'fname-out' }, outName(fmt)), ' geht an die KI')];
   if (isReversible()) {
-    kids.unshift(h('span', { class: 'key' }, h('span', { class: 'fname', id: 'fname-key' }, keyName()), ' bleibt auf diesem PC (enthält echte Namen, nie weitergeben)'));
-    kids.push(h('span', { id: 'key-status', class: 'status' + (keySaved() ? ' ok' : ' hint') }, keySaved() ? app.keyNote : 'Erst „1 Schlüssel speichern“, dann „2 Datei speichern“. Ohne Schlüsseldatei ist kein Rückbau möglich.'));
+    kids.unshift(h('span', { class: 'key' }, h('span', { class: 'fname', id: 'fname-key' }, keyName()), ' bleibt auf diesem PC'), h('span', { class: 'keywarn', id: 'key-warn' }, 'Die Schlüsseldatei enthält die echten Namen und Kontaktdaten. Nie weitergeben, nie an eine KI. Getrennt vom anonymisierten Dokument sicher aufbewahren. Ohne sie ist kein Rückbau möglich.'));
+    kids.push(h('span', { id: 'key-status', class: 'status' + (keySaved() ? ' ok' : ' hint') }, keySaved() ? app.keyNote : 'Erst „1 Schlüsseldatei speichern“, dann „2 Datei speichern“.'));
   }
   fill($('#filecards'), ...kids);
 }
-// Genau ein Hauptknopf: rückbaufähig erst „1 Schlüssel speichern“, dann „2 Datei speichern“
+// Genau ein Hauptknopf: rückbaufähig erst „1 Schlüsseldatei speichern“, dann „2 Datei speichern“
 function renderSaveButtons() {
   const rev = isReversible();
   const key = $('#btn-key');
@@ -2438,7 +2489,7 @@ function renderSaveButtons() {
 async function doExport(format) {
   const status = $('#export-status');
   if (!app.doc || !app.result) return;
-  if (isReversible() && !keySaved()) { status.textContent = 'Bitte zuerst „1 Schlüssel speichern“. Ohne Schlüsseldatei ist kein Rückbau möglich.'; status.className = 'status bad'; return; }
+  if (isReversible() && !keySaved()) { status.textContent = 'Bitte zuerst „1 Schlüsseldatei speichern“. Ohne Schlüsseldatei ist kein Rückbau möglich.'; status.className = 'status bad'; return; }
   status.textContent = 'Erzeuge Ausgabe und führe Schlusscheck durch …';
   status.className = 'status';
   try {
@@ -2460,7 +2511,7 @@ async function doExport(format) {
       status.className = 'status bad';
       return;
     }
-    const note = leaks.length ? 'mit bestätigten Restfunden' : 'Schlusscheck ohne Fund';
+    const note = leaks.length ? 'mit bestätigten Stellen' : 'Schlusscheck ohne Fund';
     if (format === 'copy') {
       const ok = await copyText(out.text);
       status.textContent = ok ? `Text in die Zwischenablage kopiert (${note}).` : 'Kopieren nicht möglich. Bitte als .txt speichern.';
@@ -2495,14 +2546,13 @@ function exportMapping() {
 // Rückbau-Schlüsseldatei (nur Modus rückbaufähig)
 function exportKey() {
   if (!isReversible() || !app.result || !app.result.reversible) return;
-  const ok = window.confirm('ACHTUNG: Die Rückbau-Schlüsseldatei enthält die ECHTEN NAMEN und Kontaktdaten.\n\nNie weitergeben, nie an eine KI. Getrennt vom anonymisierten Dokument sicher aufbewahren.\n\nOhne diese Datei ist kein Rückbau möglich.\n\nJetzt speichern?');
-  if (!ok) return;
+  // Version 3.3.0: kein Browser-Dialog; die Warnung steht dauerhaft neben dem Knopf (renderFileCards)
   // Die Kennung kommt als Feld in die Schlüsseldatei (gleich hinter die Tool-Version)
   const { platzhalter, personen, einrichtungen, ...kopf } = buildRestoreKey(app.result, { version: VERSION, kind: app.doc.kind });
   const key = { ...kopf, kennung: app.kennung, platzhalter, personen, ...(einrichtungen ? { einrichtungen } : {}) };
   app.keyStamp = app.stamp;
   app.keyKennung = app.kennung;
-  app.keyNote = `Schlüsseldatei gespeichert (${key.platzhalter.length} Platzhalter). Wenn du danach noch Treffer änderst, musst du sie erneut speichern.`;
+  app.keyNote = `Schlüsseldatei gespeichert (${key.platzhalter.length} Platzhalter). Wenn du danach noch eine Stelle änderst, musst du sie erneut speichern.`;
   download(encodeText(JSON.stringify(key, null, 2)), keyName(), 'application/json');
   renderSave();
 }
@@ -2864,7 +2914,7 @@ async function rbLoadKey(text) {
   rb.keyKennung = null;
   rbReset();
   const r = parseKeyFile(text);
-  if (!r.ok) { st.textContent = r.error; st.className = 'status bad'; renderR1(); return; }
+  if (!r.ok) { st.textContent = r.error.replace(/Rückbau-Schlüsseldatei/g, 'Schlüsseldatei'); st.className = 'status bad'; renderR1(); return; }
   // Kennung der Schlüsseldatei (Schlüssel vor Version 2.1 haben keine)
   let kk = null;
   try { const d = JSON.parse(text.replace(/^\uFEFF/, '')); kk = d.kennung === undefined ? null : d.kennung; } catch { kk = null; }
@@ -2909,7 +2959,8 @@ function rbCheck() {
   renderR2();
   show('r2');
   // Schlusscheck nach dem Rückbau gleich hier (Version 2.5.0), damit alle Punkte zusammen mit EINEM Häkchen bestätigt werden
-  if (plan.verdict !== 'falsch') rbLeftovers().then((left) => { if (rb.plan === plan) { rb.left = left; renderR2(); } }).catch((e) => { if (rb.plan === plan) { rb.left = [{ where: 'Datei', text: 'Fehler', kontext: e.message }]; renderR2(); } });
+  // Version 3.3.0: Passt alles (kein einziger Punkt, Schlusscheck fertig), geht es ohne Klick zu „Speichern“; „Zurück“ zeigt den Schritt
+  if (plan.verdict !== 'falsch') rbLeftovers().then((left) => { if (rb.plan === plan) { rb.left = left; renderR2(); if (app.screen === 'r2' && !rbPoints().length && !rbBlocked()) show('r3'); } }).catch((e) => { if (rb.plan === plan) { rb.left = [{ where: 'Datei', text: 'Fehler', kontext: e.message }]; renderR2(); } });
 }
 // Kennung: Gehören Datei und Schlüssel zusammen? Die Eigenschaft in der Datei gilt vor dem Dateinamen.
 function kennungState() {
@@ -2940,11 +2991,12 @@ function rbPoints() {
   const pts = [];
   const k = kennungState();
   const extra = k.conflict ? ' ' + k.conflict : '';
-  if (k.state === 'other') pts.push({ id: 'kennung', cls: 'bad', text: `Diese Schlüsseldatei gehört zu einem anderen Dokument (Dokument: ${k.doc}, Schlüssel: ${k.key}).${extra}` });
-  else if (k.state === 'none') pts.push({ id: 'kennung', text: `Im Dokument steht keine Kennung. Der Schlüssel hat die Kennung ${k.key}. Prüfe, ob beide zusammengehören.${extra}` });
-  else if (k.state === 'oldkey') pts.push({ id: 'kennung', text: `Schlüssel ohne Kennung (erstellt vor Version 2.1). Prüfe selbst, ob Datei und Schlüssel zusammengehören.${k.doc ? ` Das Dokument hat die Kennung ${k.doc}.` : ''}${extra}` });
-  if (plan.verdict === 'falsch') { pts.push({ id: 'falsch', fatal: true, text: 'Die Schlüsseldatei passt nicht: Kein einziger Platzhalter aus der Schlüsseldatei wurde in der Datei gefunden. Es wird nichts erzeugt. Prüfe, ob Datei und Schlüsseldatei zusammengehören.' }); return pts; }
-  if (plan.verdict === 'zweifelhaft') pts.push({ id: 'zweifel', text: `Wahrscheinlich die falsche Schlüsseldatei: ${plan.matchedKeys} von ${rb.key.entries.size} Platzhaltern gefunden, nur bei ${plan.okRows} stimmt die Anzahl, ${plan.unknown} unbekannte Platzhalter in der Datei.` });
+  if (k.state === 'other') pts.push({ id: 'kennung', wrong: true, text: `Diese Schlüsseldatei gehört zu einem anderen Dokument (Dokument: ${k.doc}, Schlüsseldatei: ${k.key}).${extra}` });
+  else if (k.state === 'none') pts.push({ id: 'kennung', text: `Im Dokument steht keine Kennung. Die Schlüsseldatei hat die Kennung ${k.key}. Prüfe, ob beide zusammengehören.${extra}` });
+  else if (k.state === 'oldkey') pts.push({ id: 'kennung', text: `Schlüsseldatei ohne Kennung (erstellt vor Version 2.1). Prüfe selbst, ob Datei und Schlüsseldatei zusammengehören.${k.doc ? ` Das Dokument hat die Kennung ${k.doc}.` : ''}${extra}` });
+  if (plan.verdict === 'falsch') { pts.unshift({ id: 'falsch', fatal: true, wrong: true, text: 'Die Schlüsseldatei passt nicht: Kein einziger Platzhalter aus der Schlüsseldatei wurde in der Datei gefunden. Es wird nichts erzeugt. Prüfe, ob Datei und Schlüsseldatei zusammengehören.' }); return pts; }
+  // Version 3.3.0: Hinweise auf eine falsche Schlüsseldatei stehen rot ganz oben
+  if (plan.verdict === 'zweifelhaft') pts[k.state === 'other' ? 'push' : 'unshift']({ id: 'zweifel', wrong: true, text: `Wahrscheinlich die falsche Schlüsseldatei: ${plan.matchedKeys} von ${rb.key.entries.size} Platzhaltern gefunden, nur bei ${plan.okRows} stimmt die Anzahl, ${plan.unknown} unbekannte Platzhalter in der Datei.` });
   for (const r of plan.rows.filter((x) => x.status !== 'ok')) pts.push({ id: 'row:' + r.platzhalter, text: `„${r.platzhalter}“ (${r.kategorie}): erwartet ${r.erwartet}, gefunden ${r.gefunden} – ${STATUS[r.status] || r.status}` });
   plan.issues.slice(0, 300).forEach((x, i) => pts.push({ id: 'issue:' + i, text: `„${x.text}“ – ${ART[x.art] || x.art}${x.vermutlich ? ' (gemeint vermutlich „' + x.vermutlich + '“)' : ''}`, small: `${rbWhere(x.where)}: „…${x.kontext}…“` }));
   plan.rests.slice(0, 300).forEach((x, i) => pts.push({ id: 'rest:' + i, rest: true, text: `„${x.text}“ sieht nach dem Rückbau noch wie ein Platzhalter aus und bleibt so stehen.`, small: `${rbPlace(x.unit)}: „…${x.kontext}…“` }));
@@ -2966,8 +3018,8 @@ function renderR2() {
   const n = pts.length;
   const lead = fatal ? 'Rückbau nicht möglich.' : n ? `${countWord(n)} ${n === 1 ? 'Punkt' : 'Punkte'} bitte ansehen:` : rb.left === null ? 'Prüfe …' : 'Alles passt.';
   const kids = [h('p', { class: 'lead', id: 'rb-lead2' }, lead)];
-  if (n) kids.push(h('ul', { class: 'points', id: 'rb-points' }, ...pts.map((p) => h('li', { class: p.fatal || p.rest || p.cls === 'bad' ? 'bad' : '', 'data-id': p.id },
-    h('span', { class: 'ptext' }, p.rest ? h('strong', {}, p.text) : p.text, p.small ? h('small', {}, p.small) : null)))));
+  if (n) kids.push(h('ul', { class: 'points', id: 'rb-points' }, ...pts.map((p) => h('li', { class: [p.wrong || p.rest ? 'bad' : '', p.wrong ? 'wrongkey' : ''].filter(Boolean).join(' '), 'data-id': p.id },
+    h('span', { class: 'ptext' }, p.rest || p.wrong ? h('strong', {}, p.text) : p.text, p.small ? h('small', {}, p.small) : null)))));
   if (n && !fatal) {
     kids.push(h('label', { class: 'check ackrow' }, h('input', { type: 'checkbox', id: 'rb-ack', checked: rb.ackSig === rbSig(pts), onchange: (e) => { rb.ackSig = e.target.checked ? rbSig(rbPoints()) : null; renderR2(); } }),
       h('span', {}, 'Ich habe alle Punkte gesehen und baue so zurück.')));
@@ -2996,7 +3048,7 @@ function renderR2() {
 }
 function renderR3() {
   if (!rb.plan || !rb.file) return;
-  $('#rb-lead').textContent = `${rb.plan.totalFound} Platzhalter werden durch die echten Namen ersetzt.`;
+  $('#rb-lead').textContent = `${rbPoints().length ? '' : 'Alles passt. '}${rb.plan.totalFound} Platzhalter werden durch die echten Namen ersetzt.`;
   $('#rb-fname').textContent = `wiederhergestellt_${f2base(rb.file.kind)}.${rb.file.kind}`;
   const rows = [ampelRow('info', 'Nicht zurück kommen', 'Autor, Kommentar-Autoren und andere Dateiangaben (z. B. Firma) werden nicht wiederhergestellt.')];
   if (rb.saved) rows.unshift(ampelRow('ok', 'Gespeichert', rb.saved));
@@ -3068,8 +3120,8 @@ async function rbSave(copy) {
       const name = `wiederhergestellt_${f2base(rb.file.kind)}.${rb.file.kind}`;
       const bytes = out.zip ? out.bytes : (out.bom ? encodeText(out.text) : encodeTextPlain(out.text));
       download(bytes, name, MIME[rb.file.kind]);
-      st.textContent = `Gespeichert: ${name}` + (left.length ? ' (mit bestätigten Restfunden).' : ' – Schlusscheck ohne Fund.');
-      rb.saved = `${name}` + (left.length ? ' (mit bestätigten Restfunden)' : ' – Schlusscheck ohne Fund');
+      st.textContent = `Gespeichert: ${name}` + (left.length ? ' (mit bestätigten Stellen).' : ' – Schlusscheck ohne Fund.');
+      rb.saved = `${name}` + (left.length ? ' (mit bestätigten Stellen)' : ' – Schlusscheck ohne Fund');
       renderR3();
     }
     st.className = left.length ? 'status warn' : 'status ok';
