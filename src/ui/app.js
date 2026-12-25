@@ -4,14 +4,14 @@
 import './lockdown.js';
 import JSZip from 'jszip';
 import {
-  analyze, defaultState, replacementsByUnit, applyReplacements, leakForms, findLeaks, makeGenericReplacer,
+  analyze, defaultState, letterOf, personCount, outsideWords, replacementsByUnit, applyReplacements, leakForms, findLeaks, makeGenericReplacer,
   metaLeakForms, makeNameTest, orgLeakPhrases, orgTermTokens, orgCoverageLeaks, columnPlan, columnKeyOf, COL_KIND_LABEL,
   isPerCellColumn, tokenize,
 } from '../core/detect.js';
 import { fold } from '../core/fold.js';
 import { DETERMINERS } from '../core/lexicon.js';
 import { readTxt, writeTxt, readCsv, writeCsv, encodeText, encodeTextPlain } from '../formats/text.js';
-import { collectLinkTexts } from '../formats/links.js';
+import { collectLinkTexts, collectSideTexts } from '../formats/links.js';
 import { findContacts } from '../core/patterns.js';
 import { MODE_REVERSIBLE, buildRestoreKey } from '../core/reversible.js';
 import { parseKeyFile, planRestore, makeRestoreString, findLeftovers, findPlaceholderRests } from '../core/restore.js';
@@ -252,7 +252,9 @@ async function loadBytes(bytes, name, treat = null) {
   const images = doc.imageCtx ? await listImages(kind, doc.zip, doc.docs, doc.imageCtx) : [];
   // Version 2.7.0: Link-Ziele, Link-Hinweise, Feldfunktionen (Word/Excel) für exakte Nummern im Modus „rückbaufähig“
   const linkTexts = doc.zip ? await collectLinkTexts(doc.zip, doc.docs) : [];
-  return { kind, units, warnings, bytes, info: doc.info || '', raw: doc, metaNames: doc.metaNames || [], images, linkTexts, treat, treatKey: treatKeyOf(treat) };
+  // Version 3.6.0: Wörter, die außerhalb des Dokumenttexts ersetzt werden könnten (Link-Hinweise, Blattnamen …); siehe benennung.js
+  const outside = outsideWords(await collectSideTexts(doc));
+  return { kind, units, warnings, bytes, info: doc.info || '', raw: doc, metaNames: doc.metaNames || [], images, linkTexts, outside, treat, treatKey: treatKeyOf(treat) };
 }
 function segBoundsOf(u) {
   const w = (u.segments || []).filter((sg) => sg.writable && sg.text);
@@ -432,7 +434,7 @@ function runAnalysis() {
   render();
 }
 function listSig() { return JSON.stringify([app.state.manualTerms, app.state.orgTerms, exceptionsNow()]); }
-function analyzeExtra() { return { linkTexts: app.doc.linkTexts, valueCells: valueCellsOf(app.doc) }; }
+function analyzeExtra() { return { linkTexts: app.doc.linkTexts, outside: app.doc.outside, valueCells: valueCellsOf(app.doc) }; }
 // Version 3.2.0: Ein mit Klick freigegebenes Wort wirkt genau wie ein Eintrag unter „Ausnahmen“, gilt aber nur für das geladene
 // Dokument und steht nicht in der Merkliste. Ohne Klick ist der Stand genau app.state.
 function exceptionsNow() { return app.docFree.length ? [...app.state.exceptions, ...app.docFree.map((w) => w.word)] : app.state.exceptions; }
@@ -1641,14 +1643,14 @@ function render() {
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 function renderSummary() {
   const r = app.result;
-  const parts = [plural(r.entities.size, 'Person', 'Personen')];
+  const parts = [plural(personCount(r), 'Person', 'Personen')];
   if (r.orgs.size) parts.push(plural(r.orgs.size, 'Einrichtung', 'Einrichtungen'));
   $('#summary').textContent = parts.join(', ');
 }
 
 // Hinweis beim Überfahren: wer es ist und was passiert
 function hitTitle(x, cur) {
-  const who = x.type === 'person' ? (app.result.entities.get(x.entity) || {}).display : x.type === 'org' ? (app.result.orgs.get(x.entity) || {}).display : '';
+  const who = x.pair ? x.pair.display : x.type === 'person' ? (app.result.entities.get(x.entity) || {}).display : x.type === 'org' ? (app.result.orgs.get(x.entity) || {}).display : '';
   return (x.on ? 'wird ersetzt durch: ' + x.label : 'bleibt stehen') + (who ? ` · ${x.type === 'org' ? 'Einrichtung' : 'Person'}: ${who}` : '') + (cur && cur.has(x) ? ' · aktuelle Frage' : '') + ' · Klick = umschalten';
 }
 // Klassen einer Markierung: „wird ersetzt“ (on), „Frage“ (ask), seit 2.6.1 „aktuelle Frage“ (cur); aus = unmarkiert
@@ -1867,6 +1869,11 @@ function renderDoc() {
   fill(view, frag);
 }
 
+// Version 3.6.0: Buchstaben, die an den Stellen einer Zeile stehen („Person A“, „Person A, B“); der volle Name „Wiebke Sturm“ hat einen
+function shownLabel(en) {
+  if (en.org || !en.hits.some((x) => x.pair) || app.state.settings.mode === 'name') return en.label;
+  return 'Person ' + [...new Set(en.hits.map((x) => letterOf(app.result, x)))].join(', ');
+}
 function renderEntities() {
   const r = app.result;
   const list = $('#entities');
@@ -1880,7 +1887,7 @@ function renderEntities() {
     const fixed = !!en.col;
     const row = h('div', { class: 'entity' + (active ? '' : ' muted') },
       h('label', { class: 'switch', title: fixed ? 'Aus einer Spalte „ganz ersetzen“. Ändern in der Spalten-Übersicht.' : null }, h('input', { type: 'checkbox', checked: active > 0, disabled: fixed, 'aria-label': `${en.display} an/aus`, onchange: (e) => setHits(e.target.checked ? en.hits.filter((x) => !x.capsManual) : en.hits, e.target.checked) })),
-      h('span', { class: 'ename', title: en.label }, h('strong', {}, en.display), ' ', h('small', {}, en.label)),
+      h('span', { class: 'ename', title: shownLabel(en) }, h('strong', {}, en.display), ' ', h('small', {}, shownLabel(en))),
       h('span', { class: 'count', title: 'Stellen (ersetzt / gesamt)' }, `${active}/${en.count}`),
       h('button', { type: 'button', class: 'menubtn', 'aria-label': `Mehr zu ${en.display}`, 'aria-expanded': open ? 'true' : 'false', onclick: () => { app.openMenu = open ? null : en.key; renderEntities(); } }, icon('dots')));
     if (open) row.append(entityMenu(en, en.org ? orgs : ents));
@@ -1900,7 +1907,7 @@ function entityMenu(en, ents) {
   const remembered = app.state.manualTerms.some((t) => fold(t) === fold(en.display));
   const sel = h('select', { 'aria-label': 'zusammenführen mit', onchange: (e) => { if (e.target.value) { app.state.merges[en.key] = e.target.value; app.openMenu = null; runAnalysis(); } } },
     h('option', { value: '' }, 'zusammenführen mit …'),
-    ...ents.filter((o) => o !== en).map((o) => h('option', { value: o.key }, `${o.label}: ${o.display}`)));
+    ...ents.filter((o) => o !== en).map((o) => h('option', { value: o.key }, `${shownLabel(o)}: ${o.display}`)));
   return h('div', { class: 'emenu' },
     h('p', { class: 'forms' }, 'Schreibweisen: ' + forms),
     linked.length ? h('p', { class: 'forms' }, `${linked.length} Kurzform(en) zugeordnet (${[...new Set(linked.map((x) => x.link))].join(', ')}). `,
@@ -2358,7 +2365,7 @@ function renderSave() {
   const r = app.result;
   const pts = savePoints();
   const n = eCount(pts);
-  const persons = [...r.entities.values()].filter((en) => en.hits.some((x) => x.on)).length;
+  const persons = personCount(r, true);
   const orgsOn = [...r.orgs.values()].filter((og) => og.hits.some((x) => x.on)).length;
   const who = [persons ? plural(persons, 'Person', 'Personen') : '', orgsOn ? plural(orgsOn, 'Einrichtung', 'Einrichtungen') : ''].filter(Boolean).join(' und ');
   const lead = who ? `${who} ${persons + orgsOn === 1 ? 'ist' : 'sind'} ersetzt.` : ({ nichts: 'Es wird nichts ersetzt.', datum: 'Nur Datumsangaben sind ersetzt.' }[nothingBut(r)] || 'Kontaktdaten sind ersetzt.');
@@ -2563,9 +2570,16 @@ function exportMapping() {
   if (!ok) return;
   const rows = [['Pseudonym', 'Klarname (Schreibweisen)', 'Treffer aktiv']];
   for (const en of app.result.entities.values()) {
-    const active = en.hits.filter((x) => x.on).length;
-    if (!active) continue;
-    rows.push([en.label, [...en.forms.keys()].join(' / '), String(active)]);
+    // Version 3.6.0: „Wiebke Sturm“ steht als eigene Zeile darunter (ein Platzhalter), hier nur die übrigen Stellen
+    const mine = en.hits.filter((x) => x.on && !x.pair);
+    if (!mine.length) continue;
+    const forms = en.hits.some((x) => x.pair) ? [...new Set(en.hits.filter((x) => !x.pair && !x.capsManual).map((x) => app.result.fullText.slice(x.s, x.e - (x.suffix || '').length)))] : [...en.forms.keys()];
+    rows.push([en.label, forms.join(' / '), String(mine.length)]);
+  }
+  for (const g of app.result.pairs || []) {
+    const on = g.places.filter(({ x, y }) => x.on || y.on);
+    const T = (z) => app.result.fullText.slice(z.s, z.e - (z.suffix || '').length);
+    if (on.length) rows.push([app.state.settings.mode === 'name' ? '[NAME]' : 'Person ' + g.letter, [...new Set(on.map(({ x, y }) => [x, y].filter((z) => z.on).map(T).join(' ')))].join(' / '), String(on.length)]);
   }
   const csv = rows.map((r) => r.map((c) => '"' + c.replace(/"/g, '""') + '"').join(';')).join('\r\n');
   download(encodeText('VERTRAULICH – enthält echte Namen\r\n' + csv), 'zuordnung_VERTRAULICH.csv', MIME.csv);

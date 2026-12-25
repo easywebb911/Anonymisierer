@@ -6,7 +6,8 @@ import { fold, umlautVariant } from './fold.js';
 import * as lex from './lexicon.js';
 import { findContacts } from './patterns.js';
 import { findOrgs } from './orgauto.js';
-import { assignReversible, MODE_REVERSIBLE, reservedPlaceholders } from './reversible.js';
+import { assignReversible, renamePairs, MODE_REVERSIBLE, reservedPlaceholders } from './reversible.js';
+import { findPairs, pairLetters, outsideWordSet } from './benennung.js';
 
 const TOKEN_RE = /[\p{L}\p{M}]+(?:['’][\p{L}\p{M}]+)*(?:-[\p{L}\p{M}]+(?:['’][\p{L}\p{M}]+)*)*|\p{N}+|\S/gu;
 // Arabische Namenspräfixe mit Bindestrich: al-Hassan, el-Masri, Abd-ar-…
@@ -1171,6 +1172,21 @@ export function analyze(units, state, extra = {}) {
   if (st.settings.web && extra.linkTexts && extra.linkTexts.length) result.linkTexts = extra.linkTexts;
   // Modus "rückbaufähig": Platzhalter je Namensteil und nummerierte Kontaktdaten
   if (st.settings.mode === MODE_REVERSIBLE) assignReversible(result);
+  // Version 3.6.0: Vorname und bestätigter Nachname nebeneinander = eine Person (benennung.js). Ändert nur die Platzhalter dieser Stellen.
+  // st.benennung === false: ohne diesen Schritt (nur für den Nachweis in tests/)
+  result.pairs = st.benennung === false ? [] : findPairs({ hits, unitToks, fullText, merges: st.merges, outside: extra.outside });
+  if (result.pairs.length) {
+    pairLetters(result.pairs, hits, entities, () => freeLetter(personCounter, 'Person '));
+    for (const g of result.pairs) {
+      const { x, y } = g.places[0];
+      g.display = fullText.slice(x.s, y.e - (y.suffix || '').length);
+      for (const p of g.places) {
+        p.x.pair = g; p.y.pair = g;
+        if (st.settings.mode === 'person') { p.x.label = p.y.label = 'Person ' + g.letter; p.y.joinPrev = p.x; }
+      }
+    }
+    if (st.settings.mode === MODE_REVERSIBLE) renamePairs(result);
+  }
   return result;
 }
 
@@ -1438,8 +1454,10 @@ export function replacementsByUnit(result, units) {
       for (const p of h.parts) per[h.unit].push({ s: p.s - base, e: p.e - base, text: p.text });
       continue;
     }
-    const text = h.label + (h.type === 'person' || h.type === 'org' ? outSuffix(h.suffix) : '');
-    per[h.unit].push({ s: h.s - base, e: h.e - base, text });
+    const end = h.type === 'person' || h.type === 'org' ? outSuffix(h.suffix) : '';
+    // Version 3.6.0: „Wiebke Sturm“ = ein Platzhalter; das Leerzeichen und der Nachname entfallen, seine Endung bleibt
+    if (h.joinPrev && h.joinPrev.on) { per[h.unit].push({ s: h.joinPrev.e - base, e: h.e - base, text: end }); continue; }
+    per[h.unit].push({ s: h.s - base, e: h.e - base, text: h.label + end });
   }
   return per;
 }
@@ -1453,6 +1471,12 @@ export function applyReplacements(text, reps) {
     pos = r.e;
   }
   return out + text.slice(pos);
+}
+
+// Version 3.6.0: Buchstabe einer Personen-Stelle; Personen insgesamt (onlyOn: nur mit eingeschalteter Stelle)
+export function letterOf(result, h) { return h.pair ? h.pair.letter : result.entities.get(h.entity).letter; }
+export function personCount(result, onlyOn = false) {
+  return new Set(result.hits.filter((h) => h.type === 'person' && (!onlyOn || h.on)).map((h) => letterOf(result, h))).size;
 }
 
 // Schlusscheck: Suchformen aller bestätigten (mind. ein Treffer aktiv) Personen
@@ -2349,3 +2373,6 @@ function columnWholeHits(units, unitStarts, hits, ganz, reversible) {
     }
   }
 }
+
+// Version 3.6.0: Wörter der Texte außerhalb des Dokumenttexts (für extra.outside)
+export function outsideWords(texts) { return outsideWordSet(texts, tokenize); }

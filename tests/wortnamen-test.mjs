@@ -35,8 +35,8 @@ const sw = (on) => `Unsichere Stellen ${on ? 'an' : 'aus'}`;
 const txt = (t) => { const L = t.split('\n'); return L.map((text, i) => ({ text, follows: i > 0, joinNext: i + 1 < L.length, eol: '\n' })); };
 const one = (t) => [{ text: t }];
 const joined = (u) => (u.some((x) => x.tcells) ? u : u.map((x, k) => ({ ...x, follows: k > 0, joinNext: k + 1 < u.length, eol: '\n' })));
-function run(v, units, on, { mode = 'person', exc = [], man = [], org = [], ohne } = {}) {
-  const st = v.d.defaultState(); st.settings.unsureOn = on; st.settings.mode = mode; st.exceptions = exc; st.manualTerms = man; st.orgTerms = org; if (ohne) st.ohne340 = ohne;
+function run(v, units, on, { mode = 'person', exc = [], man = [], org = [], ohne, benennung = true } = {}) {
+  const st = v.d.defaultState(); st.settings.unsureOn = on; st.settings.mode = mode; st.exceptions = exc; st.manualTerms = man; st.orgTerms = org; if (ohne) st.ohne340 = ohne; if (!benennung) st.benennung = false;
   const r = v.d.analyze(units, st);
   return { r, rest: v.rw.restWords(units, r, exc, known) };
 }
@@ -81,7 +81,8 @@ for (const on of [true, false]) {
   const bad = []; const hit = []; let n = 0; let q = 0;
   docs.forEach(([name, u], i) => {
     const opts = [{}, { mode: 'reversible' }, i % 2 ? { mode: 'name' } : { exc: ['Sturm', 'Emma'] }, i % 2 ? { man: ['Hammer', 'Baum'] } : { man: ['Sturm'], exc: ['Kurz'] }];
-    for (const o of opts) { n++; const a = run(alt, u, on, o); const b = run(neu, u, on, o); if (hitsOf(a) !== hitsOf(b)) hit.push(name); const l = lost(a, b); if (l.length) bad.push(`${name}: ${l}`); if (b.rest.length > a.rest.length) q++; }
+    for (const o of opts) { n++; const a = run(alt, u, on, o); const b = run(neu, u, on, { ...o, benennung: false }); // ohne die neue Benennung aus 3.6.0; dass sie nur Buchstaben und Rollen ändert, prüft benennung-test.mjs
+      if (hitsOf(a) !== hitsOf(b)) hit.push(name); const l = lost(a, b); if (l.length) bad.push(`${name}: ${l}`); if (b.rest.length > a.rest.length) q++; }
   });
   check(`${docs.length} Texte und Tabellen, ${n} Vergleiche (${sw(on)}): alle Treffer genau wie 3.4.0, von selbst wird nichts zusätzlich ersetzt`, !hit.length, hit.slice(0, 5).join('; '));
   check(`  jede Frage und jeder Hinweis aus 3.4.0 bleibt; ${q}-mal kommt eine Frage dazu (${sw(on)})`, !bad.length && q > 100, bad.slice(0, 5).join('; '));

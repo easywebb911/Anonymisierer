@@ -203,6 +203,23 @@ export function assignReversible(result) {
   // Bis 2.3.3 stand hier eine Warnung „Beim Rückbau würde dieser Text ebenfalls ersetzt“. Seit 2.3.4 vergibt das Tool
   // solche Platzhalter nicht mehr (siehe reserved); der Hinweis steht im Speichern-Schritt (result.placeholderWords).
 }
+// Version 3.6.0: „Wiebke Sturm“ = „Vorname A Nachname A“. Läuft nach assignReversible; g.letter benutzt sonst keine Stelle (benennung.js),
+// deshalb beginnt die Zählung der Schreibweisen je Paar neu. Alle anderen Platzhalter bleiben unverändert.
+export function renamePairs(result) {
+  const { placeholderInfo } = result.reversible;
+  const reserved = (result.placeholderWords && result.placeholderWords.reserved) || new Set();
+  for (const g of result.pairs) {
+    const state = { Vorname: { map: new Map(), n: 0 }, Nachname: { map: new Map(), n: 0 } };
+    for (const { x, y } of g.places) for (const [h, role] of [[x, 'Vorname'], [y, 'Nachname']]) {
+      const [p] = h.parts;
+      const value = result.fullText.slice(p.s, p.e);
+      const ph = numbered(state[role], value, `${role} ${g.letter}`, reserved);
+      placeholderInfo.set(ph, { wert: value, rolle: role, person: g.letter, kategorie: 'Name' });
+      h.parts = [{ s: p.s, e: p.e, text: ph }];
+      h.label = ph;
+    }
+  }
+}
 // Länge der Ziffern/Buchstaben, die direkt (ohne Leerraum) auf den Treffer folgen und nicht zu einem anderen Treffer
 // gehören. Wörter enden an Buchstaben, deshalb sind das praktisch nur Ziffern („Müller2“, „Müller2b“).
 function trailing(h, hits, fullText) {
@@ -229,7 +246,9 @@ export function buildRestoreKey(result, meta) {
       ...(info.zelle ? { zelle: info.zelle } : {}) });
   }
   const personen = [];
-  for (const en of result.entities.values()) {
+  const names = new Map([...result.entities.values()].map((en) => [en.letter, en]));
+  for (const g of result.pairs || []) names.set(g.letter, g); // Version 3.6.0: der volle Name
+  for (const en of names.values()) {
     const vs = eintraege.filter((x) => x.person === en.letter).map((x) => x.platzhalter);
     if (vs.length) personen.push({ person: en.letter, anzeige: en.display, platzhalter: vs });
   }

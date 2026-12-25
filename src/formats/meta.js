@@ -122,8 +122,8 @@ export async function collectMetaNames(zip, docs) {
 }
 
 // ---------- Bereinigen ----------
-const CORE_CLEAR = ['creator', 'lastModifiedBy', 'title', 'subject', 'keywords', 'description', 'category', 'contentStatus', 'identifier', 'language'];
-const APP_CLEAR = ['Company', 'Manager', 'HyperlinkBase'];
+export const CORE_CLEAR = ['creator', 'lastModifiedBy', 'title', 'subject', 'keywords', 'description', 'category', 'contentStatus', 'identifier', 'language'];
+export const APP_CLEAR = ['Company', 'Manager', 'HyperlinkBase'];
 
 // Leert Autor, letzten Bearbeiter, Firma, Manager, Titel, Stichwörter und benutzerdefinierte Textwerte,
 // egal wo die Teile liegen. Die Struktur (Elemente) bleibt erhalten. opts.titlesOfParts: Titel in app.xml leeren (Word).
@@ -150,7 +150,7 @@ export async function cleanProperties(zip, docs, changed, opts = {}) {
   }
   return props;
 }
-function hasAncestor(el, ln) { for (let p = el.parentNode; p && p.nodeType === 1; p = p.parentNode) if (p.localName === ln) return true; return false; }
+export function hasAncestor(el, ln) { for (let p = el.parentNode; p && p.nodeType === 1; p = p.parentNode) if (p.localName === ln) return true; return false; }
 
 // ---------- Kennung (Modus rückbaufähig) ----------
 // Die Kennung verbindet anonymisierte Datei und Schlüsseldatei. Sie wird als unsichtbare benutzerdefinierte
