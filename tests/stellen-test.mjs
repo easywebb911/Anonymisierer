@@ -151,7 +151,7 @@ for (const on of [true, false]) {
       // genauso wie eine nie beantwortete Frage in 2.15.1
       const o = await open(kind, L1, on, { html: OLD_HTML, exc: ['Müller'] });
       const s3 = await restSt(o.page); const p3 = await save(o.page);
-      chk(`… Hinweis, Häkchen und Sperre genau wie bei der nie beantworteten Frage in 2.15.1 (${tag})`, s3 === s2 && p3 === p2, `${s3} / ${p3} statt ${p2}`);
+      chk(`… Hinweis, Häkchen und Sperre genau wie bei der nie beantworteten Frage in 2.15.1 (${tag})`, s3 === s2 && p3.replace('Bitte prüfe Schulname', 'Bitte prüfe Namen, Schulname') === p2 /* Wortlaut seit 3.4.0 */, `${s3} / ${p3} statt ${p2}`);
       await o.ctx.close();
       await no(page);
       const s4 = await restSt(page); const p4 = await save(page);

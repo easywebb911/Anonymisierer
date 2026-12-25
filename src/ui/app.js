@@ -25,6 +25,7 @@ import { newKennung, isKennung, kennungFromFileName } from './kennung.js';
 import { readPdf } from '../formats/pdf.js';
 import pako from 'pako';
 import { makeDict, isKnown, restWords } from '../core/restwoerter.js';
+import { fewCapitals } from '../core/kleinschrift.js';
 import { candidateWords, probeWord, hiddenWordSet } from '../core/mitersetzt.js';
 
 const MAX_BYTES = 20 * 1024 * 1024;
@@ -48,6 +49,12 @@ const KI_HINT_COLS = {
   reversible: ' Ganze Tabellenzellen stehen als „[DATUM-1]“ oder „[ANGABE-1]“ da; ihren Inhalt kennst du nicht, bitte nicht raten und nicht verändern.',
   person: ' Ganze Tabellenzellen stehen als „[DATUM]“ oder „[ANGABE]“ da; ihren Inhalt kennst du nicht, bitte nicht raten.',
   name: ' Ganze Tabellenzellen stehen als „[DATUM]“ oder „[ANGABE]“ da; ihren Inhalt kennst du nicht, bitte nicht raten.',
+};
+// Version 3.4.0: Zusatz, wenn im Text ein Geburtsdatum ersetzt ist (und keine ganzen Tabellenzellen, sonst steht es schon oben)
+const KI_HINT_DATE = {
+  reversible: ' Geburtsdaten stehen als „[DATUM-1]“ da; ihren Inhalt kennst du nicht, bitte nicht raten und nicht verändern.',
+  person: ' Geburtsdaten stehen als „[DATUM]“ da; ihren Inhalt kennst du nicht, bitte nicht raten.',
+  name: ' Geburtsdaten stehen als „[DATUM]“ da; ihren Inhalt kennst du nicht, bitte nicht raten.',
 };
 // Version 2.11.1: Zusatz im Modus „rückbaufähig“, wenn eine heikle Spalte eigene Nummern je Zelle hat
 const KI_HINT_PERCELL = ' In manchen Spalten hat jede Zelle eine eigene Nummer; verschiedene Nummern sagen dort nichts darüber, ob die Inhalte gleich oder verschieden sind.';
@@ -236,7 +243,7 @@ async function loadBytes(bytes, name, treat = null) {
     // Version 2.6.0: Lage in Tabellen (Namensspalten) und linke Nachbarzellen in Excel (Anrede in der Nachbarzelle)
     ...(u.tcells ? { tcells: u.tcells } : {}), ...(u.leftUnits ? { leftUnits: u.leftUnits } : {}),
     // Version 2.10.0: Zahl-/Datumszelle (Zelltyp und Wert), Formelergebnis, Grenzen der Textläufe (gemischte Formatierung)
-    ...(u.cellOrig ? { cellOrig: u.cellOrig } : {}), ...(u.formula ? { formula: true } : {}), ...segBoundsOf(u),
+    ...(u.cellOrig ? { cellOrig: u.cellOrig } : {}), ...(u.cellDate ? { dateCell: true } : {}), ...(u.formula ? { formula: true } : {}), ...segBoundsOf(u),
     ...(kind === 'txt' ? { joinNext: i + 1 < doc.units.length, eol: doc.eols[i] || '\n' } : {}),
     fixed: u.segments && u.segments.some((sg) => !sg.writable) ? u.segments.filter((sg) => !sg.writable).map((sg) => sg.start) : null }));
   const warnings = [...(doc.warnings || [])];
@@ -1558,6 +1565,24 @@ function scrollToEl(el) {
 function renderA2Info() {
   const n = viewQuestions().filter((q) => !answerOf(q)).length;
   $('#a2-info').textContent = n ? `Noch ${n} ${n === 1 ? 'Frage' : 'Fragen'} offen` : 'Keine Frage offen';
+  renderA2Note();
+}
+// Version 3.4.0: deutlicher Hinweis über dem Text, wenn er kaum Großbuchstaben hat oder gar nichts ersetzt wird
+const LOWER_NOTE = 'Dieser Text hat kaum Großbuchstaben. Klein geschriebene Namen erkennt das Tool nicht. Lies ihn ganz durch und markiere jeden Namen von Hand.';
+// Datumsangaben allein zählen nicht als „ersetzt“: die Warnung, dass kein Name gefunden ist, bleibt
+const nothingBut = (r) => { const on = r.hits.filter((x) => x.on); return on.some((x) => x.type !== 'date') ? null : on.length ? 'datum' : 'nichts'; };
+const DATE_ONLY_NOTE = 'Hier werden nur Datumsangaben ersetzt. Lies den Text ganz durch. Steht ein Name darin, markiere ihn von Hand.';
+const NOTHING_NOTE = 'Hier wird nichts ersetzt. Lies den Text ganz durch. Steht ein Name darin, markiere ihn von Hand.';
+function lowerText() {
+  if (!app.doc) return false;
+  if (app.lowerDoc !== app.doc) { app.lowerDoc = app.doc; app.lower = fewCapitals(app.doc.units.map((u) => u.text)); }
+  return app.lower;
+}
+function renderA2Note() {
+  const text = !app.doc || !app.result ? '' : lowerText() ? LOWER_NOTE : { nichts: NOTHING_NOTE, datum: DATE_ONLY_NOTE }[nothingBut(app.result)] || '';
+  const box = $('#a2-note');
+  if (box.textContent !== text) box.textContent = text;
+  box.hidden = !text;
 }
 
 // ---------- Bildschirme ----------
@@ -2146,7 +2171,10 @@ function savePoints() {
   const r = app.result;
   const pts = [];
   // Version 2.7.0 (Sperre Punkt 1)
-  if (!r.hits.some((x) => x.on)) pts.push({ id: 'nichts', text: 'In dieser Datei wird nichts ersetzt. Bitte prüfe Schulname, Firma, Webadresse und Konto und markiere sie von Hand.', acts: [['Prüfen', () => show('a2')]] });
+  const none = nothingBut(r);
+  if (none) pts.push({ id: none === 'datum' ? 'nurdatum' : 'nichts', text: (none === 'datum' ? 'In dieser Datei werden nur Datumsangaben ersetzt.' : 'In dieser Datei wird nichts ersetzt.') + ' Bitte prüfe Namen, Schulname, Firma, Webadresse und Konto und markiere sie von Hand.', acts: [['Prüfen', () => show('a2')]] });
+  // Version 3.4.0: kaum Großbuchstaben
+  if (lowerText()) pts.push({ id: 'klein', text: LOWER_NOTE, acts: [['Prüfen', () => show('a2')]] });
   // Version 2.7.0 (Sperre Punkt 2): Schalter „Webadressen und Konten“ aus, aber im Text steht eine
   const web = webPlaces();
   if (web.length) {
@@ -2333,7 +2361,7 @@ function renderSave() {
   const persons = [...r.entities.values()].filter((en) => en.hits.some((x) => x.on)).length;
   const orgsOn = [...r.orgs.values()].filter((og) => og.hits.some((x) => x.on)).length;
   const who = [persons ? plural(persons, 'Person', 'Personen') : '', orgsOn ? plural(orgsOn, 'Einrichtung', 'Einrichtungen') : ''].filter(Boolean).join(' und ');
-  const lead = who ? `${who} ${persons + orgsOn === 1 ? 'ist' : 'sind'} ersetzt.` : (r.hits.some((x) => x.on) ? 'Kontaktdaten sind ersetzt.' : 'Es wird nichts ersetzt.');
+  const lead = who ? `${who} ${persons + orgsOn === 1 ? 'ist' : 'sind'} ersetzt.` : ({ nichts: 'Es wird nichts ersetzt.', datum: 'Nur Datumsangaben sind ersetzt.' }[nothingBut(r)] || 'Kontaktdaten sind ersetzt.');
   $('#save-lead').textContent = lead + (n ? ` ${countWord(n)} ${n === 1 ? 'Punkt' : 'Punkte'} bitte noch ansehen:` : pts.some((p) => p.busy) ? ' Der Schlusscheck läuft …' : '');
   fill($('#points'), ...pts.filter((p) => !p.busy).map((p) => h('li', { class: p.leak ? 'bad' : '' },
     h('span', { class: 'ptext' }, ...(Array.isArray(p.text) ? p.text : [p.text]), p.small ? h('small', {}, p.small) : null, p.hint ? h('small', {}, p.hint) : null,
@@ -2561,8 +2589,9 @@ async function copyKiHint() {
   const mode = KI_HINT[app.state.settings.mode] ? app.state.settings.mode : 'person';
   // Version 2.10.0: Zusatz nur, wenn ganze Tabellenzellen ersetzt sind (sonst genau der bisherige Satz)
   const cols = app.result && app.result.hits.some((x) => x.on && x.colHit);
+  const dates = app.result && app.result.hits.some((x) => x.on && x.type === 'date');
   const perCell = mode === 'reversible' && app.result && app.result.hits.some((x) => x.on && x.perCell);
-  const text = KI_HINT[mode] + (cols ? KI_HINT_COLS[mode] : '') + (perCell ? KI_HINT_PERCELL : '') + KI_HINT_CHECK;
+  const text = KI_HINT[mode] + (cols ? KI_HINT_COLS[mode] : dates ? KI_HINT_DATE[mode] : '') + (perCell ? KI_HINT_PERCELL : '') + KI_HINT_CHECK;
   const ok = await copyText(text);
   const st = $('#kihint-status');
   const ta = $('#kihint-text');
@@ -2973,7 +3002,7 @@ function kennungState() {
   if (doc === key) return { state: 'ok', doc, key, conflict, needsAck: false };
   return { state: 'other', doc, key, conflict, needsAck: true };
 }
-function kennungBlocked() { const k = kennungState(); return k.needsAck && !rbAckValid(); }
+function kennungBlocked() { const k = kennungState(); return k.state === 'other' || (k.needsAck && !rbAckValid()); }
 
 // Fundstelle eines Abschnitts der zurückzubauenden Datei in einfacher Sprache
 function rbPlace(ui) {
@@ -2991,12 +3020,13 @@ function rbPoints() {
   const pts = [];
   const k = kennungState();
   const extra = k.conflict ? ' ' + k.conflict : '';
-  if (k.state === 'other') pts.push({ id: 'kennung', wrong: true, text: `Diese Schlüsseldatei gehört zu einem anderen Dokument (Dokument: ${k.doc}, Schlüsseldatei: ${k.key}).${extra}` });
-  else if (k.state === 'none') pts.push({ id: 'kennung', text: `Im Dokument steht keine Kennung. Die Schlüsseldatei hat die Kennung ${k.key}. Prüfe, ob beide zusammengehören.${extra}` });
+  // Version 3.4.0: andere Kennung -> kein Rückbau, auch nicht mit Häkchen
+  if (k.state === 'other') return [{ id: 'kennung', fatal: true, wrong: true, text: `Diese Schlüsseldatei gehört zu einem anderen Dokument (Dokument: ${k.doc}, Schlüsseldatei: ${k.key}). Es wird nichts erzeugt. Lade die Schlüsseldatei mit der Kennung ${k.doc}.${extra}` }];
+  if (k.state === 'none') pts.push({ id: 'kennung', text: `Im Dokument steht keine Kennung. Die Schlüsseldatei hat die Kennung ${k.key}. Prüfe, ob beide zusammengehören.${extra}` });
   else if (k.state === 'oldkey') pts.push({ id: 'kennung', text: `Schlüsseldatei ohne Kennung (erstellt vor Version 2.1). Prüfe selbst, ob Datei und Schlüsseldatei zusammengehören.${k.doc ? ` Das Dokument hat die Kennung ${k.doc}.` : ''}${extra}` });
   if (plan.verdict === 'falsch') { pts.unshift({ id: 'falsch', fatal: true, wrong: true, text: 'Die Schlüsseldatei passt nicht: Kein einziger Platzhalter aus der Schlüsseldatei wurde in der Datei gefunden. Es wird nichts erzeugt. Prüfe, ob Datei und Schlüsseldatei zusammengehören.' }); return pts; }
   // Version 3.3.0: Hinweise auf eine falsche Schlüsseldatei stehen rot ganz oben
-  if (plan.verdict === 'zweifelhaft') pts[k.state === 'other' ? 'push' : 'unshift']({ id: 'zweifel', wrong: true, text: `Wahrscheinlich die falsche Schlüsseldatei: ${plan.matchedKeys} von ${rb.key.entries.size} Platzhaltern gefunden, nur bei ${plan.okRows} stimmt die Anzahl, ${plan.unknown} unbekannte Platzhalter in der Datei.` });
+  if (plan.verdict === 'zweifelhaft') pts.unshift({ id: 'zweifel', wrong: true, text: `Wahrscheinlich die falsche Schlüsseldatei: ${plan.matchedKeys} von ${rb.key.entries.size} Platzhaltern gefunden, nur bei ${plan.okRows} stimmt die Anzahl, ${plan.unknown} unbekannte Platzhalter in der Datei.` });
   for (const r of plan.rows.filter((x) => x.status !== 'ok')) pts.push({ id: 'row:' + r.platzhalter, text: `„${r.platzhalter}“ (${r.kategorie}): erwartet ${r.erwartet}, gefunden ${r.gefunden} – ${STATUS[r.status] || r.status}` });
   plan.issues.slice(0, 300).forEach((x, i) => pts.push({ id: 'issue:' + i, text: `„${x.text}“ – ${ART[x.art] || x.art}${x.vermutlich ? ' (gemeint vermutlich „' + x.vermutlich + '“)' : ''}`, small: `${rbWhere(x.where)}: „…${x.kontext}…“` }));
   plan.rests.slice(0, 300).forEach((x, i) => pts.push({ id: 'rest:' + i, rest: true, text: `„${x.text}“ sieht nach dem Rückbau noch wie ein Platzhalter aus und bleibt so stehen.`, small: `${rbPlace(x.unit)}: „…${x.kontext}…“` }));

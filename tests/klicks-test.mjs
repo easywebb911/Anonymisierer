@@ -200,6 +200,7 @@ log(`Oberfläche in Chromium, Modus „Person A“, je Dokument von vorn; der Nu
 log('');
 // Erlaubte Unterschiede zu 2.14.0 (Version 2.15.0, häufige Namen zurückholen): Dokument -> zusätzlich ersetzt / in der Sammelfrage
 const ERLAUBT = {
+  '1-rundmail': 'ersetzt –; Sammelfrage Büro', // Version 3.4.0: „Petra Lang⏎Büro …“, Wort nach Vorname und Zeilenwechsel wird gefragt
   '2-notiz': 'ersetzt Reuter; Sammelfrage Reuter', // in der Sammelfrage gezeigt, dort „Name“ gewählt
   '2-konferenz': 'ersetzt Ben; Sammelfrage –',
   '3-liste': 'ersetzt Hummel; Sammelfrage Hummel',

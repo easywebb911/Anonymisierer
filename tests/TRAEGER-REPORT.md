@@ -50,7 +50,7 @@ Erwarteter offener Punkt nach PR B (NICHT bestanden, kommt mit PR C): GYMTH, Vor
 ## 2. Sperre beim Speichern
 
 anmeldung.txt, Schalter „Webadressen und Konten“ aus, 6 Fragen mit „Nein“ beantwortet, danach 0 Stellen ersetzt. Punkte:
-  - In dieser Datei wird nichts ersetzt. Bitte prüfe Schulname, Firma, Webadresse und Konto und markiere sie von Hand. Prüfen
+  - In dieser Datei wird nichts ersetzt. Bitte prüfe Namen, Schulname, Firma, Webadresse und Konto und markiere sie von Hand. Prüfen
   - 5 Webadressen oder Konten stehen noch im Text. Der Schalter „Webadressen und Konten“ ist aus. „www.lern-und-spiel-tannhofen.de“ – Zeile 5 Im Text zeigen „https://www.lern-und-spiel-tannhofen.de“ – Zeile 5 Im Text zeigen „www.lern-und-spiel-tannhofen.de“ – Zeile 10 Im Text zeigen „https://www.lern-und-spiel-tannhofen.de“ – Zeile 10 Im Text zeigen „brandner_lern_und_spiel“ – Zeile 11 Im Text zeigen Ersetzen
 - OK: Punkt 2 erscheint (Webadresse oder Konto steht noch im Text)
 - OK: Punkt 1 erscheint genau dann, wenn gar nichts ersetzt wird (0 ersetzt)
@@ -58,7 +58,7 @@ anmeldung.txt, Schalter „Webadressen und Konten“ aus, 6 Fragen mit „Nein�
 - OK: Speichern nach dem einen Häkchen möglich – Gespeichert: anonymisiert_text.txt – Schlusscheck ohne Fund.
 - OK: Schalter aus: Webadresse bleibt in der Ausgabe (so gewollt)
 nurweb.txt (nur Webadresse und Konto), Schalter aus. Punkte:
-  - In dieser Datei wird nichts ersetzt. Bitte prüfe Schulname, Firma, Webadresse und Konto und markiere sie von Hand. Prüfen
+  - In dieser Datei wird nichts ersetzt. Bitte prüfe Namen, Schulname, Firma, Webadresse und Konto und markiere sie von Hand. Prüfen
   - 2 Webadressen oder Konten stehen noch im Text. Der Schalter „Webadressen und Konten“ ist aus. „www.beispiel-kinderhaus.de/termine“ – Zeile 1 Im Text zeigen „@sonnenhof_kids“ – Zeile 2 Im Text zeigen Ersetzen
 - OK: Gar nichts ersetzt: Punkt 1 und Punkt 2 erscheinen
 - OK: Punkt 2 nennt jede Stelle mit Fundort und „Im Text zeigen“ – „www.beispiel-kinderhaus.de/termine“ – Zeile 1 Im Text zeigen | „@sonnenhof_kids“ – Zeile 2 Im Text zeigen

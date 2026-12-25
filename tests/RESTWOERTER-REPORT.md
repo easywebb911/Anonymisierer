@@ -143,7 +143,7 @@ Geprüfte Datei: index.html. Nur Chromium, Firefox prüft Easy. Alle Namen erfun
 - OK: „Name“ bei Binder: überall ersetzt, auch hinter dem Artikel; Rosenberg bleibt in der Liste –  Rückfrage an Name A wegen der Aufsicht. Der Name A kommt heute, Name As Zettel fehlt. Anwesend: Rosenberg, Name A 
 - OK: „Name“ bei Binder: Rückbau exakt – passend
 - OK: „bleibt immer stehen“ bei Binder: Ausnahme, nicht mehr in der Liste, nichts ersetzt – Binder / Rosenberg
-- OK: Zähler beim Speichern: 1 Wort offen – In dieser Datei wird nichts ersetzt. Bitte prüfe Schulname, Firma, Webadresse und Konto und markiere sie von Hand. Prüfen | Ein Wort ist noch nicht geprüft. Ist ein Name dabei? Ansehen
+- OK: Zähler beim Speichern: 1 Wort offen – In dieser Datei wird nichts ersetzt. Bitte prüfe Namen, Schulname, Firma, Webadresse und Konto und markiere sie von Hand. Prüfen | Ein Wort ist noch nicht geprüft. Ist ein Name dabei? Ansehen
 - OK: Zahl der Stellen: Binder 3, Binders 1, Rosenberg 1 – {"Binder":3,"Binders":1,"Rosenberg":1} / Binder 3 Stellen Name Einrichtung bleibt immer stehen | Binders 1 Stelle Name Einrichtung bleibt immer stehen | Rosenberg 1 Stelle Name Einrichtung bleibt immer stehen
 - OK: Satz unter der Sammelfrage sichtbar
 - OK: „Name“ bei Binder: alle Stellen ersetzt – Anfrage bei Person A. Der Person A kommt, Person As Heft fehlt. Anwesend: Rosenberg, Person A
@@ -165,7 +165,7 @@ Heute ist Person C weg.
 - OK: „Name“ bei Binder (Unsichere Treffer aus): überall ersetzt, auch hinter dem Artikel; Rosenberg bleibt in der Liste –  Rückfrage an Name A wegen der Aufsicht. Der Name A kommt heute, Name As Zettel fehlt. Anwesend: Rosenberg, Name A 
 - OK: „Name“ bei Binder (Unsichere Treffer aus): Rückbau exakt – passend
 - OK: „bleibt immer stehen“ bei Binder (Unsichere Treffer aus): Ausnahme, nicht mehr in der Liste, nichts ersetzt – Binder / Rosenberg
-- OK: Zähler beim Speichern (Unsichere Treffer aus): 1 Wort offen – In dieser Datei wird nichts ersetzt. Bitte prüfe Schulname, Firma, Webadresse und Konto und markiere sie von Hand. Prüfen | Ein Wort ist noch nicht geprüft. Ist ein Name dabei? Ansehen
+- OK: Zähler beim Speichern (Unsichere Treffer aus): 1 Wort offen – In dieser Datei wird nichts ersetzt. Bitte prüfe Namen, Schulname, Firma, Webadresse und Konto und markiere sie von Hand. Prüfen | Ein Wort ist noch nicht geprüft. Ist ein Name dabei? Ansehen
 - OK: Zahl der Stellen (Unsichere Treffer aus): Binder 3, Binders 1, Rosenberg 1 – {"Binder":3,"Binders":1,"Rosenberg":1} / Binder 3 Stellen Name Einrichtung bleibt immer stehen | Binders 1 Stelle Name Einrichtung bleibt immer stehen | Rosenberg 1 Stelle Name Einrichtung bleibt immer stehen
 - OK: Satz unter der Sammelfrage sichtbar (Unsichere Treffer aus)
 - OK: „Name“ bei Binder (Unsichere Treffer aus): alle Stellen ersetzt – Anfrage bei Person A. Der Person A kommt, Person As Heft fehlt. Anwesend: Rosenberg, Person A

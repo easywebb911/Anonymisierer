@@ -8,11 +8,11 @@ Je Zelle: Median / Höchstwert / Summe der Klicks je Dokument.
 
 | Gruppe | Dokumente | Namensfragen vorher | Namensfragen nachher | alle Klicks vorher | alle Klicks nachher | Sammelfrage: Klicks vorher | nachher | Wörter vorher | nachher | Dokumente mit Liste |
 |---|---|---|---|---|---|---|---|---|---|---|
-| korpus | 15 | 1 / 3 / 22 | 1 / 3 / 22 | 3 / 6 / 41 | 3 / 6 / 41 | 1 / 1 / 11 | 1 / 1 / 11 | 1 / 3 / 19 | 1 / 3 / 19 | 13 |
+| korpus | 15 | 1 / 3 / 22 | 1 / 3 / 22 | 3 / 6 / 41 | 3 / 6 / 41 | 1 / 1 / 11 | 1 / 1 / 11 | 1 / 3 / 19 | 2 / 3 / 20 | 13 |
 | korpus2 | 12 | 1 / 3 / 18 | 1 / 3 / 18 | 2 / 3 / 23 | 2 / 4 / 24 | 0 / 1 / 4 | 0 / 1 / 5 | 0 / 2 / 6 | 0 / 2 / 7 | 3 |
 | korpus3 | 18 | 0 / 1 / 6 | 0 / 1 / 6 | 1 / 5 / 22 | 1 / 7 / 25 | 1 / 5 / 16 | 1 / 7 / 19 | 1 / 5 / 23 | 1 / 7 / 26 | 1 |
 | korpus4 | 16 | 0 / 1 / 1 | 0 / 1 / 1 | 1,5 / 5 / 31 | 1,5 / 5 / 31 | 1 / 5 / 30 | 1 / 5 / 30 | 3 / 5 / 40 | 3 / 5 / 40 | 0 |
-| **alle 61 Texte** | 61 | 1 / 3 / 47 | 1 / 3 / 47 | 2 / 6 / 117 | 2 / 7 / 121 | 1 / 5 / 61 | 1 / 7 / 65 | 1 / 5 / 88 | 1 / 7 / 92 | 17 |
+| **alle 61 Texte** | 61 | 1 / 3 / 47 | 1 / 3 / 47 | 2 / 6 / 117 | 2 / 7 / 121 | 1 / 5 / 61 | 1 / 7 / 65 | 1 / 5 / 88 | 1 / 7 / 93 | 17 |
 | **8 Dateien** | 8 | 1 / 2 / 8 | 1 / 2 / 8 | 4 / 9 / 30 | 4 / 9 / 30 | 1 / 3 / 10 | 1 / 3 / 10 | 3,5 / 10 / 34 | 3,5 / 10 / 34 | 4 |
 | korpus5 | 14 | 0 / 2 / 4 | 0 / 2 / 5 | 0 / 2 / 7 | 1,5 / 8 / 33 | 0 / 1 / 2 | 1 / 8 / 27 | 0 / 6 / 7 | 3 / 8 / 44 | 0 |
 
@@ -46,13 +46,14 @@ Je Zelle: Median / Höchstwert / Summe der Klicks je Dokument.
 
 Fünf Dokumente mit den meisten Klicks für Namensfragen nachher: 1-tabelle 3 → 3; 1-liste 3 → 3; 1-kurse2 3 → 3; 2-notiz 3 → 3; 2-vertretung 3 → 3
 
-- OK: an: 65 Dokumente – gleiche Stellen, gleiche Umschaltungen, gleiche Antworten, gleiche Listen, Ausgabe („Person A“ und rückbaufähig) und Schlüsseldatei gleich – 227 Antworten verglichen; Schlüsseldatei mit format,formatVersion,warnung,hinweis,modus,quelle,platzhalter,personen,einrichtungen
+- OK: an: 64 Dokumente – gleiche Stellen, gleiche Umschaltungen, gleiche Antworten, gleiche Listen, Ausgabe („Person A“ und rückbaufähig) und Schlüsseldatei gleich – 227 Antworten verglichen; Schlüsseldatei mit format,formatVersion,warnung,hinweis,modus,quelle,platzhalter,personen,einrichtungen
+- OK: an: 1-rundmail – erlaubter Unterschied: ersetzt –; Sammelfrage Büro – ersetzt –; Sammelfrage Büro
 - OK: an: 2-notiz – erlaubter Unterschied: ersetzt Reuter; Sammelfrage Reuter – ersetzt Reuter; Sammelfrage Reuter
 - OK: an: 2-konferenz – erlaubter Unterschied: ersetzt Ben; Sammelfrage – – ersetzt Ben; Sammelfrage –
 - OK: an: 3-liste – erlaubter Unterschied: ersetzt Hummel; Sammelfrage Hummel – ersetzt Hummel; Sammelfrage Hummel
 - OK: an: 3-notiz – erlaubter Unterschied: ersetzt Storch, Lechner; Sammelfrage Storch, Lechner – ersetzt Storch, Lechner; Sammelfrage Storch, Lechner
 - OK: an: kein Wort weniger ersetzt oder in der Sammelfrage als in der Vorversion (auch korpus5)
-- OK: an: kein Dokument braucht mehr Klicks für Namensfragen als vorher; mehr Klicks insgesamt nur die 4 Dokumente mit erlaubtem Unterschied (Sammelfrage)
+- OK: an: kein Dokument braucht mehr Klicks für Namensfragen als vorher; mehr Klicks insgesamt nur die 5 Dokumente mit erlaubtem Unterschied (Sammelfrage)
 
 ## 1b. „Unsichere Treffer ersetzen“ aus
 
@@ -60,11 +61,11 @@ Je Zelle: Median / Höchstwert / Summe der Klicks je Dokument.
 
 | Gruppe | Dokumente | Namensfragen vorher | Namensfragen nachher | alle Klicks vorher | alle Klicks nachher | Sammelfrage: Klicks vorher | nachher | Wörter vorher | nachher | Dokumente mit Liste |
 |---|---|---|---|---|---|---|---|---|---|---|
-| korpus | 15 | 1 / 3 / 22 | 1 / 3 / 22 | 3 / 6 / 41 | 3 / 6 / 41 | 1 / 1 / 11 | 1 / 1 / 11 | 1 / 3 / 19 | 1 / 3 / 19 | 13 |
+| korpus | 15 | 1 / 3 / 22 | 1 / 3 / 22 | 3 / 6 / 41 | 3 / 6 / 41 | 1 / 1 / 11 | 1 / 1 / 11 | 1 / 3 / 19 | 2 / 3 / 20 | 13 |
 | korpus2 | 12 | 1 / 3 / 18 | 1 / 3 / 18 | 2 / 3 / 23 | 2 / 4 / 24 | 0 / 1 / 4 | 0 / 1 / 5 | 0 / 2 / 6 | 0 / 2 / 7 | 3 |
 | korpus3 | 18 | 0 / 1 / 6 | 0 / 1 / 6 | 1 / 5 / 22 | 1 / 7 / 25 | 1 / 5 / 16 | 1 / 7 / 19 | 1 / 5 / 23 | 1 / 7 / 26 | 1 |
 | korpus4 | 16 | 0 / 1 / 1 | 0 / 1 / 1 | 1,5 / 5 / 31 | 1,5 / 5 / 31 | 1 / 5 / 30 | 1 / 5 / 30 | 3 / 5 / 40 | 3 / 5 / 40 | 0 |
-| **alle 61 Texte** | 61 | 1 / 3 / 47 | 1 / 3 / 47 | 2 / 6 / 117 | 2 / 7 / 121 | 1 / 5 / 61 | 1 / 7 / 65 | 1 / 5 / 88 | 1 / 7 / 92 | 17 |
+| **alle 61 Texte** | 61 | 1 / 3 / 47 | 1 / 3 / 47 | 2 / 6 / 117 | 2 / 7 / 121 | 1 / 5 / 61 | 1 / 7 / 65 | 1 / 5 / 88 | 1 / 7 / 93 | 17 |
 | **8 Dateien** | 8 | 1 / 2 / 8 | 1 / 2 / 8 | 4 / 9 / 30 | 4 / 9 / 30 | 1 / 3 / 10 | 1 / 3 / 10 | 3,5 / 10 / 34 | 3,5 / 10 / 34 | 4 |
 | korpus5 | 14 | 0 / 2 / 4 | 0 / 2 / 5 | 0 / 2 / 7 | 1,5 / 8 / 33 | 0 / 1 / 2 | 1 / 8 / 27 | 0 / 6 / 7 | 3 / 8 / 44 | 0 |
 
@@ -98,13 +99,14 @@ Je Zelle: Median / Höchstwert / Summe der Klicks je Dokument.
 
 Fünf Dokumente mit den meisten Klicks für Namensfragen nachher: 1-tabelle 3 → 3; 1-liste 3 → 3; 1-kurse2 3 → 3; 2-notiz 3 → 3; 2-vertretung 3 → 3
 
-- OK: aus: 65 Dokumente – gleiche Stellen, gleiche Umschaltungen, gleiche Antworten, gleiche Listen, Ausgabe („Person A“ und rückbaufähig) und Schlüsseldatei gleich – 227 Antworten verglichen; Schlüsseldatei mit format,formatVersion,warnung,hinweis,modus,quelle,platzhalter,personen,einrichtungen
+- OK: aus: 64 Dokumente – gleiche Stellen, gleiche Umschaltungen, gleiche Antworten, gleiche Listen, Ausgabe („Person A“ und rückbaufähig) und Schlüsseldatei gleich – 227 Antworten verglichen; Schlüsseldatei mit format,formatVersion,warnung,hinweis,modus,quelle,platzhalter,personen,einrichtungen
+- OK: aus: 1-rundmail – erlaubter Unterschied: ersetzt –; Sammelfrage Büro – ersetzt –; Sammelfrage Büro
 - OK: aus: 2-notiz – erlaubter Unterschied: ersetzt Reuter; Sammelfrage Reuter – ersetzt Reuter; Sammelfrage Reuter
 - OK: aus: 2-konferenz – erlaubter Unterschied: ersetzt Ben; Sammelfrage – – ersetzt Ben; Sammelfrage –
 - OK: aus: 3-liste – erlaubter Unterschied: ersetzt Hummel; Sammelfrage Hummel – ersetzt Hummel; Sammelfrage Hummel
 - OK: aus: 3-notiz – erlaubter Unterschied: ersetzt Storch, Lechner; Sammelfrage Storch, Lechner – ersetzt Storch, Lechner; Sammelfrage Storch, Lechner
 - OK: aus: kein Wort weniger ersetzt oder in der Sammelfrage als in der Vorversion (auch korpus5)
-- OK: aus: kein Dokument braucht mehr Klicks für Namensfragen als vorher; mehr Klicks insgesamt nur die 4 Dokumente mit erlaubtem Unterschied (Sammelfrage)
+- OK: aus: kein Dokument braucht mehr Klicks für Namensfragen als vorher; mehr Klicks insgesamt nur die 5 Dokumente mit erlaubtem Unterschied (Sammelfrage)
 
 ## 2. Reihenfolge der Antworten und Rücknahme wie bei Einzelfragen in dieser Reihenfolge
 
@@ -195,12 +197,12 @@ Fünf Dokumente mit den meisten Klicks für Namensfragen nachher: 1-tabelle 3 �
 - OK: „Winter“ eingetragen, Zeile zeigt „Rose“ aus „Rose Winter“ (aus): oben, Haken an, „Gilt auch für „Winter““; übernommen wird beides ersetzt – Rose kommt spät.aus deiner ListeGilt auch für „Winter“. Gilt für 2 Stellen. → Frau Person A ist neu. Person A kommt spät. Person A hilft. Bauer geht. Fuchs schreibt.
 - OK: „Winter“ als Einrichtung eingetragen (aus): kein Haken, kein Zusatz – Bauer kommt morgen. · Fuchs schreibt das Protokoll. · Wolf fehlt heute.
 - OK: Eigener Name „Rose“, alle Haken entfernt und übernommen (aus): alles bleibt stehen – Bauer kommt morgen. Fuchs schreibt das Protokoll. Die Rosen blühen. Rose ruft an.
-- OK: Vorgewählter Haken nicht übernommen (aus): eigener Punkt beim Speichern – In dieser Datei wird nichts ersetzt. Bitte prüfe Schulname, Firma, Webadresse und Konto und markiere sie von Hand. Prüfen | 3 Fragen sind noch offen. Ohne Antwort bleibt jede Stelle so, wie sie im Moment ist. Beantworten | Ein Haken ist in der Namensliste noch nicht übernommen. Ohne „Übernehmen“ hat das keine Wirkung. Ansehen
+- OK: Vorgewählter Haken nicht übernommen (aus): eigener Punkt beim Speichern – In dieser Datei wird nichts ersetzt. Bitte prüfe Namen, Schulname, Firma, Webadresse und Konto und markiere sie von Hand. Prüfen | 3 Fragen sind noch offen. Ohne Antwort bleibt jede Stelle so, wie sie im Moment ist. Beantworten | Ein Haken ist in der Namensliste noch nicht übernommen. Ohne „Übernehmen“ hat das keine Wirkung. Ansehen
 - OK: Selbst geänderter Haken bleibt nach Änderung der Liste (aus): weg bleibt weg, an bleibt an – [{"text":"Im Winter ist es kalt.","on":true,"own":true},{"text":"Im Winter ist es kalt.","on":false,"own":true},{"text":"Im Winter ist es kalt.","on":true,"own":false}]
 - OK: Excel: Klick auf eine Zeile wechselt zum Blatt der Stelle und zeigt sie – 3 Zeilen, Blätter 1, 2, 3
-- OK: Speichern mit halb beantworteter Liste: „2 Fragen sind noch offen.“ – In dieser Datei wird nichts ersetzt. Bitte prüfe Schulname, Firma, Webadresse und Konto und markiere sie von Hand. Prüfen | 2 Fragen sind noch offen. Ohne Antwort bleibt jede Stelle so, wie sie im Moment ist. Beantworten
+- OK: Speichern mit halb beantworteter Liste: „2 Fragen sind noch offen.“ – In dieser Datei wird nichts ersetzt. Bitte prüfe Namen, Schulname, Firma, Webadresse und Konto und markiere sie von Hand. Prüfen | 2 Fragen sind noch offen. Ohne Antwort bleibt jede Stelle so, wie sie im Moment ist. Beantworten
 - OK: … „Beantworten“ führt zur Liste
-- OK: … nicht übernommene Haken stehen als eigener Punkt da – In dieser Datei wird nichts ersetzt. Bitte prüfe Schulname, Firma, Webadresse und Konto und markiere sie von Hand. Prüfen | 2 Fragen sind noch offen. Ohne Antwort bleibt jede Stelle so, wie sie im Moment ist. Beantworten | Ein Haken ist in der Namensliste noch nicht übernommen. Ohne „Übernehmen“ hat das keine Wirkung. Ansehen
+- OK: … nicht übernommene Haken stehen als eigener Punkt da – In dieser Datei wird nichts ersetzt. Bitte prüfe Namen, Schulname, Firma, Webadresse und Konto und markiere sie von Hand. Prüfen | 2 Fragen sind noch offen. Ohne Antwort bleibt jede Stelle so, wie sie im Moment ist. Beantworten | Ein Haken ist in der Namensliste noch nicht übernommen. Ohne „Übernehmen“ hat das keine Wirkung. Ansehen
 - OK: … „Ansehen“ führt zur Liste, Haken noch da
 - OK: 1366×768, protokoll.docx: Liste und Knopf ohne Rollen der Seite erreichbar – Liste 291–538, Knopf bis 607 px
 - OK: 1366×768, protokoll.pdf: Liste und Knopf ohne Rollen der Seite erreichbar – Liste 291–538, Knopf bis 607 px
@@ -232,4 +234,4 @@ Fünf Dokumente mit den meisten Klicks für Namensfragen nachher: 1-tabelle 3 �
 
 Referenzen alter Versionen (tests/referenz/): gespeichert verwendet – 166 aus der Datei, 0 frisch gerechnet.
 
-**Prüfungen: 126 von 126 bestanden.**
+**Prüfungen: 128 von 128 bestanden.**

@@ -8,7 +8,7 @@ Chromium headless, Start per file://. Alle Namen in den Testdateien sind erfunde
 - OK: … mit Antwort und Datei aktiv
 - OK: Alle 12 Fragen mit Taste J beantwortet – Keine Frage offen
 - OK: „2 Datei speichern“ ist vor dem Schlüssel gesperrt
-- OK: Datei gespeichert – Gespeichert: anonymisiert_5972.docx – Schlusscheck ohne Fund.
+- OK: Datei gespeichert – Gespeichert: anonymisiert_Y48J.docx – Schlusscheck ohne Fund.
 - Details nach dem Speichern:  ·  ·  ·  ·  · ; offene Punkte: 1
 - OK: In jedem Schritt genau ein Bildschirm und genau ein Hauptknopf – Start: Bildschirm start, Hauptknopf „Dokument anonymisieren
         Namen durch Platzhalter ersetzen, bevor die Datei an eine KI geht.“ → Datei (leer): Bildschirm a1, Hauptknopf „Weiter zum Prüfen“ → Datei (geladen): Bildschirm a1, Hauptknopf „Weiter zum Prüfen“ → Prüfen: Bildschirm a2, Hauptknopf „Weiter zum Speichern“ → Speichern (vor dem Schlüssel): Bildschirm a3, Hauptknopf „1 Schlüsseldatei speichern“ → Speichern (nach dem Schlüssel): Bildschirm a3, Hauptknopf „2 Datei speichern“ → Gespeichert: Bildschirm a3, Hauptknopf „Nächstes Dokument“
@@ -57,7 +57,7 @@ Chromium headless, Start per file://. Alle Namen in den Testdateien sind erfunde
 - OK: Taste J (Ja) schaltet alle Stellen der Frage an – true,true
 - OK: Taste N schaltet die Stellen wieder aus – false,false
 - OK: Taste J wirkt nicht, wenn ein Eingabefeld (Auswahlliste) den Fokus hat
-- OK: Knopf „Als Name markieren“ erscheint direkt neben der Stelle – Abstand 18 px
+- OK: Knopf „Als Name markieren“ erscheint direkt neben der Stelle – Abstand 17 px
 - OK: Von Hand markierter Name wird überall ersetzt (auch „Uchendus“, „UCHENDU“) – 4 Vorkommen im Original, 0 im Ergebnis
 
 ## Zurück und Weiter ohne Verlust

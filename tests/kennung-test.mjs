@@ -137,8 +137,8 @@ for (const fmt of ['docx', 'xlsx', 'txt', 'csv']) {
   log(`- Anonymisierter Text beider Dokumente gleich: ${same ? 'ja (ohne Kennung wäre der Vertausch nicht zu erkennen)' : 'nein'}`);
   check(`${fmt}: Dateinamen tragen die Kennung`, d1.anonName === `anonymisiert_${d1.kennung}.${fmt}` && d1.keyName === `schluessel_${d1.kennung}.json`, `${d1.anonName}, ${d1.keyName}`);
   const x = await restore(d1.anon, d2.key, { ack: true });
-  check(`${fmt}: Datei 1 + Schlüssel 2 (Originalname) → rot und blockiert`, state(x.row) === 'rot' && x.blocked && /anderen Dokument/.test(x.row.text) && x.afterAck === true,
-    `„${x.row.text.slice(0, 120)}…“; bisherige Prüfung allein: Urteil „${x.verdict}“; nach ausdrücklicher Bestätigung${x.otherConfirm ? ' (Kennung UND bisherige Prüfung)' : ''} frei: ${x.afterAck}`);
+  check(`${fmt}: Datei 1 + Schlüssel 2 (Originalname) → rot und gesperrt, seit 3.4.0 ohne Häkchen`, state(x.row) === 'rot' && x.blocked && /anderen Dokument/.test(x.row.text) && !x.row.hasAck && x.afterAck === null,
+    `„${x.row.text.slice(0, 120)}…“; bisherige Prüfung allein: Urteil „${x.verdict}“; kein Häkchen angeboten: ${!x.row.hasAck}`);
   if (fmt === 'txt' || fmt === 'csv') {
     const y = await restore(d1.anon, d2.key, { ack: true, name: `notiz.${fmt}` });
     check(`${fmt}: umbenannt (notiz.${fmt}) + Schlüssel 2 → bernstein mit Abhaken`, state(y.row) === 'bernstein' && y.blocked && y.row.hasAck && y.afterAck === true && /keine Kennung/.test(y.row.text), `„${y.row.text.slice(0, 110)}…“; bisherige Prüfung: „${y.verdict}“${y.otherConfirm ? ', eigene Bestätigung nötig' : ''}`);

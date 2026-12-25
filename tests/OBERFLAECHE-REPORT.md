@@ -6,7 +6,7 @@ Alle Namen erfunden. Chromium, 1366×768.
 
 - OK Namensliste, Fenster 1366×625: Karte und „Weiter“ im Bild (Karte 123–498, Leiste ab 568, 2 Zeilen)
 - OK Einzelfrage, Fenster 1366×625: Karte und „Weiter“ im Bild (Karte 123–352, Leiste ab 568)
-- OK Sammelfrage, Fenster 1366×625: Karte und „Weiter“ im Bild (Karte 123–498, Leiste ab 568)
+- OK Sammelfrage, Fenster 1366×625: Karte und „Weiter“ im Bild (Karte 168–497, Leiste ab 568)
 - OK Spalten, Fenster 1366×625: Karte und „Weiter“ im Bild (Karte 123–498, Leiste ab 568)
 - OK Namensliste, Unsichere Stellen an: Karte ganz im Bild, „Weiter zum Speichern“ sichtbar (Karte 123–641, Leiste ab 711; vorher „Weiter“ nicht sichtbar)
 - OK Namensliste, Unsichere Stellen an: mehr ganze Zeilen im Bild als 3.2.0 (2 → 5)
@@ -15,7 +15,7 @@ Alle Namen erfunden. Chromium, 1366×768.
 - OK Einzelfrage, Unsichere Stellen an: Karte ganz im Bild, „Weiter zum Speichern“ sichtbar (Karte 123–352, Leiste ab 711; vorher „Weiter“ nicht sichtbar)
 - OK Einzelfrage, Unsichere Stellen an, Seite bei 50 %: Karte und „Weiter“ im Bild
 - OK Einzelfrage, Unsichere Stellen an, Seite bei 100 %: Karte und „Weiter“ im Bild
-- OK Sammelfrage, Unsichere Stellen an: Karte ganz im Bild, „Weiter zum Speichern“ sichtbar (Karte 123–641, Leiste ab 711; vorher „Weiter“ nicht sichtbar)
+- OK Sammelfrage, Unsichere Stellen an: Karte ganz im Bild, „Weiter zum Speichern“ sichtbar (Karte 168–640, Leiste ab 711; vorher „Weiter“ nicht sichtbar)
 - OK Sammelfrage, Unsichere Stellen an, Seite bei 50 %: Karte und „Weiter“ im Bild
 - OK Sammelfrage, Unsichere Stellen an, Seite bei 100 %: Karte und „Weiter“ im Bild
 - OK Spalten, Unsichere Stellen an: Karte ganz im Bild, „Weiter zum Speichern“ sichtbar (Karte 123–641, Leiste ab 711; vorher „Weiter“ nicht sichtbar)
@@ -30,7 +30,7 @@ Alle Namen erfunden. Chromium, 1366×768.
 - OK Einzelfrage, Unsichere Stellen aus: Karte ganz im Bild, „Weiter zum Speichern“ sichtbar (Karte 123–352, Leiste ab 711; vorher „Weiter“ nicht sichtbar)
 - OK Einzelfrage, Unsichere Stellen aus, Seite bei 50 %: Karte und „Weiter“ im Bild
 - OK Einzelfrage, Unsichere Stellen aus, Seite bei 100 %: Karte und „Weiter“ im Bild
-- OK Sammelfrage, Unsichere Stellen aus: Karte ganz im Bild, „Weiter zum Speichern“ sichtbar (Karte 123–641, Leiste ab 711; vorher „Weiter“ nicht sichtbar)
+- OK Sammelfrage, Unsichere Stellen aus: Karte ganz im Bild, „Weiter zum Speichern“ sichtbar (Karte 168–640, Leiste ab 711; vorher „Weiter“ nicht sichtbar)
 - OK Sammelfrage, Unsichere Stellen aus, Seite bei 50 %: Karte und „Weiter“ im Bild
 - OK Sammelfrage, Unsichere Stellen aus, Seite bei 100 %: Karte und „Weiter“ im Bild
 - OK Spalten, Unsichere Stellen aus: Karte ganz im Bild, „Weiter zum Speichern“ sichtbar (Karte 123–641, Leiste ab 711; vorher „Weiter“ nicht sichtbar)
@@ -66,8 +66,8 @@ Alle Namen erfunden. Chromium, 1366×768.
 - OK   gespeichert ist noch nichts, der Speichern-Klick bleibt nötig
 - OK   Rückbau exakt
 - OK   „Zurück“ zeigt den Schritt „Prüfen“ und springt nicht wieder weiter
-- OK Falsche Schlüsseldatei 1, Unsichere Stellen an: rot und ganz oben, bleibt auf „Prüfen“, „Weiter“ gesperrt (kennung, zweifel, row:Vorname D, row:Nachname D, row:[E-MAIL-1], issue:0, rest:0)
-- OK Falsche Schlüsseldatei 2, Unsichere Stellen an: rot und ganz oben, bleibt auf „Prüfen“, „Weiter“ gesperrt (kennung, zweifel, row:Vorname B, issue:0, issue:1, issue:2, rest:0, rest:1, rest:2)
+- OK Falsche Schlüsseldatei 1, Unsichere Stellen an: rot und ganz oben, bleibt auf „Prüfen“, „Weiter“ gesperrt (kennung)
+- OK Falsche Schlüsseldatei 2, Unsichere Stellen an: rot und ganz oben, bleibt auf „Prüfen“, „Weiter“ gesperrt (kennung)
 - OK Kein Platzhalter gefunden, Unsichere Stellen an: „passt nicht“ zuerst, kein Häkchen, gesperrt
 - OK Nur ein Hinweis (keine Kennung), Unsichere Stellen an: hält an, nicht rot, Häkchen nötig (kennung)
 - OK   danach weiter; „Alles passt.“ steht dort nicht
@@ -81,8 +81,8 @@ Alle Namen erfunden. Chromium, 1366×768.
 - OK   gespeichert ist noch nichts, der Speichern-Klick bleibt nötig
 - OK   Rückbau exakt
 - OK   „Zurück“ zeigt den Schritt „Prüfen“ und springt nicht wieder weiter
-- OK Falsche Schlüsseldatei 1, Unsichere Stellen aus: rot und ganz oben, bleibt auf „Prüfen“, „Weiter“ gesperrt (kennung, zweifel, row:Vorname D, row:Nachname D, row:[E-MAIL-1], issue:0, rest:0)
-- OK Falsche Schlüsseldatei 2, Unsichere Stellen aus: rot und ganz oben, bleibt auf „Prüfen“, „Weiter“ gesperrt (kennung, zweifel, row:Vorname B, issue:0, issue:1, issue:2, rest:0, rest:1, rest:2)
+- OK Falsche Schlüsseldatei 1, Unsichere Stellen aus: rot und ganz oben, bleibt auf „Prüfen“, „Weiter“ gesperrt (kennung)
+- OK Falsche Schlüsseldatei 2, Unsichere Stellen aus: rot und ganz oben, bleibt auf „Prüfen“, „Weiter“ gesperrt (kennung)
 - OK Kein Platzhalter gefunden, Unsichere Stellen aus: „passt nicht“ zuerst, kein Häkchen, gesperrt
 - OK Nur ein Hinweis (keine Kennung), Unsichere Stellen aus: hält an, nicht rot, Häkchen nötig (kennung)
 - OK   danach weiter; „Alles passt.“ steht dort nicht
