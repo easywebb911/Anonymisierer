@@ -194,6 +194,14 @@ const AFTER_MIN = 250;
 const AFTER_NOT = new Set(['kind', 'gluck', 'grund', 'ende']);
 const inUse = new Set([...first.keys(), ...last.keys(), ...GF, ...GL, ...GA]);
 const GN = [...amb].filter((k) => !inUse.has(k) && !stop.has(k) && !AFTER_NOT.has(k) && [...k].length >= 3 && (cntL.get(k) || 0) >= AFTER_MIN).sort();
+// Version 3.5.0: ebenso häufige Nachnamen, die auch ein gewöhnliches Wort sind und in keiner der Listen stehen („Katz“, „Schatz“):
+// nur hinter einem Vornamen für die Sammelfrage merken
+const stopRaw = new Set(readWords('src/data/stopwords.txt').map((w) => w.normalize('NFC').toLowerCase()));
+const WORT_NOT = new Set(['hauptmann']); // Dienstgrad
+const inGN = new Set(GN);
+const GW = [...new Set(fs.readFileSync(path.join(root, 'src/data/gnd-nachnamen.txt'), 'utf8').split('\n').map((l) => l.split('\t'))
+  .filter(([n, c]) => n && !/[ -]/.test(n) && Number(c) >= AFTER_MIN && !stopRaw.has(n.normalize('NFC').toLowerCase())).map(([n]) => fold(n)))]
+  .filter((k) => [...k].length >= 3 && !inUse.has(k) && !inGN.has(k) && !stop.has(k) && !AFTER_NOT.has(k) && !WORT_NOT.has(k)).sort();
 
 const allKeys = [...new Set([...first.keys(), ...last.keys()])].sort();
 const F = allKeys.filter((k) => first.has(k));
@@ -215,6 +223,7 @@ export const GND_ASK = ${JSON.stringify(GA.join('|'))};
 export const GND_HERKUNFT = ${JSON.stringify(GH.join('|'))};
 export const GND_ASK_FIRST = ${JSON.stringify([...askFirst].sort().join('|'))};
 export const GND_AFTER = ${JSON.stringify(GN.join('|'))};
+export const GND_WORT = ${JSON.stringify(GW.join('|'))};
 export const NORMAL = ${JSON.stringify(readWords('src/data/normale-woerter.txt').join('|'))};
 `;
 fs.mkdirSync(path.join(root, 'src/generated'), { recursive: true });
