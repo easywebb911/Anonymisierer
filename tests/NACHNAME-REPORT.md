@@ -7,15 +7,15 @@
 | „Unsichere Treffer“ | Stand | ersetzt | Sammelfrage | eigene Frage (Treffer aus) | still |
 |---|---|---|---|---|---|
 | an | 3.0.0 | 4 | 192 | 0 | 328 |
-| an | jetzt | 4 | 475 | 0 | 45 |
+| an | jetzt | 4 | 487 | 0 | 33 |
 | aus | 3.0.0 | 3 | 192 | 1 | 328 |
-| aus | jetzt | 3 | 475 | 1 | 45 |
+| aus | jetzt | 3 | 487 | 1 | 33 |
 
-Still bleiben jetzt: Ende, Freitag, Freund, Glück, Grund, Herr, Just, Kind, Küster, Ring, Schön, Sonntag
+Still bleiben jetzt: Ende, Glück, Grund, Herr, Just, Kind, Küster, Ring, Schön
 
 - OK: 131 Wörter, 524 Fälle
-- OK: an: 3.0.0 ersetzt 4, Sammelfrage 192, still 328; jetzt 4, 475, still 45
-- OK: aus: 3.0.0 ersetzt 3, Sammelfrage 192, eigene Frage 1, still 328; jetzt 3, 475, 1, still 45
+- OK: an: 3.0.0 ersetzt 4, Sammelfrage 192, still 328; jetzt 4, 487, still 33 (seit 3.5.0 auch Sonntag, Freitag, Freund)
+- OK: aus: 3.0.0 ersetzt 3, Sammelfrage 192, eigene Frage 1, still 328; jetzt 3, 487, 1, still 33 (seit 3.5.0 auch Sonntag, Freitag, Freund)
 - OK: still bleiben nur Kalenderwort, Titel, Stoppwort oder Ausgenommenes (an)
 - OK: nichts, was 3.0.0 ersetzt oder fragt, ist anders (an)
 - OK: still bleiben nur Kalenderwort, Titel, Stoppwort oder Ausgenommenes (aus)
@@ -107,19 +107,19 @@ Still bleiben jetzt: Ende, Freitag, Freund, Glück, Grund, Herr, Just, Kind, Kü
 - OK: „Frau Wiebke Sturm, Herr Rüdiger Hammer.“, Ausnahme Sturm (aus): Sammelfrage Hammer, Ersetzungen wie 3.0.0
 - OK: „Frau Wiebke Sturm.“, Wiebke ausgeschaltet (aus): Sammelfrage –, Ersetzungen wie 3.0.0
 - OK: „Frau Lisa Sturm, Wiebke Sturm.“, Wiebke ausgeschaltet (aus): Sammelfrage Sturm, Ersetzungen wie 3.0.0
-- OK: 504 Doppelvornamen der Listen (an): bei 501 kommt die Frage nach „Sturm“ (471, wenn nur jeder Teil zählte), Ersetzungen wie 3.0.0
-- OK: 504 Doppelvornamen der Listen (aus): bei 501 kommt die Frage nach „Sturm“ (471, wenn nur jeder Teil zählte), Ersetzungen wie 3.0.0
+- OK: 504 Doppelvornamen der Listen (an): bei allen kommt die Frage nach „Sturm“ (471, wenn nur jeder Teil zählte), Ersetzungen wie 3.0.0
+- OK: 504 Doppelvornamen der Listen (aus): bei allen kommt die Frage nach „Sturm“ (471, wenn nur jeder Teil zählte), Ersetzungen wie 3.0.0
 
 ## Testtexte gegen 3.0.0
 
 - OK: 199 Texte, ohne und mit Ausnahmen: Treffer und Hinweise gleich (an, person)
 - OK: … jedes Wort der Sammelfrage mit allen Stellen noch da (an, person)
-- neue Wörter (an): alltag-vornamen: Ball, Gold
+- neue Wörter (an): alltag-vornamen: Ball, Gold, Freitag
 - OK: 199 Texte, ohne und mit Ausnahmen: Treffer und Hinweise gleich (an, reversible)
 - OK: … jedes Wort der Sammelfrage mit allen Stellen noch da (an, reversible)
 - OK: 199 Texte, ohne und mit Ausnahmen: Treffer und Hinweise gleich (aus, person)
 - OK: … jedes Wort der Sammelfrage mit allen Stellen noch da (aus, person)
-- neue Wörter (aus): alltag-vornamen: Ball, Gold
+- neue Wörter (aus): alltag-vornamen: Ball, Gold, Freitag
 - OK: 199 Texte, ohne und mit Ausnahmen: Treffer und Hinweise gleich (aus, reversible)
 - OK: … jedes Wort der Sammelfrage mit allen Stellen noch da (aus, reversible)
 
@@ -129,9 +129,9 @@ Still bleiben jetzt: Ende, Freitag, Freund, Glück, Grund, Herr, Just, Kind, Kü
 - OK: Alltagstext ohne Namen (an): höchstens 5 neue Wörter je 600 Wörter
 | Alltagstext ohne Namen | 636 | aus | 31 | 31 | – |
 - OK: Alltagstext ohne Namen (aus): höchstens 5 neue Wörter je 600 Wörter
-| Alltagstext mit Vornamen | 458 | an | 1 | 3 | Ball, Gold |
+| Alltagstext mit Vornamen | 458 | an | 1 | 4 | Ball, Gold, Freitag |
 - OK: Alltagstext mit Vornamen (an): höchstens 5 neue Wörter je 600 Wörter
-| Alltagstext mit Vornamen | 458 | aus | 1 | 3 | Ball, Gold |
+| Alltagstext mit Vornamen | 458 | aus | 1 | 4 | Ball, Gold, Freitag |
 - OK: Alltagstext mit Vornamen (aus): höchstens 5 neue Wörter je 600 Wörter
 
 ## Oberfläche (Chromium)

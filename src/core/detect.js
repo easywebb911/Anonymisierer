@@ -472,6 +472,7 @@ function gndRule(units, unitToks, unitStarts, covered, tokHit, hits, exceptions,
   });
   if (!ohne.includes('familie')) familyRule(units, unitToks, unitStarts, covered, tokHit, hits, exceptions, resolve, refused, askSpans);
   if (!ohne.includes('zeile')) lineBreakRule(units, unitToks, unitStarts, covered, hits, exceptions, refused, askSpans);
+  if (!ohne.includes('woerter')) wordNameRule(units, unitToks, unitStarts, covered, hits, exceptions, refused, askSpans);
   return askSpans;
 }
 
@@ -558,6 +559,68 @@ function lineBreakRule(units, unitToks, unitStarts, covered, hits, exceptions, r
         const g = u.text.slice(pv.e - unitStarts[ui], nx.s - unitStarts[ui]);
         if (/^[ \u00a0]*(?:\r\n|[\n\r\u2028\u2029])[ \u00a0]*$/.test(g)) check(pv, ui, k + 1);
       } else if (u.joinNext && units[ui + 1] && /^[ \u00a0]*$/.test(u.text.slice(pv.e - unitStarts[ui])) && unitToks[ui + 1].length) check(pv, ui + 1, 0);
+    });
+  });
+}
+// Version 3.5.0 „Nachnamen, die auch Wörter sind“: letzter Schritt, merkt nur freie Wörter für die Sammelfrage und ersetzt nie.
+// a) direkt hinter einem Vornamen („Emma Frühling“, „Emma Sonntag“, „Paul Katz“);
+// b) ohne Artikel an einer Namensstelle („Sturm hat …“, „mit Hammer“, „Heute fehlt Kurz.“), nur Wörter aus GND_AFTER, die im
+//    Alltag selten ohne Artikel stehen. „Der Sturm“, „Im Herbst“, „am Sonntag“ bleiben still. (Abschaltbar für den Nachweis in
+//    tests/wortnamen-test.mjs: st.ohne340 mit 'woerter')
+const AFTER_CAL = new Set(['sonntag', 'freitag']);
+const EVERYDAY = new Set(['ball', 'berlin', 'gold', 'herz', 'krieg', 'link', 'nebel', 'sand', 'wahl', 'zorn', 'hoch', 'neu', 'blau', 'alt', 'suss', 'schuh', 'ring', 'spiegel', 'stock']);
+const SPOT_VERBS = new Set(('hat hatte hatten habe ist war wird wurde ware kann konnte will wollte soll sollte muss musste darf durfte mag mochte kommt kam geht ging '
+  + 'fehlt fehlte bleibt blieb meldet meldete sagt sagte meint meinte ruft rief bittet bat fragt fragte schreibt schrieb antwortet antwortete arbeitet arbeitete '
+  + 'wohnt bringt brachte bekommt bekam erhalt erhielt ubernimmt ubernahm braucht brauchte gibt gab nimmt nahm macht machte wunscht erklart erklarte berichtet '
+  + 'berichtete teilt teilte lehnt sieht sah weiss wusste unterschreibt unterschrieb vertritt leitet spricht sprach holt holte wartet kundigt').split(' '));
+const SPOT_ADJ = new Set(['hart', 'klug', 'kurz', 'schnell', 'dick', 'kuhl', 'wild', 'reich', 'weise', 'frohlich', 'starke', 'grosse', 'junge']); // „Kurz war …“
+const SPOT_STATE = new Set(['ist', 'war', 'wird', 'wurde', 'soll', 'bleibt', 'kommt', 'geht']);
+const SPOT_PREP = new Set(['mit', 'bei', 'von', 'fur', 'gegen', 'an', 'ohne', 'zu', 'neben', 'vor', 'hinter', 'wegen', 'uber', 'durch', 'statt']);
+const SPOT_NOT = new Set(['und', 'oder', 'bis', 'als', 'wie', 'in', 'aus', 'nach', 'ab', 'unter', 'seit', 'um', 'auf', 'zwischen', 'wahrend', 'sowie', 'bzw',
+  'mehr', 'viel', 'wenig', 'etwas', 'zwei', 'drei', 'vier', 'per', 'pro']);
+const STREET_WORD = /^(?:str|strasse|weg|platz|gasse|allee|ring|damm|ufer)$/;
+const spotWord = (key) => lex.inGndAfter(key) && key !== 'herr' && !EVERYDAY.has(key) && !CALENDAR.has(key);
+function wordNameRule(units, unitToks, unitStarts, covered, hits, exceptions, refused, askSpans) {
+  const have = new Set(askSpans.map((x) => x.s));
+  const isFirstWord = (t) => lex.isAnyFirst(fold(t)) || t.split(/[-‐‑]/).every((x) => lex.isAnyFirst(fold(x)));
+  units.forEach((u, ui) => {
+    const toks = unitToks[ui];
+    const blank = (a, b) => /\n\s*\n/.test(u.text.slice(a.e - unitStarts[ui], b.s - unitStarts[ui])); // Leerzeile in einem Abschnitt trennt
+    // Anfang eines Satzes oder einer Zeile, die keine Fortsetzung ist
+    const starts = (list, k) => !list[k - 1] || (!list[k - 1].word && /[.!?:•*–-]/.test(list[k - 1].t));
+    toks.forEach((tk, k) => {
+      if (!tk.word || !tk.cap || covered[ui][k] || have.has(tk.s) || tk.t.length < 3) return;
+      const own = fold(tk.t);
+      let key = own;
+      const known = (x) => (lex.inGndAfter(x) && x !== 'herr') || lex.inGndWort(x) || x === 'fruhling';
+      if (!known(key) && /[^sßxz]s$/u.test(tk.t) && spotWord(key.slice(0, -1))) key = key.slice(0, -1); // „Sturms Mutter“
+      if (!known(key) || exceptions.has(key) || exceptions.has(own) || lex.isStopWord(tk.t)) return;
+      if (refused.some(([a, b]) => tk.s < b && tk.e > a)) return;
+      let list = toks; let at = k; // Wort davor, in TXT auch am Ende der vorigen Zeile
+      if (k && blank(toks[k - 1], tk)) { list = [tk]; at = 0; }
+      if (!k && ui > 0 && units[ui - 1].joinNext && unitToks[ui - 1].length) { list = [...unitToks[ui - 1], tk]; at = list.length - 1; }
+      const pv = list[at - 1];
+      const nx = toks[k + 1] ? (blank(tk, toks[k + 1]) ? undefined : toks[k + 1]) : (u.joinNext && units[ui + 1] ? unitToks[ui + 1][0] : undefined);
+      const add = (extra = {}) => { askSpans.push({ s: tk.s, e: tk.e, key: own, ...extra }); };
+      if (pv && pv.word && list === toks && key === own && isFirstWord(pv.t)) {
+        const h = hits.find((x) => x.type === 'person' && x.unit === ui && x.e === pv.e && !x.suffix);
+        if (h) { if (!CALENDAR.has(key) || AFTER_CAL.has(key)) add({ after: h }); return; }
+      }
+      if (!spotWord(key) || (nx && nx.word && STREET_WORD.test(fold(nx.t)))) return;
+      if (starts(list, at)) {
+        if (!nx || !nx.word) return;
+        if (nx.cap) { if (key !== own) add(); return; }
+        const verb = fold(nx.t); const nx2 = toks[k + 2];
+        if (SPOT_VERBS.has(verb) && !(nx2 && fold(nx2.t) === 'es') && !(SPOT_ADJ.has(key) && SPOT_STATE.has(verb))) add();
+        return;
+      }
+      if (!pv.word) return;
+      const before = fold(pv.t); const small = !/^\p{Lu}/u.test(pv.t);
+      if (SPOT_PREP.has(before)) { add(); return; }
+      if (SPOT_NOT.has(before) || lex.DETERMINERS.has(before) || nounContext(list, at, false) || /\d/.test(pv.t)) return;
+      if (/(?:e|en|er|es|em)$/.test(before) && !SPOT_VERBS.has(before) && before !== 'bitte' && before !== 'heute') return; // Eigenschaftswort
+      if (!small && (at > 1 || hits.some((x) => x.type === 'person' && x.origin !== 'manual' && x.s < pv.e && x.e > pv.s))) return; // hinter einem Hauptwort; großgeschrieben nur am Zeilenanfang („Bitte Baum fragen“)
+      add();
     });
   });
 }

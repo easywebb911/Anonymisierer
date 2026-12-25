@@ -54,14 +54,14 @@
 | Gruppe | Sätze | Stand | ersetzt | eigene Frage | Sammelfrage | still |
 |---|---|---|---|---|---|---|
 | Nachnamen (255) | 1020 | 2.14.0 | 807 | 68 | 13 | 132 |
-| Nachnamen (255) | 1020 | jetzt | 807 | 68 | 89 | 56 |
+| Nachnamen (255) | 1020 | jetzt | 807 | 68 | 128 | 17 |
 | Vornamen (137) | 548 | 2.14.0 | 449 | 3 | 0 | 96 |
-| Vornamen (137) | 548 | jetzt | 513 | 3 | 28 | 4 |
+| Vornamen (137) | 548 | jetzt | 513 | 3 | 31 | 1 |
 
 - Nachnamen, still in 2.14.0 (Sätze von 4): Richter 4, Schubert 4, Bergmann 4, Kruse 4, Reuter 4, Fröhlich 4, Gärtner 4, Kurz 4, Körner 4, Link 4, Kiefer 4, Adler 4, Sturm 4, Reich 4, Wild 4, Held 4, Glaser 4, Baum 4, Freund 4, Rauch 4, Herbst 4, Hummel 4, Storch 4, Lechner 4, Faber 4, Haller 4, Kellner 4, Römer 4, Koller 4, Goldberg 4, Bernstein 4, Specht 4, Rabe 4
-- Nachnamen, still in jetzt (Sätze von 4): Fröhlich 4, Kurz 4, Link 4, Kiefer 4, Adler 4, Sturm 4, Reich 4, Wild 4, Held 4, Glaser 4, Baum 4, Freund 4, Rauch 4, Herbst 4
+- Nachnamen, still in jetzt (Sätze von 4): Fröhlich 1, Kurz 1, Link 4, Kiefer 1, Adler 1, Sturm 1, Reich 1, Wild 1, Held 1, Glaser 1, Baum 1, Freund 1, Rauch 1, Herbst 1
 - Vornamen, still in 2.14.0 (Sätze von 4): Ulrike 4, Jutta 4, Britta 4, Frauke 4, Hilde 4, Constanze 4, Roswitha 4, Steffi 4, Natascha 4, Gaby 4, Uschi 4, Susi 4, Conny 4, Kathi 4, Reiner 4, Carsten 4, Jochen 4, Heiko 4, Heiner 4, Gernot 4, Vinzenz 4, Kolja 4, Olli 4, Ben 4
-- Vornamen, still in jetzt (Sätze von 4): Reiner 4
+- Vornamen, still in jetzt (Sätze von 4): Reiner 1
 
 - OK: kein Name schwächer als in 2.14.0 (an)
 - OK: still bleiben nur die bekannten Namen (an)
@@ -70,14 +70,14 @@
 | Gruppe | Sätze | Stand | ersetzt | eigene Frage | Sammelfrage | still |
 |---|---|---|---|---|---|---|
 | Nachnamen (255) | 1020 | 2.14.0 | 600 | 272 | 16 | 132 |
-| Nachnamen (255) | 1020 | jetzt | 600 | 272 | 92 | 56 |
+| Nachnamen (255) | 1020 | jetzt | 600 | 272 | 131 | 17 |
 | Vornamen (137) | 548 | 2.14.0 | 443 | 9 | 0 | 96 |
-| Vornamen (137) | 548 | jetzt | 507 | 9 | 28 | 4 |
+| Vornamen (137) | 548 | jetzt | 507 | 9 | 31 | 1 |
 
 - Nachnamen, still in 2.14.0 (Sätze von 4): Richter 4, Schubert 4, Bergmann 4, Kruse 4, Reuter 4, Fröhlich 4, Gärtner 4, Kurz 4, Körner 4, Link 4, Kiefer 4, Adler 4, Sturm 4, Reich 4, Wild 4, Held 4, Glaser 4, Baum 4, Freund 4, Rauch 4, Herbst 4, Hummel 4, Storch 4, Lechner 4, Faber 4, Haller 4, Kellner 4, Römer 4, Koller 4, Goldberg 4, Bernstein 4, Specht 4, Rabe 4
-- Nachnamen, still in jetzt (Sätze von 4): Fröhlich 4, Kurz 4, Link 4, Kiefer 4, Adler 4, Sturm 4, Reich 4, Wild 4, Held 4, Glaser 4, Baum 4, Freund 4, Rauch 4, Herbst 4
+- Nachnamen, still in jetzt (Sätze von 4): Fröhlich 1, Kurz 1, Link 4, Kiefer 1, Adler 1, Sturm 1, Reich 1, Wild 1, Held 1, Glaser 1, Baum 1, Freund 1, Rauch 1, Herbst 1
 - Vornamen, still in 2.14.0 (Sätze von 4): Ulrike 4, Jutta 4, Britta 4, Frauke 4, Hilde 4, Constanze 4, Roswitha 4, Steffi 4, Natascha 4, Gaby 4, Uschi 4, Susi 4, Conny 4, Kathi 4, Reiner 4, Carsten 4, Jochen 4, Heiko 4, Heiner 4, Gernot 4, Vinzenz 4, Kolja 4, Olli 4, Ben 4
-- Vornamen, still in jetzt (Sätze von 4): Reiner 4
+- Vornamen, still in jetzt (Sätze von 4): Reiner 1
 
 - OK: kein Name schwächer als in 2.14.0 (aus)
 - OK: still bleiben nur die bekannten Namen (aus)

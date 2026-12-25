@@ -110,6 +110,13 @@ for (const k of new Set([...Object.keys(V['2.13.1'].names), ...Object.keys(V.jet
     const soll = N.AMBIGUOUS.split('|').filter((x) => !other.has(x) && [...x].length >= 3 && (cnt.get(x) || 0) >= 250 && !['kind', 'gluck', 'grund', 'ende'].includes(x)).sort();
     check('GND_AFTER (neu in 3.1.0): 73 Schlüssel, genau nach der Regel', soll.length === 73 && soll.join('|') === n, `${soll.length} / ${n.split('|').length}`); continue;
   }
+  if (k === 'GND_WORT') { // neu in 3.5.0: Regel hier nachgerechnet
+    const N = V.jetzt.names; const stopRaw = new Set(fs.readFileSync(path.join(here, '../src/data/stopwords.txt'), 'utf8').split('\n').map((w) => w.trim().normalize('NFC').toLowerCase()));
+    const other = new Set(['FIRST', 'LAST', 'GND_FIRST', 'GND_LAST', 'GND_ASK', 'STOP', 'GND_AFTER'].flatMap((x) => N[x].split('|')));
+    const soll = [...new Set(fs.readFileSync(path.join(here, '../src/data/gnd-nachnamen.txt'), 'utf8').split('\n').map((l) => l.split('\t')).filter(([w, c]) => w && !/[ -]/.test(w) && Number(c) >= 250 && !stopRaw.has(w.normalize('NFC').toLowerCase())).map(([w]) => fold(w)))]
+      .filter((x) => !other.has(x) && [...x].length >= 3 && !['kind', 'gluck', 'grund', 'ende', 'hauptmann'].includes(x)).sort();
+    check('GND_WORT (neu in 3.5.0): 64 Schlüssel, genau nach der Regel', soll.length === 64 && soll.join('|') === n, `${soll.length} / ${n.split('|').length}`); continue;
+  }
   if (!PLUS[k]) { check(`${k} Zeichen für Zeichen wie 2.13.1`, a !== undefined && a === n); continue; }
   const now = new Set((n || '').split('|')); const was = (a || '').split('|');
   check(`${k} wie 2.13.1, dazu ${PLUS[k]} Schlüssel (2.15.0)`, was.every((x) => now.has(x)) && now.size === was.length + PLUS[k], `${was.length} → ${now.size}`);

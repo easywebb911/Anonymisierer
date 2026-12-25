@@ -54,6 +54,7 @@ const OLD = {
   '3.1.0': ['11d36047fde91791f4d40f1f88298bd7e75ee2db', '526bbe625730100d'],
   '3.2.0': ['c6c62bebe9088e86f18eb45d79a1599985b306da', 'c84f604fd25a1580'],
   '3.3.0': ['44b2e00e25f484f3f394feea2ee3acbc31309df0', '6e7218b48180cebb'],
+  '3.4.0': ['37991fcc98fd9957eda61b10bcbc979bd922ac39', '6e1414bc9c5760c0'],
 };
 const SRC_234 = '479aa0af98ff3d82723c6cc7e9715a4cafa5f349'; // src/ von Version 2.3.4 (wortliste-test)
 const SRC_2121 = '5d09ff718cbd756408c08728d45984fffaa5af17'; // src/ von Version 2.12.1 (korpus2, schwaecher)
@@ -66,6 +67,7 @@ const SRC_2152 = '000419a39e80ee6bfd68b0281ad42e79afb50dd9'; // src/ von Version
 const SRC_300 = '607434c21d922e3c9b886bbcca6e69f1ac35ad4a'; // src/ von Version 3.0.0 (nachname)
 const SRC_310 = '11d36047fde91791f4d40f1f88298bd7e75ee2db'; // src/ von Version 3.1.0 (mitersetzt)
 const SRC_330 = '44b2e00e25f484f3f394feea2ee3acbc31309df0'; // src/ von Version 3.3.0 (richtung)
+const SRC_340 = '37991fcc98fd9957eda61b10bcbc979bd922ac39'; // src/ von Version 3.4.0 (wortnamen)
 const alt = (v) => path.join(ALT, `index-${v}.html`);
 
 // Testläufe: Name, Skript, Argumente
@@ -83,6 +85,7 @@ const TESTS = [
   ['mitersetzt', 'mitersetzt-test.mjs', [path.join(ALT, 'src-3.1.0', 'src'), alt('3.1.0')]], // Version 3.2.0: Anzeige „mit ersetzte Wörter“
   ['oberflaeche', 'oberflaeche-test.mjs', [alt('3.2.0')]], // Version 3.3.0: Prüfen passt in das Fenster, Rückbau, Texte
   ['richtung', 'richtung-test.mjs', [path.join(ALT, 'src-3.3.0', 'src'), alt('3.3.0')]], // Version 3.4.0: sichere Richtung, nur dazu
+  ['wortnamen', 'wortnamen-test.mjs', [path.join(ALT, 'src-3.4.0', 'src'), alt('3.4.0')]], // Version 3.5.0: Nachnamen, die auch Wörter sind
   ['vorversion', 'vorversion-test.mjs', [path.join(ALT, 'src-2.14.0', 'src')]], // seit 2.15.0: nichts schwächer als 2.14.0
   ['schwaecher', 'schwaecher-test.mjs', [path.join(ALT, 'src-2.12.1', 'src')]], // Version 2.13.0: nichts schwächer als 2.12.1
   ['wortliste', 'wortliste-test.mjs', [path.join(ALT, 'src-2.3.4', 'src')]],
@@ -102,7 +105,7 @@ const TESTS = [
   ['pfade', 'pfade-test.mjs', [alt('2.4.0')]],
   ['bedienung', 'bedienung-test.mjs', [alt('2.4.1')]],
   ['anzeige', 'anzeige-test.mjs', []],
-  ['regression', 'regression.mjs', [alt('3.3.0')]], // Version 3.4.0: Regression gegen main (3.3.0)
+  ['regression', 'regression.mjs', [alt('3.4.0')]], // Version 3.5.0: Regression gegen main (3.4.0)
   ['bildrauschen', 'bildrauschen-test.mjs', [alt('2.11.1')]], // Version 2.11.2: Häkchen und Bilder, Zufallstreffer in Bilddaten
   ['traeger', 'traeger-test.mjs', [alt('2.7.0')]],
   ['massstab', 'massstab-test.mjs', [alt('2.7.0'), alt('2.8.0')]],
@@ -113,7 +116,7 @@ const TESTS = [
   ['spaltenwahl', 'spaltenwahl-test.mjs', [alt('2.10.0')]], // Version 2.10.0/2.11.0: Spalten behandeln (Gegenprobe gegen main 2.10.0)
 ];
 // Längste zuerst (aus der Messung), damit die Gesamtzeit nicht vom Letzten abhängt
-const ORDER = ['richtung', 'nachbarn', 'massstab', 'bedienung', 'spaltenwahl', 'nummern', 'bildrauschen', 'restwoerter', 'gross', 'run-tests', 'klicks', 'anzeige', 'regression', 'einrichtung', 'pfade', 'traeger', 'roundtrip', 'kollision', 'platzhalter', 'kennung', 'ui-flow', 'bilder', 'schrift', 'endungen', 'meta-proof', 'spalten', 'wortliste', 'schwaecher', 'einstufung', 'neu', 'nachname', 'mitersetzt', 'stellen', 'doppel', 'vorversion', 'korpus5', 'korpus4', 'korpus3', 'korpus2', 'korpus'];
+const ORDER = ['richtung', 'wortnamen', 'nachbarn', 'massstab', 'bedienung', 'spaltenwahl', 'nummern', 'bildrauschen', 'restwoerter', 'gross', 'run-tests', 'klicks', 'anzeige', 'regression', 'einrichtung', 'pfade', 'traeger', 'roundtrip', 'kollision', 'platzhalter', 'kennung', 'ui-flow', 'bilder', 'schrift', 'endungen', 'meta-proof', 'spalten', 'wortliste', 'schwaecher', 'einstufung', 'neu', 'nachname', 'mitersetzt', 'stellen', 'doppel', 'vorversion', 'korpus5', 'korpus4', 'korpus3', 'korpus2', 'korpus'];
 
 const sha = (p) => crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex');
 function prepareOld() {
@@ -123,7 +126,7 @@ function prepareOld() {
     if (!fs.existsSync(f) || !sha(f).startsWith(pre)) fs.writeFileSync(f, execFileSync('git', ['show', `${commit}:index.html`], { cwd: root, maxBuffer: 64 << 20 }));
     if (!sha(f).startsWith(pre)) throw new Error(`Alte Version ${v}: Prüfsumme passt nicht`);
   }
-  for (const [v, commit] of [['2.3.4', SRC_234], ['2.12.1', SRC_2121], ['2.13.0', SRC_2130], ['2.13.1', SRC_2131], ['2.14.0', SRC_2140], ['2.15.0', SRC_2150], ['2.15.1', SRC_2151], ['2.15.2', SRC_2152], ['3.0.0', SRC_300], ['3.1.0', SRC_310], ['3.3.0', SRC_330]]) {
+  for (const [v, commit] of [['2.3.4', SRC_234], ['2.12.1', SRC_2121], ['2.13.0', SRC_2130], ['2.13.1', SRC_2131], ['2.14.0', SRC_2140], ['2.15.0', SRC_2150], ['2.15.1', SRC_2151], ['2.15.2', SRC_2152], ['3.0.0', SRC_300], ['3.1.0', SRC_310], ['3.3.0', SRC_330], ['3.4.0', SRC_340]]) {
     const s = path.join(ALT, 'src-' + v);
     if (fs.existsSync(path.join(s, 'src', 'core', 'detect.js'))) continue;
     fs.mkdirSync(s, { recursive: true });

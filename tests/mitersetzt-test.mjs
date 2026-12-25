@@ -47,7 +47,7 @@ docs.push(['alltag', unitsOf(ALLTAG)], ['alltag-vornamen', unitsOf(ALLTAG_VORNAM
 out.push('## Erkennung wie 3.1.0', '');
 // Version 3.4.0: detect.js bekam drei Zusatz-Schritte am Ende (tests/richtung-test.mjs prüft sie und „nur dazu“); ohne sie muss
 // die Erkennung auf allen Texten dieselbe sein wie 3.1.0 (unten)
-const OHNE = { ohne340: ['familie', 'zeile', 'geburt'] };
+const OHNE = { ohne340: ['familie', 'zeile', 'geburt', 'woerter'] }; // 'woerter': Version 3.5.0 (tests/wortnamen-test.mjs)
 for (const f of ['fold.js', 'patterns.js', 'restore.js', 'restwoerter.js', 'reversible.js']) check(`src/core/${f} byte-gleich mit 3.1.0`, fs.readFileSync(path.join(SRC, 'core', f)).equals(fs.readFileSync(path.join(OLD, 'core', f))));
 for (const k of Object.keys(alt.names)) check(`Liste ${k} unverändert`, alt.names[k] === neu.names[k]);
 for (const on of [true, false]) for (const mode of ['person', 'reversible']) {

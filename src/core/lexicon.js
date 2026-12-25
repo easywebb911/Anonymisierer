@@ -1,5 +1,5 @@
 // Nachschlagen in den eingebetteten Namenslisten.
-import { FIRST, LAST, AMBIGUOUS, STOP, STOP_RAW, GND_FIRST, GND_LAST, GND_ASK, GND_HERKUNFT, GND_ASK_FIRST, GND_AFTER, NORMAL } from '../generated/names.js';
+import { FIRST, LAST, AMBIGUOUS, STOP, STOP_RAW, GND_FIRST, GND_LAST, GND_ASK, GND_HERKUNFT, GND_ASK_FIRST, GND_AFTER, GND_WORT, NORMAL } from '../generated/names.js';
 import { fold } from './fold.js';
 
 const F = new Set(FIRST.split('|'));
@@ -14,6 +14,8 @@ const GAF = new Set(GND_ASK_FIRST.split('|').filter(Boolean));
 // Version 3.1.0: Vornamen der Zusatzliste; Nachnamen, die auch ein gewöhnliches Wort sind (nur hinter einem Vornamen gefragt)
 const GF = new Set(GND_FIRST.split('|').filter(Boolean));
 const GN = new Set(GND_AFTER.split('|').filter(Boolean));
+// Version 3.5.0: weitere Nachnamen, die auch ein gewöhnliches Wort sind („Katz“), nur hinter einem Vornamen gefragt
+const GW = new Set(GND_WORT.split('|').filter(Boolean));
 // Version 3.2.0: feste Liste sicher normaler Wörter (nur für die Anzeige „mit ersetzte Wörter“, mitersetzt.js; keine Erkennungs-Regel)
 const NW = new Set(NORMAL.split('|'));
 const A = new Set(AMBIGUOUS.split('|'));
@@ -87,6 +89,7 @@ export function isGndAskFirst(key) { return GAF.has(key); }
 export function isAnyFirst(key) { return F.has(key) || GF.has(key); }
 export function isNormalWord(key) { return NW.has(key); }
 export function inGndAfter(key) { return GN.has(key); }
+export function inGndWort(key) { return GW.has(key); }
 export function isAmbiguous(key) { return A.has(key); }
 export function isStop(key) { return S.has(key); }
 export function isShaped(key) { return key.length >= 5 && SHAPE.test(key); }

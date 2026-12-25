@@ -65,11 +65,11 @@ for (const on of [true, false]) {
   bank['w' + on] = weaker;
 }
 out.push('', `Still bleiben jetzt: ${bank.jetzttrue.list}`, '');
-const STILL = 'Ende, Freitag, Freund, Glück, Grund, Herr, Just, Kind, Küster, Ring, Schön, Sonntag';
+const STILL = 'Ende, Glück, Grund, Herr, Just, Kind, Küster, Ring, Schön';
 check('131 Wörter, 524 Fälle', words.length === 131);
 const num = (b) => [b.ersetzt, b.sammelfrage, b.gefragt, b.still].join('/');
-check('an: 3.0.0 ersetzt 4, Sammelfrage 192, still 328; jetzt 4, 475, still 45', num(bank['3.0.0true']) === '4/192/0/328' && num(bank.jetzttrue) === '4/475/0/45', num(bank.jetzttrue));
-check('aus: 3.0.0 ersetzt 3, Sammelfrage 192, eigene Frage 1, still 328; jetzt 3, 475, 1, still 45', num(bank['3.0.0false']) === '3/192/1/328' && num(bank.jetztfalse) === '3/475/1/45', num(bank.jetztfalse));
+check('an: 3.0.0 ersetzt 4, Sammelfrage 192, still 328; jetzt 4, 487, still 33 (seit 3.5.0 auch Sonntag, Freitag, Freund)', num(bank['3.0.0true']) === '4/192/0/328' && num(bank.jetzttrue) === '4/487/0/33', num(bank.jetzttrue));
+check('aus: 3.0.0 ersetzt 3, Sammelfrage 192, eigene Frage 1, still 328; jetzt 3, 487, 1, still 33 (seit 3.5.0 auch Sonntag, Freitag, Freund)', num(bank['3.0.0false']) === '3/192/1/328' && num(bank.jetztfalse) === '3/487/1/33', num(bank.jetztfalse));
 for (const on of [true, false]) {
   check(`still bleiben nur Kalenderwort, Titel, Stoppwort oder Ausgenommenes (${sw(on)})`, [...new Set(bank['jetzt' + on].list.split(', '))].sort().join(', ') === STILL.split(', ').sort().join(', '), bank['jetzt' + on].list);
   check(`nichts, was 3.0.0 ersetzt oder fragt, ist anders (${sw(on)})`, !bank['w' + on].length, bank['w' + on].slice(0, 5).join('; '));
@@ -116,7 +116,7 @@ for (const on of [true, false]) for (const [t, askW, opt = {}] of CASES) {
       if (!n.rest.some((w) => w.word === 'Sturm')) no.push(k); else if (k.split('-').every((x) => neu.lex.isAnyFirst(x))) part++;
       if (JSON.stringify(a.r.hits) !== JSON.stringify(n.r.hits)) other.push(k);
     }
-    check(`504 Doppelvornamen der Listen (${sw(on)}): bei 501 kommt die Frage nach „Sturm“ (471, wenn nur jeder Teil zählte), Ersetzungen wie 3.0.0`, list.length === 504 && part === 471 && no.join() === "abu-'l-fadl,abu-'l-hasan,abu-'l-qasim" && !other.length, `${list.length}, ${part}, ohne Frage: ${no.join()}, anders: ${other.join()}`);
+    check(`504 Doppelvornamen der Listen (${sw(on)}): bei allen kommt die Frage nach „Sturm“ (471, wenn nur jeder Teil zählte), Ersetzungen wie 3.0.0`, list.length === 504 && part === 471 && !no.length && !other.length, `${list.length}, ${part}, ohne Frage: ${no.join()}, anders: ${other.join()}`);
   }
 }
 

@@ -90,7 +90,7 @@ for (const on of [true, false]) for (const mode of ['person', 'name', 'reversibl
   check(`${docs.length} Texte, ohne und mit Ausnahmen (${n} Vergleiche): alles, was 3.3.0 ersetzt oder fragt, bleibt (${mode}, ${sw(on)})`, !bad.length, bad.slice(0, 5).join('; '));
 }
 for (const on of [true, false]) {
-  const bad = docs.filter(([, u]) => JSON.stringify(run(alt, u, on).r.hits) !== JSON.stringify(run(neu, u, on, { ohne: POINTS }).r.hits)).map(([n]) => n);
+  const bad = docs.filter(([, u]) => JSON.stringify(run(alt, u, on).r.hits) !== JSON.stringify(run(neu, u, on, { ohne: [...POINTS, 'woerter'] }).r.hits)).map(([n]) => n);
   { // „Mai“ und „Jan“ unter „Eigene Namen“
     const m = (v, u) => { const st = v.d.defaultState(); st.settings.unsureOn = on; st.manualTerms = ['Mai', 'Jan']; const r = v.d.analyze(u, st); return { r, rest: v.rw.restWords(u, r, [], known) }; };
     const l = docs.map(([n, u]) => [n, lost(m(alt, u), m(neu, u))]).filter((x) => x[1].length); check(`mit „Mai“ und „Jan“ als eigenen Namen bleibt alles (${sw(on)})`, !l.length, l.slice(0, 5).join('; '));
@@ -150,7 +150,7 @@ const SETS = [['2 Alltagstexte', EVERY.map(([, t]) => txt(t))], ['2 Alltagstexte
 for (const [sn, list] of SETS) for (const p of POINTS) for (const on of [true, false]) {
   let r = 0; const q = [];
   for (const u of list) {
-    const a = run(neu, u, on, { ohne: POINTS }); const b = run(neu, u, on, { ohne: POINTS.filter((x) => x !== p) });
+    const a = run(neu, u, on, { ohne: [...POINTS, 'woerter'] }); const b = run(neu, u, on, { ohne: [...POINTS.filter((x) => x !== p), 'woerter'] });
     const had = new Set(a.r.hits.map((h) => `${h.s}:${h.e}:${h.on}`)); const w0 = new Set(a.rest.map((w) => w.key));
     for (const h of b.r.hits) if (!had.has(`${h.s}:${h.e}:${h.on}`)) { if (h.on) r++; else q.push(b.r.fullText.slice(h.s, h.e)); }
     for (const w of b.rest) if (!w0.has(w.key)) q.push(w.word);
