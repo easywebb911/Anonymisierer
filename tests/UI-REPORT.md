@@ -8,15 +8,15 @@ Chromium headless, Start per file://. Alle Namen in den Testdateien sind erfunde
 - OK: … mit Antwort und Datei aktiv
 - OK: Alle 12 Fragen mit Taste J beantwortet – Keine Frage offen
 - OK: „2 Datei speichern“ ist vor dem Schlüssel gesperrt
-- OK: Datei gespeichert – Gespeichert: anonymisiert_K5N2.docx – Schlusscheck ohne Fund.
+- OK: Datei gespeichert – Gespeichert: anonymisiert_5972.docx – Schlusscheck ohne Fund.
 - Details nach dem Speichern:  ·  ·  ·  ·  · ; offene Punkte: 1
 - OK: In jedem Schritt genau ein Bildschirm und genau ein Hauptknopf – Start: Bildschirm start, Hauptknopf „Dokument anonymisieren
-        Namen durch Platzhalter ersetzen, bevor die Datei an eine KI geht.“ → Datei (leer): Bildschirm a1, Hauptknopf „Weiter zum Prüfen“ → Datei (geladen): Bildschirm a1, Hauptknopf „Weiter zum Prüfen“ → Prüfen: Bildschirm a2, Hauptknopf „Weiter zum Speichern“ → Speichern (vor dem Schlüssel): Bildschirm a3, Hauptknopf „1 Schlüssel speichern“ → Speichern (nach dem Schlüssel): Bildschirm a3, Hauptknopf „2 Datei speichern“ → Gespeichert: Bildschirm a3, Hauptknopf „Nächstes Dokument“
+        Namen durch Platzhalter ersetzen, bevor die Datei an eine KI geht.“ → Datei (leer): Bildschirm a1, Hauptknopf „Weiter zum Prüfen“ → Datei (geladen): Bildschirm a1, Hauptknopf „Weiter zum Prüfen“ → Prüfen: Bildschirm a2, Hauptknopf „Weiter zum Speichern“ → Speichern (vor dem Schlüssel): Bildschirm a3, Hauptknopf „1 Schlüsseldatei speichern“ → Speichern (nach dem Schlüssel): Bildschirm a3, Hauptknopf „2 Datei speichern“ → Gespeichert: Bildschirm a3, Hauptknopf „Nächstes Dokument“
 - OK: Keine JavaScript-Fehler
 
 ## Durchlauf 2: anonymisieren, einfach (protokoll.txt)
 - OK: Kein Schlüssel-Knopf im Modus „Person A“
-- OK: Datei gespeichert (nach „bewusst stehen lassen“ der bekannten Restfunde) – Gespeichert: anonymisiert_text.txt – mit bestätigten Restfunden.
+- OK: Datei gespeichert (nach „bewusst stehen lassen“ der bekannten Restfunde) – Gespeichert: anonymisiert_text.txt – mit bestätigten Stellen.
 - OK: „Hinweis für die KI kopieren“ kopiert den Satz passend zum Modus – Der Text enthält Platzhalter wie „Person A“, „Einrichtung A“, „[E-MAIL]“, „[WEBADRESSE]“ und „[KONTO]“ anstelle echter Namen, Einrichtungen, Kontaktdaten, Webadressen und Konten. Diese Platzhalter bitte unverändert lassen. Zeige mir nur die Fehler, schreibe den Text nicht neu. Wenn du im Text noch echte Namen von Personen oder Einrichtungen, Adressen oder Kontaktdaten siehst, die nicht durch Platzhalter ersetzt sind, nenne sie mir zuerst.
 - OK: In jedem Schritt genau ein Bildschirm und genau ein Hauptknopf – Start: Bildschirm start, Hauptknopf „Dokument anonymisieren
         Namen durch Platzhalter ersetzen, bevor die Datei an eine KI geht.“ → Datei: Bildschirm a1, Hauptknopf „Weiter zum Prüfen“ → Prüfen: Bildschirm a2, Hauptknopf „Weiter zum Speichern“ → Speichern: Bildschirm a3, Hauptknopf „Datei speichern“ → Gespeichert: Bildschirm a3, Hauptknopf „Nächstes Dokument“
@@ -43,7 +43,7 @@ Chromium headless, Start per file://. Alle Namen in den Testdateien sind erfunde
 - OK: Nach einer Änderung der Treffer fällt das Häkchen zurück
 - OK: … und Speichern ist wieder blockiert – Speichern blockiert – bitte zuerst die Punkte oben ansehen und „Ich habe alle Punkte gesehen und speichere so.“ abhaken.
 - OK: Mit Häkchen wird gespeichert – Gespeichert: anonymisiert_dokument.docx – Schlusscheck ohne Fund.
-- OK: Fehlende Schlüsseldatei blockiert auch „Als .docx speichern“ – Bitte zuerst „1 Schlüssel speichern“. Ohne Schlüsseldatei ist kein Rückbau möglich.
+- OK: Fehlende Schlüsseldatei blockiert auch „Als .docx speichern“ – Bitte zuerst „1 Schlüsseldatei speichern“. Ohne Schlüsseldatei ist kein Rückbau möglich.
 - OK: „2 Datei speichern“ gesperrt, solange der Schlüssel fehlt
 - OK: Nach dem Schlüssel ist „2 Datei speichern“ frei
 - OK: Nach einer Änderung der Treffer ist der Schlüssel veraltet: „2 Datei speichern“ wieder gesperrt

@@ -116,7 +116,7 @@ Für jedes Testdokument (tests/fixtures, tests/fixtures-pfade, tests/fixtures-be
 - OK: … nach dem Öffnen wählbar
 - OK: Nach einer Änderung (Antwort) fällt das Häkchen zurück
 - OK: … und es wird nicht gespeichert – Schlusscheck: 2 Klarname(n) noch im Ergebnis. Speichern blockiert – bitte die Punkte oben ansehen und „Ich habe alle Punkte gesehen und speichere so.“ abhaken.
-- OK: Mit Häkchen wird gespeichert – Gespeichert: anonymisiert_dokument.docx – mit bestätigten Restfunden.
+- OK: Mit Häkchen wird gespeichert – Gespeichert: anonymisiert_dokument.docx – mit bestätigten Stellen.
 - OK: Stand der Liste auf dem Datei-Bildschirm stimmt – Eigene Namen: keine → Eigene Namen: 1 Einrichtung, 1 Person
 - OK: Hinweis beim Hinzufügen: „Diese Liste gilt nur, bis du die Seite schließt oder neu lädst.“ mit Knopf zum Speichern – Diese Liste gilt nur, bis du die Seite schließt oder neu lädst. Dauerhaft in diesem Browser speichern
 - OK: Nach dem Neuladen ohne Speichern: „Eigene Namen: keine“ – Eigene Namen: keine

@@ -10,7 +10,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import pako from 'pako';
 import { testDocs } from './testtexte.mjs';
-import { startAnon, loadIn, goTo, waitCheck, exportWithAck, saveKey, rbConfirm, ackPoints } from './ui-helpers.mjs';
+import { startAnon, loadIn, goTo, waitCheck, exportWithAck, saveKey, rbConfirm, ackPoints, rbNext } from './ui-helpers.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const [OLD, OLD_HTML] = process.argv.slice(2);
@@ -261,7 +261,7 @@ for (const on of [true, false]) {
       await r.page.waitForFunction(() => document.querySelector('#rb-key-status').textContent);
       await r.page.click('#rb-btn-check');
       await rbConfirm(r.page, true);
-      await r.page.click('#r2-next');
+      await rbNext(r.page);
       const dlP = r.page.waitForEvent('download');
       await r.page.click('#rb-btn-save');
       const f = path.join(outDir, `z-${sw(on)}-${v}.txt`); await (await dlP).saveAs(f);

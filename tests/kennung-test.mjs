@@ -10,7 +10,7 @@ import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import JSZip from 'jszip';
-import { startAnon, loadIn, goTo, ackAll, exportWithAck, saveKey } from './ui-helpers.mjs';
+import { startAnon, loadIn, goTo, ackAll, exportWithAck, saveKey, rbNext } from './ui-helpers.mjs';
 
 const { chromium } = createRequire('/opt/node22/lib/node_modules/')('playwright');
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -101,7 +101,7 @@ async function restore(file, key, { ack = false, save = false, name } = {}) {
   }
   if (save && (await page.$eval('#r2-next', (b) => b.disabled)) && await page.$('#rb-ack')) await page.check('#rb-ack');
   if (save && !(await page.$eval('#r2-next', (b) => b.disabled))) {
-    await page.click('#r2-next');
+    await rbNext(page);
     const dlP = page.waitForEvent('download');
     await page.click('#rb-btn-save');
     const dl = await dlP;

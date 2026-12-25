@@ -438,3 +438,46 @@ label.check.ackrow { padding: .5rem .85rem; }
 .batchsep { padding: .5rem .2rem .2rem; font-size: 12.5px; font-weight: 600; color: var(--muted); border-top: 1px solid var(--line); }
 .batchnote { display: block; padding: .15rem .6rem 0; color: var(--muted); }
 .batchown { font-weight: 600; }
+
+/* Version 3.3.0: „Prüfen“ passt bei 1366×768 in das Fenster. Überschrift und Erklärzeile in einer Zeile, breitere Fragekarte, die Karte
+   ist höchstens so hoch wie der sichtbare Bereich (die Namensliste füllt sie), „Weiter zum Speichern“ bleibt unten stehen.
+   Niedrige Fenster (bis 560 px) und schmale (bis 900 px) wie in 3.2.0: dort rollt die rechte Spalte bzw. die Seite. */
+.a2head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 1rem; margin-bottom: .6rem; }
+.a2head h1 { font-size: 24px; margin: 0; }
+.a2head .lead { margin: 0; }
+@media (min-width: 901px) and (min-height: 561px) {
+  .cols { grid-template-columns: minmax(0, 1fr) clamp(320px, 34vw, 400px); }
+  #scr-a2 .navbar { position: sticky; bottom: 0; z-index: 15; margin: .6rem -.6rem 0; padding: .4rem .6rem; border-radius: 18px 18px 0 0; background: #F3F3F6; box-shadow: 0 -1px 0 rgba(0, 0, 0, .08), 0 -6px 18px rgba(0, 0, 0, .06); }
+  html:has(#scr-a2:not([hidden])) { scroll-padding: 80px 0 76px; }
+  .side { max-height: calc(100vh - 5rem - 62px); padding-bottom: 4px; }
+  .qcard { max-height: max(15rem, calc(100vh - 250px)); overflow: auto; padding: .8rem 1.1rem .7rem; }
+  .side:has(#colline:not([hidden])) .qcard { max-height: max(15rem, calc(100vh - 294px)); }
+  /* Namensliste: die Liste rollt, Frage und Knopf bleiben stehen */
+  .qcard:has(.batchlist) { display: flex; flex-direction: column; }
+  .qcard:has(.batchlist) > * { flex: none; }
+  .qcard > button.textlink { align-self: flex-start; }
+  .qcard:has(.batchlist) > .batchlist { flex: 0 1 auto; min-height: 8rem; max-height: none; margin: .2rem 0 .4rem; }
+  .qcard:has(.batchlist) .qask, .qcard:has(.batchlist) .hint { margin: .1rem 0; }
+  /* der Hinweis behält seinen Platz: sonst verrutscht die Liste unter der Maus, sobald ihr Ende zu sehen war */
+  .qcard:has(.batchlist) #batch-more[hidden] { display: block !important; visibility: hidden; }
+  .qcard:has(.batchlist) .qkeys { margin: .25rem 0 0; }
+  .qcard .batchctx { padding: .2rem .55rem; line-height: 1.4; }
+  .batchrow { padding: .2rem .1rem; }
+  .batchpick { min-height: 28px; }
+  /* Spalten-Übersicht: nur die Karte rollt, nicht noch einmal die Liste darin; „So übernehmen“ steht wie bisher am Ende */
+  .qcard .collist { max-height: none; }
+  .mitbox { margin: .35rem 0 0; }
+  .mitline .textlink, .listline .textlink { min-height: 30px; padding: 0 .2rem; }
+  .listline { margin: .15rem 0 0; }
+}
+/* Lange Sammelfrage: erst ab 768 px Höhe steht der Knopf fest unter der Liste. Darunter muss man wie in 3.2.0 erst zu ihm rollen. */
+@media (min-width: 901px) and (min-height: 768px) {
+  .qcard:has(.restlist.scroll) { display: flex; flex-direction: column; }
+  .qcard:has(.restlist.scroll) > * { flex: none; }
+  .qcard:has(.restlist.scroll) > .restlist.scroll { flex: 0 1 auto; min-height: 8rem; max-height: none; margin: .2rem 0 .4rem; }
+}
+/* falsche Schlüsseldatei: rot und oben */
+.points > li.wrongkey { background: var(--keybg); box-shadow: inset 5px 0 0 var(--keyline); }
+.points > li.wrongkey:first-child { border-radius: 18px 18px 0 0; }
+.points > li.wrongkey:only-child { border-radius: 18px; }
+.keywarn { color: var(--keyfg); font-weight: 600; }

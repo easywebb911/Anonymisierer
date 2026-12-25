@@ -10,7 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
-import { startAnon, loadIn, goTo, answerShown, batchToEnd, columnsAsBefore, waitCheck, savePoints, saveKey, ackAll, exportWithAck, rbConfirm } from './ui-helpers.mjs';
+import { startAnon, loadIn, goTo, answerShown, batchToEnd, columnsAsBefore, waitCheck, savePoints, saveKey, ackAll, exportWithAck, rbConfirm, rbNext } from './ui-helpers.mjs';
 import { cached, flush, refNote, shaOf, fileSha } from './referenz.mjs';
 import { PERSONS, TRAPS } from './fixtures-src.mjs';
 
@@ -841,7 +841,7 @@ const cross = await parallel([['fixtures', 'protokoll.txt'], ['fixtures', 'proto
   await page.click('#rb-btn-check');
   const n = await page.evaluate(() => window.__anon.rb.plan.totalFound);
   await rbConfirm(page, true);
-  await page.click('#r2-next');
+  await rbNext(page);
   const dl = page.waitForEvent('download');
   await page.click('#rb-btn-save');
   const rp = path.join(outDir, `rb${i}-zurueck.${ext}`);

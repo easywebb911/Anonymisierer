@@ -8,7 +8,7 @@ import crypto from 'node:crypto';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import JSZip from 'jszip';
-import { startAnon, loadIn, ackAll, exportWithAck, saveKey, rbConfirm } from './ui-helpers.mjs';
+import { startAnon, loadIn, ackAll, exportWithAck, saveKey, rbConfirm, rbNext } from './ui-helpers.mjs';
 import { PEOPLE, lines, TEILE, SCHRIFT, schriftLines, GEGEN_WORDS, GEGEN_PERSONEN } from './make-gross.mjs';
 import { fold } from '../src/core/fold.js';
 
@@ -307,7 +307,7 @@ async function restoreUI(file, key) {
   await page.click('#rb-btn-check');
   const plan = await page.evaluate(() => ({ verdict: window.__anon.rb.plan.verdict, issues: window.__anon.rb.plan.issues.length }));
   await rbConfirm(page, true); // Version 2.5.0: alle Punkte mit EINEM Häkchen
-  await page.click('#r2-next');
+  await rbNext(page);
   if (await page.$('#rb-left-ack')) await page.check('#rb-left-ack').catch(() => {});
   const dlP = page.waitForEvent('download');
   await page.click('#rb-btn-save');

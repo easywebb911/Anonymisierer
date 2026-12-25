@@ -11,7 +11,7 @@ Es ist **eine einzige Datei: `index.html`**. Sie läuft komplett im Browser und 
 
 ## Bedienung in einfacher Sprache (seit Version 2.5: kompakt)
 
-Das Tool zeigt immer **nur einen Bildschirm**. Oben steht, in welchem Schritt du bist (Haken = erledigt), rechts „Offline“. Unten links ist **„← Zurück“** (nichts geht dabei verloren), unten rechts der **eine Hauptknopf** für den nächsten Schritt. Start, Datei und Speichern passen bei 1366×768 ohne Scrollen auf den Bildschirm (Speichern bis fünf offene Punkte).
+Das Tool zeigt immer **nur einen Bildschirm**. Oben steht, in welchem Schritt du bist (Haken = erledigt), rechts „Offline“. Unten links ist **„← Zurück“** (nichts geht dabei verloren), unten rechts der **eine Hauptknopf** für den nächsten Schritt. Start, Datei und Speichern passen bei 1366×768 ohne Scrollen auf den Bildschirm (Speichern bis fünf offene Punkte). Im Schritt „Prüfen“ sind dort seit 3.3.0 die ganze Fragekarte und „Weiter zum Speichern“ immer im Bild.
 
 **Start: „Was möchtest du tun?“**
 - **Dokument anonymisieren:** Namen durch Platzhalter ersetzen, bevor die Datei an eine KI geht.
@@ -43,7 +43,7 @@ Das Tool zeigt immer **nur einen Bildschirm**. Oben steht, in welchem Schritt du
 - **Fragekarte** rechts („Frage 2 von 5“, Tasten **J** und **N**):
   - **Vorige und nächste Frage (seit 2.6.1):** Oben rechts in der Karte stehen **←** („Vorige Frage“, Taste Pfeil links) und **→** („Nächste Frage“, Taste Pfeil rechts, nur wenn die Frage schon beantwortet ist). So kannst du eine Antwort **nachträglich ändern**. Die Karte zeigt dann „Bisherige Antwort: Ja/Nein“. Das Ergebnis ist genau so, als hättest du gleich richtig geantwortet: Was die alte Antwort verändert hat, wird zurückgenommen (von Hand umgeschaltete Stellen bleiben, wie du sie gestellt hast), und Fragen, die es mit der neuen Antwort nicht mehr gibt, verlieren ihre Antwort. Dieselbe Antwort noch einmal ändert nichts.
   - Nach einer Antwort kommt die erste noch offene Frage; gibt es keine, die nächste in der Reihenfolge, am Ende „Alle Fragen beantwortet“ (auch dort mit ←).
-  - **Einstellung geändert** (auf „Datei“, z. B. „Unsichere Treffer standardmäßig ersetzen“ oder ein Kontakt-Schalter): Alle Antworten und Umschaltungen werden verworfen, der Stand ist wie frisch berechnet. Die Listen bleiben. Die Karte sagt einmal: „Du hast eine Einstellung geändert. Die Fragen sind wieder offen.“
+  - **Einstellung geändert** (auf „Datei“, z. B. „Unsichere Stellen standardmäßig ersetzen“ oder ein Kontakt-Schalter): Alle Antworten und Umschaltungen werden verworfen, der Stand ist wie frisch berechnet. Die Listen bleiben. Die Karte sagt einmal: „Du hast eine Einstellung geändert. Die Fragen sind wieder offen.“
   - **Liste geändert** („Eigene Namen“, Einrichtungen, Ausnahmen): Antworten bleiben gültig. Entfernst du einen Namen, der durch „Ja“ bei einer Frage zu den Dateiangaben in die Liste kam, gilt diese Antwort als „Nein“. Fällt eine Frage durch die Änderung weg, wird ihre Antwort verworfen.
   - **Frage zum Wort**: „Ist „Winter“ ein Name?“ für unsichere Wörter ohne klaren Zusammenhang. **„Ja, Name“ schaltet nur die Stellen an, die nicht im Sachkontext stehen.** „Nein“ schaltet alle unsicheren Stellen des Worts aus.
   - **Namensliste (seit 2.14.0):** Gibt es drei oder mehr Fragen zu Wörtern und Stellen, stehen sie zusammen in einer Liste „Welche dieser Wörter sind Namen?“, je Zeile ein Haken und der Satz. Du hakst nur die Namen an („Alle n anhaken“ hilft, wenn fast alles Namen sind); alles andere bleibt stehen, und ein Klick auf einen Satz zeigt die Stelle im Text. Zeilen direkt nach „der“, „die“, „im“ … stehen weiter unten, weil dort fast nie ein Name gemeint ist, und kein Haken ist vorgewählt (Ausnahme: eigene Namen, siehe unten). „Übernehmen“ (Taste N) geht erst, wenn du das Ende der Liste gesehen hast, und wirkt genau wie „Ja, Name“ oder „Nein“ bei jeder einzelnen Frage. Entschiedene Zeilen bleiben unter „Schon entschieden“ änderbar.
@@ -68,7 +68,7 @@ Das Tool zeigt immer **nur einen Bildschirm**. Oben steht, in welchem Schritt du
   - Bilder („Ansehen“),
   - Hinweise zur Datei, die eine Entscheidung brauchen (z. B. eingebettete Objekte werden geleert: Der Inhalt fehlt in der Ausgabe und auch nach dem Rückbau; Pivot-Tabellen; Bildtypen ohne Bereinigung).
 - **EIN Häkchen**: „Ich habe alle Punkte gesehen und speichere so.“ Es ersetzt die früheren Einzel-Häkchen. Mit Bildern ist es erst wählbar, wenn du die Bilderliste geöffnet hast. Seit 2.11.2 steht dann direkt beim Häkchen „Sieh dir zuerst die Bilder an.“ mit dem Knopf **„Bilder ansehen“**; er öffnet die Bilderliste und zeigt sie an, danach ist das Häkchen wählbar. Es **fällt zurück**, sobald sich an Treffern, Antworten oder Punkten etwas ändert. Ohne offene Punkte gibt es kein Häkchen.
-- Eine Zeile mit den Dateinamen („… bleibt auf diesem PC“, „… geht an die KI“) und den Knöpfen **„1 Schlüssel speichern“**, **„2 Datei speichern“** (rückbaufähig; der zweite geht erst nach dem ersten) bzw. nur **„Datei speichern“**.
+- Eine Zeile mit den Dateinamen („… bleibt auf diesem PC“, „… geht an die KI“) und den Knöpfen **„1 Schlüsseldatei speichern“**, **„2 Datei speichern“** (rückbaufähig; der zweite geht erst nach dem ersten; die rote Warnung zur Schlüsseldatei steht seit 3.3.0 direkt daneben, ohne Browser-Dialog) bzw. nur **„Datei speichern“**.
 - „Lade die Datei danach direkt hoch, ohne sie vorher in Word bzw. Excel zu öffnen.“ mit **„Hinweis für die KI kopieren“**.
 - **„Details und andere Formate“** klappt auf: alles, was in Ordnung ist oder das Tool erledigt hat (versteckte Angaben, ausgeblendete Blätter, Wörter wie Platzhalter, Schlusscheck ohne Fund …), die anderen Speicherwege (Text kopieren, .txt, .docx) und die Zuordnungstabelle. Für alle Wege gelten dieselben Sperren.
 - Nach dem Speichern: **„Nächstes Dokument“** verwirft alles Geladene; Liste und Einstellungen bleiben.
@@ -77,7 +77,7 @@ Das Tool zeigt immer **nur einen Bildschirm**. Oben steht, in welchem Schritt du
 **Bilder werden nie verändert und nie entfernt.** Das Tool kann nicht lesen, was auf einem Bild steht. Deshalb zeigt es dir vor dem Speichern jedes Bild, damit du selbst nachsehen kannst.
 - **„Bilder ansehen“** öffnet auf derselben Seite eine Liste. Je Bild siehst du:
   - eine kleine Vorschau (mit „Größer anzeigen“, z. B. um einen Namen auf einem Scan zu lesen),
-  - den Fundort in einfacher Sprache: „im Text bei „…““, „Tabelle“, „Kopfzeile“, „Fußzeile“, in Excel der Blattname mit Zelle oder „Kopf-/Fußzeile“,
+  - die Stelle in einfacher Sprache: „im Text bei „…““, „Tabelle“, „Kopfzeile“, „Fußzeile“, in Excel der Blattname mit Zelle oder „Kopf-/Fußzeile“,
   - den Bildtyp (z. B. PNG, JPEG),
   - die Beschreibung des Bildes (Alt-Text und Titel), falls vorhanden.
 - Manche Bildtypen kann der Browser nicht zeigen (z. B. **EMF, WMF, TIFF**). Dann steht dort eine graue Kachel: „Kann hier nicht angezeigt werden. Bitte in Word (Excel) ansehen.“
@@ -142,10 +142,10 @@ Das Tool findet Schulnamen, Träger, Kitas, Vereine und Firmen **selbst**. Eine 
 - Eine gefundene Einrichtung verdeckt **nie eine Stelle, die das Tool sonst sicher als Person ersetzt** (Ausnahme: Name mit Bindestrich wie „Erika-Brandner-Schule“). Ist das so, wird die Person ersetzt. Steht die Person hinter dem Kopfwort („Verein Quarstedt“, wenn auch „Herr Anton Quarstedt“ im Text steht), endet die Einrichtung vor ihr; bleibt dann nur das Kopfwort, gibt es keine Einrichtung und **keinen** Warnpunkt (seit 2.8.1; „Verein“ bleibt stehen, der Name ist ersetzt). In den übrigen Fällen (Name in Anführungszeichen wie „Haus Marlene“, Name vor einer Rechtsform wie „Quarstedt GmbH“) steht die Einrichtung im Punkt „Hier könnte eine Einrichtung stehen“.
 - Steht eine **Person direkt hinter der Einrichtung, ohne Anrede** (seit 2.8.1), endet die Einrichtung vor der Person: Aus „Kita Sonnenblume Jana Wolters“ werden die Einrichtung „Kita Sonnenblume“ und die Person „Jana Wolters“. Bleibt vor der Person nur das Kopfwort, ist es kein Fund.
 - **„von / vom / von der“ vor einer Einrichtung** („Frau Okonkwo vom Gymnasium Kirchberg Tannhofen“): unverändert wie in 2.8.0. Die Person „Okonkwo vom Gymnasium“ wird ersetzt, der Name der Einrichtung dahinter bleibt Klartext. Eine Regel dafür war in 2.8.1 geplant, wurde aber nach der Prüfung wieder herausgenommen, weil sie in anderen Fällen Namen im Klartext ließ (eigener Auftrag). Echte Namen mit Zusatz bleiben ganz („Herr von Brandner“, „Frau von Horten“).
-- **Eine gefundene Einrichtung, die nicht ersetzt wird, gibt ihre Wörter frei**, gleich warum: „Nein“, Ausschalten in der Liste, Klick oder (seit 2.8.1) die Einstellung „Unsichere Treffer standardmäßig ersetzen“ aus. Das Tool sucht dort wieder nach Personen, mit eigenen Fragen, so wie ohne die Einrichtungs-Suche. Jeder Name, den Version 2.7 ersetzt hat, bleibt so ersetzt.
+- **Eine gefundene Einrichtung, die nicht ersetzt wird, gibt ihre Wörter frei**, gleich warum: „Nein“, Ausschalten in der Liste, Klick oder (seit 2.8.1) die Einstellung „Unsichere Stellen standardmäßig ersetzen“ aus. Das Tool sucht dort wieder nach Personen, mit eigenen Fragen, so wie ohne die Einrichtungs-Suche. Jeder Name, den Version 2.7 ersetzt hat, bleibt so ersetzt.
 - Wo eine gefundene Einrichtung endet, richtet sich **nur nach der Erkennung**, nicht nach Schaltern oder Antworten (seit 2.8.1): Schaltest du eine Person aus, wird die Einrichtung daneben dadurch nicht länger.
 
-**Neuer Punkt auf „Speichern“:** Wird eine gefundene Einrichtung nicht ersetzt und ist ihre Frage offen (z. B. weil „Unsichere Treffer standardmäßig ersetzen“ aus ist), steht dort „Eine Einrichtung steht noch im Text: …“ mit Fundort, „Im Text zeigen“ und „Ersetzen“. Nach „Nein“ oder bewusstem Ausschalten kommt kein Punkt.
+**Neuer Punkt auf „Speichern“:** Wird eine gefundene Einrichtung nicht ersetzt und ist ihre Frage offen (z. B. weil „Unsichere Stellen standardmäßig ersetzen“ aus ist), steht dort „Eine Einrichtung steht noch im Text: …“ mit Fundort, „Im Text zeigen“ und „Ersetzen“. Nach „Nein“ oder bewusstem Ausschalten kommt kein Punkt.
 
 ### Namensspalten in Tabellen (seit Version 2.6)
 In Excel, CSV und Word-Tabellen schaut das Tool auf die **Überschrift einer Spalte**. Steht dort ein Namenswort, gilt jede **reine Namenszelle** darunter als Name, auch wenn der Name in keiner Liste steht (z. B. „Brzęczek“ unter „Nachname“, „Dimitrios“ unter „Vorname“).
@@ -252,7 +252,7 @@ Bevor gespeichert wird, zeigt das Tool **eine kurze Liste** mit Wörtern, die **
 
 ### Mit ersetzte Wörter (seit Version 3.2.0, freiwillig)
 Steht ein gewöhnliches Wort direkt hinter einem Vornamen, ersetzt das Tool es mit („Jonas Zeugnis ist gut.“ → „Person A ist gut.“). Unter der Fragekarte steht dann eine Zeile: **„12 normale Wörter wurden mit ersetzt. Ansehen (freiwillig)“**. Sie ist keine Frage, zählt nirgends mit und sperrt das Speichern nicht. **Ohne Klick ist das Ergebnis Zeichen für Zeichen wie in 3.1.0**; die Erkennung ist unverändert.
-- Aufgeklappt steht jedes Wort mit **allen** Stellen da. **„Kein Name, stehen lassen“** wirkt genau wie ein Eintrag unter „Ausnahmen“: Das Wort bleibt im ganzen Dokument stehen. **Das gilt nur für diese Datei**: Es steht nicht in „Ausnahmen“, nicht in der Merkliste und gilt nicht für die nächste Datei. Die Buchstaben der Personen können sich verschieben (aus „Lena Geburtstag“ und „Lena“ wird eine Person). **„Doch ersetzen“** nimmt den Klick zurück.
+- Aufgeklappt steht jedes Wort mit **allen** Stellen da. Seit 3.3.0 steht je Stelle der **ganze Satz** da, in TXT und PDF auch über Zeilenwechsel; ist das Satzende unklar (nach Zahl oder Abkürzung), zeigt es lieber mehr. **„Kein Name, stehen lassen“** wirkt genau wie ein Eintrag unter „Ausnahmen“: Das Wort bleibt im ganzen Dokument stehen. **Das gilt nur für diese Datei**: Es steht nicht in „Ausnahmen“, nicht in der Merkliste und gilt nicht für die nächste Datei. Die Buchstaben der Personen können sich verschieben (aus „Lena Geburtstag“ und „Lena“ wird eine Person). **„Doch ersetzen“** nimmt den Klick zurück.
 - **Welche Wörter:** nur die feste Liste mit 13 722 Wörtern (`src/data/normale-woerter.txt`), und nur, wenn das Wort in einem Treffer hinter einem Vornamen steht. Wörter, die auch Namen sein können („Knopf“, „Hunger“), zeigt sie nicht; sie gehen weiter von Hand über „Ausnahmen“.
 - **Proberechnung:** Beim Aufklappen rechnet das Tool jedes Wort einmal mit und einmal ohne Ausnahme. Es bietet ein Wort nur an, wenn genau die gezeigten Stellen frei werden, keine Frage wegfällt und der Schlusscheck keinen Fund verliert. Sonst steht dort „Nicht angeboten, weil das Tool sich nicht sicher ist: …“. Beim Klick und nach jeder späteren Änderung rechnet es noch einmal; stimmt es nicht mehr, wird das Wort wieder ersetzt, mit Hinweis.
 - **Im Zweifel nicht angeboten** (das Wort erscheint gar nicht) wird ein Wort, das irgendwo im Dokument hinter Anrede, Titel, Rolle oder „Familie“ steht, auch mit Vornamen, Zeichen oder Zeilenwechsel dazwischen, sowie jede Stelle, vor der im selben Satz eine Rolle steht („die Mutter der Lena …“, „Lehrerin ist jetzt Lena …“; „Hrn. Tim …“, „Schüler/in …“, „Mutter – Anna …“, „Sie heißt …“), direkt hinter einem anderen großgeschriebenen Wort, das kein bekannter Name ist, in E-Mail- oder Webadressen, Einrichtungen, Namensspalten, in „Eigene Namen“ oder in den Dateiangaben. Steht es in Teilen der Datei, die man in der Prüfansicht nicht sieht (Titel, Link-Ziele, Blattnamen), wird es genannt, aber nicht angeboten.
@@ -270,7 +270,7 @@ Steht ein gewöhnliches Wort direkt hinter einem Vornamen, ersetzt das Tool es m
 
 ### Einstellungen (unter „Einstellungen und eigene Namen“)
 - Zusätzlich ersetzen (einzeln schaltbar, Standard: an): E-Mail, Telefon, IBAN (mit Prüfziffer), Adresse/PLZ, seit 2.7 **Webadressen und Konten**. Wie jede Einstellung verwirft ein Umschalten alle Antworten (Regel seit 2.6.1).
-- „Unsichere Treffer standardmäßig ersetzen“ (Standard: an). Ausnahme: Wörter wie „die Rose“, „im Winter“, „mit voller Kraft“ (Artikel oder Präposition davor) bleiben aus, sind aber markiert.
+- „Unsichere Stellen standardmäßig ersetzen“ (Standard: an). Ausnahme: Wörter wie „die Rose“, „im Winter“, „mit voller Kraft“ (Artikel oder Präposition davor) bleiben aus, sind aber markiert.
 - „[NAME]“ statt „Person A, Person B …“ (kein Rückbau möglich).
 
 ---
@@ -302,15 +302,15 @@ Steht ein gewöhnliches Wort direkt hinter einem Vornamen, ersetzt das Tool es m
 - Die Kennung ist **reiner Zufall**. Nichts aus dem Dokument geht ein (kein Text, kein Name, kein Dateiname, keine Uhrzeit). Aus der Kennung lässt sich also nichts über den Inhalt ableiten.
 - Beim Rückbau zur **Kennung**:
   - passt sie, steht „Kennung K7F3 passt“ unter „Details“;
-  - als offener Punkt (seit 2.5 mit dem einen Häkchen): „Diese Schlüsseldatei gehört zu einem anderen Dokument“ (rot), „Im Dokument steht keine Kennung“ (z. B. umbenannte Textdatei, eingefügter Text) und „Schlüssel ohne Kennung“ (Schlüssel von vor Version 2.1);
+  - als offener Punkt (seit 2.5 mit dem einen Häkchen): „Diese Schlüsseldatei gehört zu einem anderen Dokument“ (rot, seit 3.3.0 ganz oben), „Im Dokument steht keine Kennung“ (z. B. umbenannte Textdatei, eingefügter Text) und „Schlüsseldatei ohne Kennung“ (Schlüsseldatei von vor Version 2.1);
   - widersprechen sich Eigenschaft und Dateiname, gilt die Eigenschaft; der Widerspruch wird angezeigt.
 - **Grenzen:** Bei **eingefügtem Text** und bei **umbenannten .txt/.csv-Dateien** steht die Kennung nirgends im Dokument; dann kann das Tool einen Vertausch nicht erkennen und fragt nur nach. Alte Schlüssel (vor 2.1) haben keine Kennung. Die Kennung schützt vor Verwechslung, nicht vor Absicht.
 
 **Ablauf**
-1. Anonymisieren mit der Antwort **„Ja, ich baue sie später zurück“**. Im Schritt „Speichern“ erst **„1 Schlüssel speichern“**, dann **„2 Datei speichern“**. **Ohne die Schlüsseldatei ist kein Rückbau möglich.**
+1. Anonymisieren mit der Antwort **„Ja, ich baue sie später zurück“**. Im Schritt „Speichern“ erst **„1 Schlüsseldatei speichern“**, dann **„2 Datei speichern“**. **Ohne die Schlüsseldatei ist kein Rückbau möglich.**
 2. Die anonymisierte Datei bearbeiten oder prüfen lassen. Platzhalter dabei möglichst **unverändert** lassen („Hinweis für die KI kopieren“ hilft).
 3. Start → **„Dokument zurückbauen“**. Schritt **„Dateien“**: links die bearbeitete Datei (.txt, .docx, .xlsx, .csv oder eingefügter Text), rechts die Schlüsseldatei. Probleme (z. B. alte CSV-Zuordnung statt Schlüsseldatei) stehen direkt am Feld. „Weiter“ geht erst mit beiden Dateien.
-4. Schritt **„Rückbau prüfen“**: oben ein Satz („Alles passt.“ oder „Zwei Punkte bitte ansehen:“), darunter nur die Auffälligkeiten als Zeilen; die vollständige Tabelle steht hinter **„Details“**. Alle Punkte bestätigst du mit **einem** Häkchen („Ich habe alle Punkte gesehen und baue so zurück.“).
+4. Schritt **„Rückbau prüfen“**: Passt alles, geht es seit 3.3.0 ohne Klick zu „Speichern“, dort steht „Alles passt.“; mit „← Zurück“ kommst du zu den Einzelheiten. Gibt es auch nur einen Punkt, hält das Tool hier an: oben ein Satz („Zwei Punkte bitte ansehen:“), darunter nur die Auffälligkeiten als Zeilen; die vollständige Tabelle steht hinter **„Details“**. Alle Punkte bestätigst du mit **einem** Häkchen („Ich habe alle Punkte gesehen und baue so zurück.“).
    - Je Platzhalter steht, wie oft er erwartet und gefunden wurde.
    - Auffällige Stellen werden mit Fundstelle gezeigt: veränderte („nachname a“), gebeugte („des Nachnamens A“), getrennte (Zeilenumbruch) und unbekannte Platzhalter. Sie werden **nicht** geraten, sondern bleiben stehen.
    - **Platzhalter-Reste (seit 2.3.3):** Das Tool baut das Ergebnis probeweise zurück und sucht darin alles, was danach noch wie ein Platzhalter aussieht: „Vorname …“, „Nachname …“, „Name …“, „Initiale …“, „Person …“, „Einrichtung …“ mit Großbuchstaben, auch mit angehängten Buchstaben oder Ziffern („Einrichtung A2S“, „Nachname AS“, „Vorname B9“), und Platzhalter in eckigen Klammern („[E-MAIL-99]“, „[NAME]“). Jede Stelle steht als **rote Zeile** mit Fundstelle im Bericht. Weiter geht es erst, wenn du sie ausdrücklich bestätigst. Eine bloß abweichende Anzahl genügt dafür nicht mehr.
@@ -526,7 +526,7 @@ gescannte PDFs ohne Textebene („PDF enthält keinen Text, evtl. gescannt“), 
 
 - **Bedienung (seit Version 2.0):**
   - Es gibt kein dunkles Farbschema mehr; die Farben sind fest hell.
-  - Rückbaufähig wird mit zwei Klicks gespeichert („1 Schlüssel“, „2 Datei“), weil Browser zwei Downloads aus einem Klick blockieren oder nachfragen können.
+  - Rückbaufähig wird mit zwei Klicks gespeichert („1 Schlüsseldatei“, „2 Datei“), weil Browser zwei Downloads aus einem Klick blockieren oder nachfragen können.
 - **Anrede allein, danach ein Sachwort:** Steht nach einer allein stehenden Anrede ein einzelnes Wort, das kein Name ist (z. B. ein Fach „Mathematik“, ein Ort „Lübeck“, „Turnhalle“, in TXT eine Überschrift), wird es als Name ersetzt, und zwar **überall im Dokument**. Es ist immer „unsicher“ markiert. Bitte im Schritt „Prüfen“ prüfen und mit einem Klick abschalten (dann ist es überall wieder Klartext).
 - **Mitgenommenes Nachbarwort:** Steht ein übertragenes Wort direkt hinter einem unbekannten großgeschriebenen Wort (z. B. „Treffpunkt Turnhalle“), wird das Nachbarwort mit ersetzt, wie bei der bisherigen Übertragung von Namen. Auch das ist „unsicher“ markiert und geht mit dem Klick aus.
 - **Wort schon anderweitig als Name bekannt:** Ist dasselbe Wort im Dokument schon durch einen anderen sicheren Treffer bekannt (z. B. „Anna Hartung“), gilt für die weiteren Vorkommen die bisherige Übertragung dieses Namens („sicher“).
@@ -618,15 +618,17 @@ Die Datei muss in einem Browser geöffnet werden (z. B. über „Teilen → in S
 
 ## Version und Prüfsumme
 
-Version **3.2.0**, Stand 2026-12-24 (steht auch im Fußbereich des Tools).
+Version **3.3.0**, Stand 2026-12-24 (steht auch im Fußbereich des Tools).
 
 SHA-256 der `index.html` dieser Version:
 
 ```
-c84f604fd25a158007e390dc65746f37567447ef6cf9246545a18eb568435395
+6e7218b48180cebb7b03426d0040d6bedd781e55b2292e8bb1ce638424163165
 ```
 
 Seit 2.9.0 ist die Datei rund 8 MB groß (vorher 3,7 MB): Sie enthält die gepackte Wortliste für „Diese Wörter bleiben stehen“. Seit 2.12.0 kommt die eingebettete Schrift Inter dazu (rund 0,3 MB, zusammen 8,3 MB bzw. 8,75 Millionen Bytes), seit 2.13.0 die Zusatzliste Namen (rund 0,3 MB, zusammen 8,6 MB bzw. 9,05 Millionen Bytes).
+
+**Version 3.3.0 ändert nur die Oberfläche:** „Prüfen“ passt bei 1366×768 in das Fenster (breitere Fragekarte, mehr Zeilen in der Namensliste, „Weiter zum Speichern“ immer sichtbar), der Rückbau zeigt eine falsche Schlüsseldatei rot und oben und braucht ohne Punkte keinen Zwischenklick, und die Texte sagen überall „Schlüsseldatei“ und „Stelle“. Erkennung, Ausgabedateien, Schlüsseldatei und alle Sperren sind wie in 3.2.0.
 
 Seit 2.12.0 sieht das Tool anders aus (ruhiges Glas in Grau und Anthrazit, Schrift Inter). Nur das Aussehen ist neu: Texte, Abläufe, Erkennung, Platzhalter, Schlüsseldatei und Ausgabedateien sind wie in 2.11.2.
 
@@ -723,6 +725,7 @@ node tests/stellen-test.mjs <src-Ordner 2.15.1> <index.html-2.15.1>  # Sammelfra
 node tests/neu-test.mjs <src-Ordner 2.15.2> <index.html-2.15.2>  # Sammelfrage zeigt, welche Stelle neu ist: Hinweis, Marke, Klickziel, lange Liste, zufällige Klickfolgen (seit 3.0.0) → tests/NEU-REPORT.md
 node tests/nachname-test.mjs <src-Ordner 3.0.0> <index.html-3.0.0>  # Nachname hinter einem Vornamen: Prüfbank, Einzelfälle, Testtexte gegen 3.0.0, Oberfläche und Rückbau (seit 3.1.0) → tests/NACHNAME-REPORT.md
 node tests/mitersetzt-test.mjs <src-Ordner 3.1.0> <index.html-3.1.0>  # Mit ersetzte Wörter: Erkennung wie 3.1.0, Sperre (Anrede, Rolle …), Proberechnung nachgerechnet, Oberfläche und Rückbau (seit 3.2.0) → tests/MITERSETZT-REPORT.md
+node tests/oberflaeche-test.mjs <index.html-3.2.0>  # Oberfläche: Prüfen bei 1366×768, Rückbau, Texte, ganzer Satz; Ausgabe und Schlüsseldatei wie 3.2.0 (seit 3.3.0) → tests/OBERFLAECHE-REPORT.md
 node tests/vorversion-test.mjs <src-Ordner 2.14.0>  # nichts schwächer als 2.14.0, Länge der Sammelfrage, Rückbau (seit 2.13.2) → tests/VORVERSION-REPORT.md
 node tests/schwaecher-test.mjs <src-Ordner 2.12.1>  # nichts schwächer als die Vorversion, Einrichtungen und Fragen gleich → tests/SCHWAECHER-REPORT.md
 node tests/wortliste-test.mjs <src-Ordner 2.3.4>  # Wortliste „mehrdeutig“ und Wochentag vor Uhrzeit: Einzelprüfungen, Zusammenspiel → tests/WORTLISTE-REPORT.md

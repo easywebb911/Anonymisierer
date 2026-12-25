@@ -9,7 +9,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import JSZip from 'jszip';
 import { makeAll as makeAnzeige, FXA } from './make-anzeige.mjs';
-import { startAnon, loadIn, goTo, rbConfirm, columnsAsBefore, COLUMNS_AS_BEFORE_JS, answerShown } from './ui-helpers.mjs';
+import { startAnon, loadIn, goTo, rbConfirm, columnsAsBefore, COLUMNS_AS_BEFORE_JS, answerShown, rbNext } from './ui-helpers.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..');
@@ -526,7 +526,7 @@ for (const [file, kind, steps] of RB) {
   await r.page.click('#rb-btn-check', { timeout: 3000 }).catch(() => {});
   const plan = await r.page.evaluate(() => { const p = window.__anon.rb.plan; return p ? { total: p.totalFound, verdict: p.verdict } : null; });
   await rbConfirm(r.page, true);
-  await r.page.click('#r2-next', { timeout: 5000 }).catch(() => {});
+  await rbNext(r.page, { timeout: 5000 }).catch(() => {});
   const dl2 = r.page.waitForEvent('download', { timeout: 60000 });
   await r.page.click('#rb-btn-save');
   const outPath = path.join(outDir, `zurueck.${kind}`);

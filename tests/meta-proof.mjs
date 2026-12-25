@@ -12,7 +12,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import JSZip from 'jszip';
 import { META_PEOPLE } from './make-meta.mjs';
-import { startAnon, loadIn, goTo, ackAll, exportOnce, exportWithAck, saveKey, screenOf, answerShown } from './ui-helpers.mjs';
+import { startAnon, loadIn, goTo, ackAll, exportOnce, exportWithAck, saveKey, screenOf, answerShown, rbNext } from './ui-helpers.mjs';
 import { waitCheck } from './ui-helpers.mjs';
 
 const { chromium } = createRequire('/opt/node22/lib/node_modules/')('playwright');
@@ -239,7 +239,7 @@ log('## Rückbau bleibt ohne Bereinigung');
   await p2.page.waitForFunction(() => document.querySelector('#rb-key-status').textContent);
   await p2.page.click('#rb-btn-check');
   const res = await p2.page.evaluate(() => (window.__anon.rb.plan ? window.__anon.rb.plan.totalFound : -1));
-  await p2.page.click('#r2-next');
+  await rbNext(p2.page);
   const dl2P = p2.page.waitForEvent('download', { timeout: 60000 });
   await p2.page.click('#rb-btn-save');
   const dl2 = await dl2P;

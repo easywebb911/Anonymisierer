@@ -13,7 +13,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import JSZip from 'jszip';
 import { makeAll, FXT, NACHBARN_PERSONS, NACHBARN_ORGS, NACHBARN_TEIL4_OFFEN, NACHBARN_OFFEN_PERSONS } from './make-traeger.mjs';
-import { startAnon, loadIn, goTo, exportWithAck, saveKey, rbConfirm, ackPoints } from './ui-helpers.mjs';
+import { startAnon, loadIn, goTo, exportWithAck, saveKey, rbConfirm, ackPoints, rbNext } from './ui-helpers.mjs';
 import { cached, fileSha, flush, refNote } from './referenz.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -454,7 +454,7 @@ async function restore(file, key) {
   await rbConfirm(page, true);
   let bytes = null;
   if (!(await page.$eval('#r2-next', (b) => b.disabled))) {
-    await page.click('#r2-next');
+    await rbNext(page);
     if (await page.$('#rb-left-ack')) await page.check('#rb-left-ack').catch(() => {});
     const dlP = page.waitForEvent('download', { timeout: 60000 }).catch(() => null);
     await page.click('#rb-btn-save');

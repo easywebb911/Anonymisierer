@@ -9,7 +9,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
-import { startAnon, goTo, ackAll, saveKey, exportWithAck, rbConfirm, screenOf } from './ui-helpers.mjs';
+import { startAnon, goTo, ackAll, saveKey, exportWithAck, rbConfirm, screenOf, rbNext } from './ui-helpers.mjs';
 
 const { chromium } = createRequire('/opt/node22/lib/node_modules/')('playwright');
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -92,7 +92,7 @@ for (const unsure of [true, false]) {
   await r.page.click('#rb-btn-check');
   await rbConfirm(r.page);
   await step(r.page, 'Rückbau: Prüfen', 'r2');
-  await r.page.click('#r2-next');
+  await rbNext(r.page);
   const dl = r.page.waitForEvent('download');
   await r.page.click('#rb-btn-save');
   const back = path.join(out, `zurueck-${unsure}.txt`);

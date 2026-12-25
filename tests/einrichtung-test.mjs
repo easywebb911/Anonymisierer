@@ -10,7 +10,7 @@ import crypto from 'node:crypto';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import JSZip from 'jszip';
-import { startAnon, loadIn, goTo, ackAll, exportWithAck, exportOnce, saveKey, waitPreview, rbConfirm, answerShown } from './ui-helpers.mjs';
+import { startAnon, loadIn, goTo, ackAll, exportWithAck, exportOnce, saveKey, waitPreview, rbConfirm, answerShown, rbNext } from './ui-helpers.mjs';
 import { waitCheck } from './ui-helpers.mjs';
 import { ORG, ORG3, WORDS, LINES, UMBRUCH_LINES } from './make-einrichtung.mjs';
 
@@ -103,7 +103,7 @@ async function restoreUI(file, key, html = newHtml) {
   await rbConfirm(page, true); // Version 2.5.0: alle Punkte mit EINEM Häkchen
   let bytes = null;
   if (!(await page.$eval('#r2-next', (b) => b.disabled))) {
-    await page.click('#r2-next');
+    await rbNext(page);
     if (await page.$('#rb-left-ack')) await page.check('#rb-left-ack').catch(() => {});
     const dlP = page.waitForEvent('download', { timeout: 60000 }).catch(() => null);
     await page.click('#rb-btn-save');
