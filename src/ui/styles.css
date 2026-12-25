@@ -452,6 +452,9 @@ label.check.ackrow { padding: .5rem .85rem; }
   .side { max-height: calc(100vh - 5rem - 62px); padding-bottom: 4px; }
   .qcard { max-height: max(15rem, calc(100vh - 250px)); overflow: auto; padding: .8rem 1.1rem .7rem; }
   .side:has(#colline:not([hidden])) .qcard { max-height: max(15rem, calc(100vh - 294px)); }
+  /* Version 3.4.0: mit Hinweis über dem Text ist die Karte um dessen Höhe kürzer */
+  .a2note:not([hidden]) ~ .cols .qcard { max-height: max(15rem, calc(100vh - 296px)); }
+  .a2note:not([hidden]) ~ .cols .side:has(#colline:not([hidden])) .qcard { max-height: max(15rem, calc(100vh - 340px)); }
   /* Namensliste: die Liste rollt, Frage und Knopf bleiben stehen */
   .qcard:has(.batchlist) { display: flex; flex-direction: column; }
   .qcard:has(.batchlist) > * { flex: none; }
@@ -481,3 +484,5 @@ label.check.ackrow { padding: .5rem .85rem; }
 .points > li.wrongkey:first-child { border-radius: 18px 18px 0 0; }
 .points > li.wrongkey:only-child { border-radius: 18px; }
 .keywarn { color: var(--keyfg); font-weight: 600; }
+/* Version 3.4.0: Hinweis über dem Text (kaum Großbuchstaben, nichts ersetzt) */
+.a2note { margin: 0 0 .6rem; font-weight: 600; }

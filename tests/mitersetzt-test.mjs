@@ -45,12 +45,15 @@ docs.push(['alltag', unitsOf(ALLTAG)], ['alltag-vornamen', unitsOf(ALLTAG_VORNAM
 
 // ---------- 1. Erkennung ----------
 out.push('## Erkennung wie 3.1.0', '');
-for (const f of ['detect.js', 'fold.js', 'patterns.js', 'restore.js', 'restwoerter.js', 'reversible.js']) check(`src/core/${f} byte-gleich mit 3.1.0`, fs.readFileSync(path.join(SRC, 'core', f)).equals(fs.readFileSync(path.join(OLD, 'core', f))));
+// Version 3.4.0: detect.js bekam drei Zusatz-Schritte am Ende (tests/richtung-test.mjs prüft sie und „nur dazu“); ohne sie muss
+// die Erkennung auf allen Texten dieselbe sein wie 3.1.0 (unten)
+const OHNE = { ohne340: ['familie', 'zeile', 'geburt'] };
+for (const f of ['fold.js', 'patterns.js', 'restore.js', 'restwoerter.js', 'reversible.js']) check(`src/core/${f} byte-gleich mit 3.1.0`, fs.readFileSync(path.join(SRC, 'core', f)).equals(fs.readFileSync(path.join(OLD, 'core', f))));
 for (const k of Object.keys(alt.names)) check(`Liste ${k} unverändert`, alt.names[k] === neu.names[k]);
 for (const on of [true, false]) for (const mode of ['person', 'reversible']) {
   const bad = [];
-  for (const [name, u] of docs) { const a = alt.d.analyze(u, stateOf(alt, on, mode)); const b = neu.d.analyze(u, stateOf(neu, on, mode)); if (JSON.stringify([a.hits, [...a.entities.keys()], a.gndAsk]) !== JSON.stringify([b.hits, [...b.entities.keys()], b.gndAsk])) bad.push(name); }
-  check(`${docs.length} Texte: alle Treffer gleich (${mode}, Unsichere ${sw(on)})`, !bad.length, bad.slice(0, 5).join(', '));
+  for (const [name, u] of docs) { const a = alt.d.analyze(u, stateOf(alt, on, mode)); const b = neu.d.analyze(u, { ...stateOf(neu, on, mode), ...OHNE }); if (JSON.stringify([a.hits, [...a.entities.keys()], a.gndAsk]) !== JSON.stringify([b.hits, [...b.entities.keys()], b.gndAsk])) bad.push(name); }
+  check(`${docs.length} Texte: alle Treffer ohne die Schritte von 3.4.0 gleich (${mode}, Unsichere ${sw(on)})`, !bad.length, bad.slice(0, 5).join(', '));
 }
 // ---------- 2. Liste ----------
 const LISTE = fs.readFileSync(path.join(SRC, 'data/normale-woerter.txt'), 'utf8').split('\n').filter((l) => l && !l.startsWith('#'));

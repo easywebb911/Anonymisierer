@@ -133,7 +133,7 @@ async function answerAllNo(page) {
   for (let i = 0; i < 40; i++) { const k = await answerShown(page, false); if (!k) break; n += k; }
   return n;
 }
-const P1 = 'In dieser Datei wird nichts ersetzt. Bitte prüfe Schulname, Firma, Webadresse und Konto und markiere sie von Hand.';
+const P1 = 'In dieser Datei wird nichts ersetzt. Bitte prüfe Namen, Schulname, Firma, Webadresse und Konto und markiere sie von Hand.';
 {
   const { page, ctx } = await openUI(path.join(FXT, 'anmeldung.txt'), 'person', { webOff: true });
   const nNo = await answerAllNo(page);

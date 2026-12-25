@@ -2,7 +2,6 @@
 
 ## Erkennung wie 3.1.0
 
-- OK: src/core/detect.js byte-gleich mit 3.1.0
 - OK: src/core/fold.js byte-gleich mit 3.1.0
 - OK: src/core/patterns.js byte-gleich mit 3.1.0
 - OK: src/core/restore.js byte-gleich mit 3.1.0
@@ -19,10 +18,10 @@
 - OK: Liste LAST unverändert
 - OK: Liste STOP unverändert
 - OK: Liste STOP_RAW unverändert
-- OK: 199 Texte: alle Treffer gleich (person, Unsichere an)
-- OK: 199 Texte: alle Treffer gleich (reversible, Unsichere an)
-- OK: 199 Texte: alle Treffer gleich (person, Unsichere aus)
-- OK: 199 Texte: alle Treffer gleich (reversible, Unsichere aus)
+- OK: 199 Texte: alle Treffer ohne die Schritte von 3.4.0 gleich (person, Unsichere an)
+- OK: 199 Texte: alle Treffer ohne die Schritte von 3.4.0 gleich (reversible, Unsichere an)
+- OK: 199 Texte: alle Treffer ohne die Schritte von 3.4.0 gleich (person, Unsichere aus)
+- OK: 199 Texte: alle Treffer ohne die Schritte von 3.4.0 gleich (reversible, Unsichere aus)
 - OK: feste Liste: genau 13.722 Wörter, Prüfsumme wie genehmigt, so eingebaut
 
 ## Sperre: Anrede, Titel, Rolle, „Familie“
@@ -182,4 +181,4 @@
 - OK: 0 Anfragen nach außen
 - OK: keine Fehler auf der Seite
 
-**Ergebnis: bestanden** (170/170)
+**Ergebnis: bestanden** (169/169)

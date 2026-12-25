@@ -367,7 +367,7 @@ function firstBefore(toks, k, gap, ui, hits, exceptions) {
 const PLACE_PREP = new Set(['in', 'nach', 'aus', 'uber', 'bis', 'ab']); // Ortswörter, nur für die Sammelfrage
 // Liefert die Stellen für die Sammelfrage: Wörter aus GND_ASK (Wort oder Ort und zugleich häufiger Name) und seit 2.13.2 auch
 // Wörter vor einem Straßenwort (C2) und Herkunftswörter (C3), die ohne Artikel, Begleiter oder Präposition davor stehen bleiben
-function gndRule(units, unitToks, unitStarts, covered, tokHit, hits, exceptions, overrides, resolve, kept, manual) {
+function gndRule(units, unitToks, unitStarts, covered, tokHit, hits, exceptions, overrides, resolve, kept, manual, ohne = []) {
   const askSpans = [];
   // vom Nutzer als Name markierte einzelne Wörter („Name“ in der Sammelfrage, „Eigene Namen“)
   const marked = new Set((manual || []).map((x) => fold(String(x).trim().normalize('NFC'))));
@@ -470,7 +470,130 @@ function gndRule(units, unitToks, unitStarts, covered, tokHit, hits, exceptions,
       person(g.key, g.suffix);
     });
   });
+  if (!ohne.includes('familie')) familyRule(units, unitToks, unitStarts, covered, tokHit, hits, exceptions, resolve, refused, askSpans);
+  if (!ohne.includes('zeile')) lineBreakRule(units, unitToks, unitStarts, covered, hits, exceptions, refused, askSpans);
   return askSpans;
+}
+
+// ---------- Version 3.4.0 „Sichere Richtung“ ----------
+// Drei Zusatz-Schritte ganz am Ende. Schritt 1 und 2 sehen nur Stellen, die bis hier frei sind. Schritt 3 ersetzt ein
+// ganzes Datum; ein Treffer auf dem Monatswort darin geht darin auf. Was die übrigen Regeln ersetzen oder fragen, bleibt. (st.ohne340 nur für Messung und Nachweis in tests/richtung-test.mjs: Liste der
+// Schritte, die nicht laufen: 'familie', 'zeile', 'geburt')
+// 1) „der Familie Sturm“, „Eheleute Baum“, „Ehepaar Baum“: der Name danach wie hinter „Frau“. Steht das Wort in keiner
+//    Namensliste („der Familie Hilfe anbieten“), wird es für die Sammelfrage gemerkt statt ersetzt.
+const FAMILY = new Set(['familie', 'fam', 'eheleute', 'eheleuten', 'ehepaar']);
+const nameKnown = (key) => lex.inLists(key) || lex.isShaped(key) || lex.inGnd(key) || lex.inGndAsk(key) || lex.inGndAfter(key);
+// Ein Wort für die Sammelfrage; mit Bindestrich jeder Teil einzeln (so zeigt sie es, siehe restwoerter.js)
+function wordParts(tk, extra = {}) {
+  const out = []; let off = 0;
+  for (const p of tk.t.split(/[-‐‑]/)) { out.push({ s: tk.s + off, e: tk.s + off + p.length, key: fold(p), ...extra }); off += p.length + 1; }
+  return out;
+}
+function familyRule(units, unitToks, unitStarts, covered, tokHit, hits, exceptions, resolve, refused, askSpans) {
+  const fresh = new Map(); // neue Namenswörter -> Person
+  const add = (ui, h) => { hits.push(h); unitToks[ui].forEach((t, k) => { if (t.s < h.e && t.e > h.s) { covered[ui][k] = true; tokHit[ui][k] = h; } }); };
+  units.forEach((u, ui) => {
+    const toks = unitToks[ui];
+    toks.forEach((tk, i) => {
+      if (!tk.word || !tk.cap || covered[ui][i] || !FAMILY.has(fold(tk.t))) return;
+      let j = i + 1;
+      const dot = () => { if (toks[j] && toks[j].t === '.' && toks[j].s === toks[j - 1].e) j++; };
+      if (fold(tk.t) === 'fam') dot(); // nur die Abkürzung hat einen Punkt; „… für die Familie. Später …“ ist ein Satzende
+      while (toks[j] && toks[j].word && !covered[ui][j] && ANREDE_TITLES.has(fold(toks[j].t))) { j++; dot(); }
+      if (!toks[j] || covered[ui][j] || gapHasBreak(u.text, unitStarts[ui], toks[i].e, toks[j].s)) return;
+      const { comps } = parseSeq(toks, j, { strong: true, weak: false, post: false }, u.text, unitStarts[ui], covered[ui], exceptions);
+      const W = comps.filter((c) => c.type === 'W');
+      if (!W.length) return;
+      const last = W[W.length - 1];
+      const s = comps[0].s;
+      if (refused.some(([a, b]) => s < b && last.e > a) || (W.length === 1 && isCalendarWord(toks, W[0].tokIdx))) return;
+      // Genitiv („der Familie Sturms Haus“): Grundwort ohne „s“, wenn nur sie bekannt ist
+      const stem = last.key.slice(0, -1);
+      if (!last.suffix && /[^sßxz]s$/u.test(toks[last.tokIdx].t) && stem.length >= 3 && !nameKnown(last.key) && nameKnown(stem)) { last.key = stem; last.suffix = 's'; last.stemEnd = last.e - 1; }
+      if (!W[0].key.split('-').some(nameKnown)) { for (const c of W) askSpans.push(...wordParts(toks[c.tokIdx])); return; }
+      const mk = mentionKey(comps, null);
+      const own = mk.full ? 'N|' + mk.given + '|' + mk.sur : 'S|' + mk.single;
+      add(ui, { s, e: last.e, type: 'person', cert: 'sicher', origin: 'auto', unit: ui, suffix: last.suffix || '', comps, mk, titled: true, defaultOff: false, origEntity: own, entity: resolve(own) });
+      for (const c of W) if ([...c.key].length >= 3) fresh.set(c.key, resolve(own));
+    });
+  });
+  if (!fresh.size) return;
+  // weitere Vorkommen wie bei „Frau Sturm“ (Schritt 6): mehrdeutige Wörter nur unsicher, nach Artikel aus und gefragt
+  const keys = new Set(fresh.keys());
+  units.forEach((u, ui) => unitToks[ui].forEach((tk, k) => {
+    if (!tk.word || !tk.cap || covered[ui][k]) return;
+    const stm = lex.stemFor(tk.t, keys) || lex.stemFor(tk.t, keys, true);
+    if (!stm || exceptions.has(stm.key) || lex.isTitle(stm.key) || lex.PARTICLES.has(tk.t.toLowerCase()) || lex.isStopWord(tk.t)) return;
+    if (refused.some(([a, b]) => tk.s < b && tk.e > a)) return;
+    const amb = lex.isAmbiguous(stm.key);
+    const h = { s: tk.s, e: tk.e, type: 'person', cert: amb ? 'unsicher' : 'sicher', origin: 'propagated', unit: ui, suffix: stm.suffix, origEntity: fresh.get(stm.key), entity: fresh.get(stm.key),
+      comps: [{ type: 'W', s: tk.s, e: tk.e, key: stm.key }], defaultOff: amb && nounContext(unitToks[ui], k) };
+    if (isCalendarWord(unitToks[ui], k)) { h.cert = 'unsicher'; h.defaultOff = true; h.calendar = true; }
+    add(ui, h);
+  }));
+}
+// 2) Zeilenwechsel zwischen Vor- und Nachname („Frau Wiebke⏎Sturm“) wie ein Leerzeichen: Das Wort am Anfang der nächsten
+//    Zeile kommt in die Sammelfrage. Mit Anrede davor jedes großgeschriebene Wort, ohne Anrede nur Nachnamen, die auch ein
+//    gewöhnliches Wort sind (wie firstBefore). In TXT ist jede Zeile eine eigene Einheit (joinNext).
+function lineBreakRule(units, unitToks, unitStarts, covered, hits, exceptions, refused, askSpans) {
+  units.forEach((u, ui) => {
+    const toks = unitToks[ui];
+    const check = (pv, uj, j) => {
+      const tj = unitToks[uj];
+      while (tj[j] && tj[j].word && !tj[j].cap && lex.PARTICLES.has(fold(tj[j].t))) j++;
+      const tk = tj[j];
+      if (!tk || !tk.word || !tk.cap || covered[uj][j]) return;
+      const key = fold(tk.t);
+      if (exceptions.has(key) || lex.isStopWord(tk.t) || lex.isTitle(key) || isCalendarWord(tj, j)) return;
+      if (!(lex.isAnyFirst(fold(pv.t)) || pv.t.split(/[-‐‑]/).every((x) => lex.isAnyFirst(fold(x))))) return;
+      const h = hits.find((x) => x.type === 'person' && x.unit === ui && x.e === pv.e && !x.suffix);
+      if (!h || !(h.titled || key.split(/[-‐‑]/).some(lex.inGndAfter))) return;
+      if (refused.some(([a, b]) => tk.s < b && tk.e > a)) return;
+      askSpans.push(...wordParts(tk, { after: h }));
+    };
+    toks.forEach((pv, k) => {
+      if (!pv.word) return;
+      const nx = toks[k + 1];
+      if (nx) {
+        const g = u.text.slice(pv.e - unitStarts[ui], nx.s - unitStarts[ui]);
+        if (/^[ \u00a0]*(?:\r\n|[\n\r\u2028\u2029])[ \u00a0]*$/.test(g)) check(pv, ui, k + 1);
+      } else if (u.joinNext && units[ui + 1] && /^[ \u00a0]*$/.test(u.text.slice(pv.e - unitStarts[ui])) && unitToks[ui + 1].length) check(pv, ui + 1, 0);
+    });
+  });
+}
+// 3) Geburtsdatum im Text („geb. 03.05.2014“, „geb. am 3. Mai 2012“) ersetzen als [DATUM]. Ein Monatswort allein ist kein
+//    Datum („Geburtstag Jan Sturm“, „geb. Mai“).
+const MONTH = '(?:Jan(?:uar|\\.)?|Jänner|Feb(?:ruar|\\.)?|Feber|März|Mär(?:\\.|z)|Mrz\\.?|Apr(?:il|\\.)?|Mai|Jun[i.]?|Jul[i.]?|Aug(?:ust|\\.)?|Sep(?:tember|t\\.?|\\.)?|Okt(?:ober|\\.)?|Nov(?:ember|\\.)?|Dez(?:ember|\\.)?)';
+const DAY = '(?:0?[1-9]|[12]\\d|3[01])';
+const MON = '(?:0?[1-9]|1[0-2])';
+const YEAR = '(?:\\d{4}|\\d{2})(?!\\d)';
+const GAP = '[ \\u00a0]?';
+const BIRTH_DATE = `(?:${DAY}\\.${GAP}${MON}\\.(?:${GAP}${YEAR})?|${DAY}[/-]${MON}[/-]${YEAR}|\\d{4}-\\d{2}-\\d{2}|${DAY}\\.?${GAP}${MONTH}(?![\\p{L}])(?:[ \\u00a0]+\\d{4})?|${MONTH}(?![\\p{L}])[ \\u00a0]+\\d{4})(?!\\d)`;
+const BIRTH_WORD = '(?:geb(?:oren|\\.)?|geb\\.?[- ]?(?:datum|dat\\.?)|geburtsdatum|geburtstag)';
+const BIRTH_LINK = '(?:\\s*[:,])?\\s*(?:(?:ist|war|am|den|der)(?:\\s+|$)){0,2}';
+const RE_BIRTH = new RegExp(`(^|[^\\p{L}\\p{N}])(${BIRTH_WORD}${BIRTH_LINK})(${BIRTH_DATE})`, 'giu');
+const RE_BIRTH_END = new RegExp(`(?:^|[^\\p{L}\\p{N}])${BIRTH_WORD}${BIRTH_LINK}$`, 'iu');
+const RE_BIRTH_START = new RegExp(`^(\\s*(?:(?:am|den)\\s+)?)(${BIRTH_DATE})`, 'iu');
+function birthRule(units, unitStarts, hits, exceptions, askSpans) {
+  units.forEach((u, ui) => {
+    const base = unitStarts[ui];
+    const found = [];
+    if (/geb/i.test(u.text)) for (const m of u.text.matchAll(RE_BIRTH)) { const a = m.index + m[1].length + m[2].length; found.push([a, a + m[3].length]); }
+    // Zeilenwechsel zwischen „geb.“ und dem Datum (TXT: nächste Einheit)
+    const pv = units[ui - 1];
+    if (pv && pv.joinNext && /geb/i.test(pv.text) && RE_BIRTH_END.test(pv.text)) { const m = u.text.match(RE_BIRTH_START); if (m) found.push([m[1].length, m[0].length]); }
+    for (const [a, b] of found) {
+      if (exceptions.has(fold(u.text.slice(a, b)))) continue;
+      const over = hits.filter((h) => h.s < base + b && h.e > base + a);
+      // Nur Personen-Treffer ganz im Datum gehen darin auf: das Monatswort („Mai“, sonst nur gefragt), ein Vorname („Jan“) nur mit
+      // Jahr dahinter („3. Jan 2012“). Alles andere bleibt; „geb. am 3. Jan Baum“ wird nicht als Datum ersetzt.
+      if (over.some((h) => h.type !== 'person' || h.s < base + a || h.e > base + b || (!h.calendar && !/\d{4}$/.test(u.text.slice(a, b))))) continue;
+      // eine Frage, die an so einem Treffer hängt (after, „3. Mai Baum“), bleibt bestehen
+      for (const x of askSpans) if (x.after && over.includes(x.after)) delete x.after;
+      for (const h of over) hits.splice(hits.indexOf(h), 1);
+      hits.push({ s: base + a, e: base + b, type: 'date', cert: 'sicher', origin: 'auto', unit: ui });
+    }
+  });
 }
 
 // Hinweis „Hier könnte eine Einrichtung stehen“ (Bezeichnung in Anführungszeichen ohne Merkmal): Ersetzt der neue Schritt nur
@@ -888,12 +1011,13 @@ export function analyze(units, state, extra = {}) {
   // (st.gnd === false nur für den Nachweis in regression.mjs und spaltenwahl-test.mjs: ohne diesen Schritt wie 2.12.1)
   let gndAsk = [];
   if (!extra.noAutoOrgs && st.gnd !== false) {
-    gndAsk = gndRule(units, unitToks, unitStarts, covered, tokHit, hits, exceptions, st.overrides || {}, resolve, kept, st.manualTerms);
+    gndAsk = gndRule(units, unitToks, unitStarts, covered, tokHit, hits, exceptions, st.overrides || {}, resolve, kept, st.manualTerms, st.ohne340);
     auto.weak = keepWeak(auto.weak, unitToks, unitStarts, hits);
   }
 
   // Version 2.10.0: Spalten mit Behandlung „ganz ersetzen“ (nach allen Regeln und der Übertragung)
   columnWholeHits(units, unitStarts, hits, ganzUnits, st.settings.mode === MODE_REVERSIBLE);
+  if (!extra.noAutoOrgs && !(st.ohne340 || []).includes('geburt')) birthRule(units, unitStarts, hits, exceptions, gndAsk);
   // Version 2.11.0: Zellen der Kopfzeile einer Tabelle (Excel, CSV), die nur aus üblichen Spaltenkopf-Wörtern bestehen,
   // werden nie ersetzt (st.headKeep === false nur für den Nachweis in tests/bedienung-test.mjs: Kopfzeile wie 2.10.0)
   const headOnly = st.headKeep === false ? new Set() : headerOnlyUnits(units);
@@ -1592,7 +1716,7 @@ export function findTables(units) {
     }
     const headUnits = new Set(headRows.flatMap((r) => [...tb.get(r).values()].flatMap((cell) => [...cell.units])));
     const lastHead = headRows.length ? headRows[headRows.length - 1] : -1;
-    out.push({ t, tb, rnums, head, headRows, headUnits, lastHead, allCols });
+    out.push({ t, tb, rnums, head, headRows, headUnits, lastHead, allCols, firstRow: ri >= 0 ? rnums[ri] : -1 });
   }
   return out;
 }
@@ -1823,13 +1947,45 @@ function isChoiceColumn(counts, filled) {
 // Spalten aller Tabellen mit Kopfzeile, mit Vorschlag und gültiger Behandlung (overrides: Spalten-Kennung -> Behandlung;
 // memory: Vergleichsform der Überschrift -> Behandlung aus der Merkliste). opts.valueCells: Zellen ohne Abschnitt (Excel:
 // Zahl, Datum) [{t, r, c, value, date}]; opts.rare: Regel „seltene Werte“ an (Standard an)
+// Version 3.4.0: Spalte „Geburtstag“ ersetzen wie „Geburtsdatum“, aber nur, wenn JEDE gefüllte Zelle darunter ein Datum in Ziffern
+// ist (oder eine Excel-Datumszelle). Steht dort etwas anderes (Name, Monatswort), gilt die Spalte wie in 3.3.0: in reinen
+// Ziffern-Zellen gibt es keinen Treffer und keine Frage, die wegfallen könnte.
+const BIRTHDAY_CELL = /^(?:\d{1,2}\.\s?\d{1,2}\.(?:\s?(?:\d{4}|\d{2}))?|\d{1,2}[/-]\d{1,2}[/-](?:\d{4}|\d{2})|\d{4}-\d{2}-\d{2})$/;
+const isBirthdayHead = (header) => !proposeColumn(header).groups.length && hasWords(colNorm(header), 'geburtstag');
+function onlyDatesBelow(units, tb, rnums, headRow, c, myVals) {
+  let n = 0;
+  for (const r of rnums) {
+    if (r <= headRow || !tb.get(r).has(c)) continue;
+    for (const ui of tb.get(r).get(c).units) {
+      const u = units[ui];
+      if (!(u.cellOrig && (u.dateCell || u.cellDate)) && !BIRTHDAY_CELL.test(u.text.trim())) return false;
+      n++;
+    }
+  }
+  for (const x of myVals) if (x.c === c && x.r > headRow && String(x.value).trim() !== '') { if (!x.date) return false; n++; }
+  return n > 0;
+}
+const BIRTHDAY_PROP = { treat: 'ganz', kind: 'date', groups: ['date'], conflict: false };
 export function columnPlan(units, overrides = {}, memory = {}, opts = {}) {
   const out = [];
   const rareOn = opts.rare !== false;
   const vcells = opts.valueCells || [];
-  for (const { t, tb, rnums, head, headUnits, lastHead, allCols } of findTables(units)) {
+  for (const tab of findTables(units)) {
+    const { t, tb, rnums, headUnits } = tab;
+    let { head, lastHead, allCols } = tab;
     // nur Excel und CSV (Tabellen in Word und PDF: wie bisher)
-    if (lastHead < 0 || !(t === 'csv' || t.startsWith('x|'))) continue;
+    if (!(t === 'csv' || t.startsWith('x|'))) continue;
+    const birthday = (c, row) => onlyDatesBelow(units, tb, rnums, row, c, vcells.filter((x) => x.t === t));
+    if (lastHead < 0) {
+      // ohne übliche Kopfzeile: nur die Spalte „Geburtstag“ selbst (3.4.0); alle anderen Spalten bleiben wie in 3.3.0
+      if (tab.firstRow < 0) continue;
+      const only = [...tb.get(tab.firstRow)].map(([c, cell]) => [c, [...cell.units].map((ui) => units[ui].text).join(' ').trim()])
+        .filter(([c, text]) => isBirthdayHead(text) && birthday(c, tab.firstRow));
+      if (!only.length) continue;
+      head = new Map(only.map(([c, text]) => [c, { text }]));
+      lastHead = tab.firstRow;
+      allCols = new Set(head.keys());
+    }
     const myVals = vcells.filter((x) => x.t === t && x.r > lastHead);
     const cols = [];
     const dataRows = new Set();
@@ -1867,6 +2023,7 @@ export function columnPlan(units, overrides = {}, memory = {}, opts = {}) {
     for (const x of cols) {
       let proposal = x.prop;
       if (person) proposal = personProposal(x);
+      if ((proposal.treat === 'bisher' || proposal.groups[0] === 'inhalt') && isBirthdayHead(x.header) && onlyDatesBelow(units, tb, rnums, lastHead, x.c, myVals)) proposal = BIRTHDAY_PROP;
       const treat = x.chosen || proposal.treat;
       const kind = treat === 'ganz' ? (proposal.kind || x.prop.kind || 'info') : null;
       // Werte mit Häufigkeit (häufigste zuerst)

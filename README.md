@@ -187,7 +187,7 @@ Bei **Excel- und CSV-Tabellen mit Kopfzeile** entscheidest du **je Spalte**, was
 - **Name:** Nachname, Vorname, Vornamen, Rufname, Familienname, Geburtsname, Name, Ansprechpartner, Wunschpartner, Erziehungsberechtigte(r). „Erziehungsberechtigte“ zählt nur, wenn sonst kein anderes Wort folgt (außer Nummer und „/r“): „1. Erziehungsberechtigte/r akad. Titel“ bleibt „wie bisher“. „Name“ zählt nicht in „Name der Schule/Einrichtung/Firma“ (dort gilt die Einrichtung).
 - **ganz ersetzen als [ADRESSE]:** Strasse, Straße, Hausnummer, Hausnr, PLZ, Postleitzahl, Ort, Wohnort, Ortsteil, Stadt, Gemeinde, Anschrift, Adresse.
 - **ganz ersetzen als [TELEFON]:** Telefon, Handy, Mobil, Fax, Notfallnummer. **Als [E-MAIL]:** E-Mail, Mail.
-- **ganz ersetzen als [DATUM]:** Geburtsdatum, geboren, Geb.-Datum, Zuzugsdatum.
+- **ganz ersetzen als [DATUM]:** Geburtsdatum, geboren, Geb.-Datum, Zuzugsdatum, seit 3.4.0 auch Geburtstag, aber nur, wenn **jede gefüllte Zelle** der Spalte ein Datum in Ziffern (03.05.2014, 3.5., 2014-05-03) oder eine Excel-Datumszelle ist und die Überschrift kein anderes Schlüsselwort enthält. Steht auch nur ein Name oder „3. Mai“ darin, gilt die Spalte wie in 3.3.0.
 - **ganz ersetzen als Einrichtung:** Schule, Grundschule, Übertritt von, Kita, Kindergarten, Arbeitgeber, Firma, Einrichtung.
 - **ganz ersetzen als [ANGABE]:** Erläuterung, Bemerkung, Notiz, Notizen, Anmerkung, Hinweis, Kommentar, Sonstiges, Diagnose, Gesundheit, gesundheitlich, Krankheit, Allergie, Medikament, Beeinträchtigung, Störung, Inklusion, Sorgerecht, Religion, Konfession, Staatsangehörigkeit, Muttersprache, Sprache, Geburtsort, Geburtsland, Zuzug, Schulnummer, GKZ, Kennzahl, Wunsch.
 - **Mehrere Gruppen:** Die strengere gilt: „ganz ersetzen“ vor „Name“ vor „wie bisher“. Unter den Platzhaltern gewinnt [ANGABE]; Adresse, Telefon, E-Mail und Datum gehen vor Einrichtung; zwei verschiedene davon ergeben [ANGABE] („1. Bemerkung Notfallnummer“ → [ANGABE], „Notizen der Schule“ → [ANGABE]).
@@ -220,7 +220,8 @@ Zwei neue Arten wie E-Mail und Telefon. Schalter **„Webadressen und Konten“*
 
 ### Sperre beim Speichern und Warnpunkt (seit Version 2.7)
 Neue Punkte auf „Speichern“. Sie laufen über das **eine Häkchen** wie alle Punkte und verschwinden, sobald ihr Grund weg ist.
-- **Es wird gar nichts ersetzt:** „In dieser Datei wird nichts ersetzt. Bitte prüfe Schulname, Firma, Webadresse und Konto und markiere sie von Hand.“
+- **Es wird gar nichts ersetzt:** „In dieser Datei wird nichts ersetzt. Bitte prüfe Namen, Schulname, Firma, Webadresse und Konto und markiere sie von Hand.“
+- **Kaum Großbuchstaben** (seit 3.4.0): „Dieser Text hat kaum Großbuchstaben. Klein geschriebene Namen erkennt das Tool nicht. Lies ihn ganz durch und markiere jeden Namen von Hand.“ Kommt ab 4 Wörtern, wenn weniger als 15 % der Wörter groß beginnen (gezählt im ganzen Dokument; ein klein geschriebener Absatz in einem sonst gewöhnlichen Text löst ihn nicht aus). Der Satz steht auch auf „Namen prüfen“ über dem Text; wird gar nichts ersetzt, steht dort „Hier wird nichts ersetzt. …“. Werden **nur Datumsangaben** ersetzt, bleibt die Warnung mit dem Satz „In dieser Datei werden nur Datumsangaben ersetzt. …“.
 - **Webadresse oder Konto steht noch im Text** (nur wenn der Schalter „Webadressen und Konten“ aus ist): jede Stelle mit Fundort und „Im Text zeigen“; „Ersetzen“ schaltet den Schalter ein.
 - **Warnpunkt „Hier könnte eine Einrichtung stehen.“** Seit 2.8 nur noch für Namen in Anführungszeichen, die das Tool nicht sicher genug als Einrichtung erkennt, und für gefundene Einrichtungen, die eine sichere Person verdecken würden und nicht vor ihr enden können („Haus Marlene“, „Quarstedt GmbH“; Abschnitt „Einrichtungen selbst finden“). Kopfwort + Name einer sicheren Person („Verein Quarstedt“) steht seit 2.8.1 nicht mehr darin. Es sind höchstens zehn Stellen aufgeführt, dann „und n weitere“, jede mit Fundort und „Im Text zeigen“. Der Punkt **warnt nur**: Er ersetzt nichts, stellt keine Frage und ändert keine Ausgabe. Eine Stelle fällt weg, sobald sie ersetzt ist (von Hand als Einrichtung oder Name markiert).
 - **Eine Einrichtung steht noch im Text** (seit 2.8): siehe „Einrichtungen selbst finden“.
@@ -302,7 +303,8 @@ Steht ein gewöhnliches Wort direkt hinter einem Vornamen, ersetzt das Tool es m
 - Die Kennung ist **reiner Zufall**. Nichts aus dem Dokument geht ein (kein Text, kein Name, kein Dateiname, keine Uhrzeit). Aus der Kennung lässt sich also nichts über den Inhalt ableiten.
 - Beim Rückbau zur **Kennung**:
   - passt sie, steht „Kennung K7F3 passt“ unter „Details“;
-  - als offener Punkt (seit 2.5 mit dem einen Häkchen): „Diese Schlüsseldatei gehört zu einem anderen Dokument“ (rot, seit 3.3.0 ganz oben), „Im Dokument steht keine Kennung“ (z. B. umbenannte Textdatei, eingefügter Text) und „Schlüsseldatei ohne Kennung“ (Schlüsseldatei von vor Version 2.1);
+  - haben Dokument und Schlüsseldatei **verschiedene Kennungen**, geht es seit 3.4.0 **nicht weiter**, auch nicht mit Häkchen: „Diese Schlüsseldatei gehört zu einem anderen Dokument … Es wird nichts erzeugt.“ (rot);
+  - als offener Punkt (mit dem einen Häkchen): „Im Dokument steht keine Kennung“ (z. B. umbenannte Textdatei, eingefügter Text) und „Schlüsseldatei ohne Kennung“ (Schlüsseldatei von vor Version 2.1);
   - widersprechen sich Eigenschaft und Dateiname, gilt die Eigenschaft; der Widerspruch wird angezeigt.
 - **Grenzen:** Bei **eingefügtem Text** und bei **umbenannten .txt/.csv-Dateien** steht die Kennung nirgends im Dokument; dann kann das Tool einen Vertausch nicht erkennen und fragt nur nach. Alte Schlüssel (vor 2.1) haben keine Kennung. Die Kennung schützt vor Verwechslung, nicht vor Absicht.
 
@@ -439,6 +441,10 @@ gescannte PDFs ohne Textebene („PDF enthält keinen Text, evtl. gescannt“), 
   - **Markierung:** Steht das Wort in einer Namensliste (z. B. „Kubik“) oder sind es mehrere Wörter (z. B. „Lieselotte Steineck“), ist der Treffer **„sicher“** (wie bisher). Ist es **ein einzelnes unbekanntes Wort** (z. B. „Hartung“, aber auch „Mathematik“ oder „Turnhalle“), wird es ersetzt und als **„unsicher, an“** markiert (gestrichelt). Ein Fehltreffer aus dieser Regel ist also nie „sicher“.
   - **Übertragung:** Ein solches „unsicher, an“ markiertes Wort wird im **ganzen Dokument** ersetzt, auch mit Endung („Hartungs“), in GROSSSCHREIBUNG, in Kopf- und Fußzeilen und Fußnoten, immer mit demselben Platzhalter und ebenfalls „unsicher, an“. Treffer, die nicht aus dieser Regel stammen, ändern sich dadurch nicht.
   - **Ein Klick für alle:** Tippt man im Schritt „Prüfen“ eines dieser Vorkommen an, gehen **alle** Vorkommen des Worts aus (bzw. wieder an).
+- **Sichere Richtung (seit Version 3.4.0):** drei Schritte ganz am Ende der Erkennung. Was die übrigen Regeln ersetzen oder fragen, bleibt. Die ersten beiden sehen nur Stellen, die bis dahin frei sind; beim Geburtsdatum geht ein Treffer auf dem Monatswort („3. Mai 2012“) im ganzen Datum auf.
+  - **Familie, Eheleute, Ehepaar:** „der Familie Sturm“, „Eheleute Baum“ werden ersetzt wie „Frau Sturm“, auch hinter einem Artikel. Steht das Wort in keiner Namensliste („der Familie Hund“, „der Familie Hilfe anbieten“), fragt die Sammelfrage danach. Nicht erfasst: der zweite Name in „Eheleute Baum und Sturm“, „die Familien Sturm und Baum“, ein Zeilenwechsel zwischen „Familie“ und dem Namen, „die Frau Sturm“.
+  - **Zeilenwechsel zwischen Vor- und Nachname:** „Frau Wiebke⏎Sturm“ fragt nach „Sturm“ wie „Frau Wiebke Sturm“. Mit Anrede davor wird nach jedem großgeschriebenen Wort am Anfang der nächsten Zeile gefragt, ohne Anrede nur nach den Nachnamen, die auch gewöhnliche Wörter sind. Eine leere Zeile dazwischen trennt.
+  - **Geburtsdatum im Text:** Ein Datum direkt hinter „geb.“, „geboren“, „Geburtsdatum“, „Geb.-Datum“ oder „Geburtstag“ (auch mit „am“, „den“, „ist“, Doppelpunkt) wird **[DATUM]**, rückbaufähig **[DATUM-1]**. Formen: 03.05.2014, 3.5.14, 3. Mai 2012, 3. Mai, Mai 2012, 2014-05-03. Ein Monatswort allein („Geburtstag Jan Sturm“) zählt nicht als Datum. Andere Daten bleiben stehen, ebenso „geb. 2012“, „am 3. Mai 2012 geboren“ und „geb. in … am …“.
 - **Anrede am Zeilenende (seit Version 2.6, Textdateien und eingefügter Text):** Endet eine Zeile auf „Herr“, „Herrn“ oder „Frau“ (auch mit Titel, z. B. „Herrn Dr.“) und steht kein Artikel davor („der Herr“, „eine Frau“ zählen nicht), ist der Anfang der nächsten Zeile ein Name: „… Papadakis, Frau⏎Sonnleitner, Herr⏎Kirchbichler“. Wörter der Liste „mehrdeutig“, Wochentage und Monate zählen nicht. Ein einzelnes unbekanntes Wort wird ersetzt und als **„unsicher, an“** gefragt (auch ein Sachwort wie „Herr⏎Danach“ oder „Herr⏎Mathematik“: bitte prüfen). In Word mit Zeilenumbruch (Umschalt+Enter) und in PDF galt das schon vorher.
 - **„von“ (seit Version 2.6):** Ein Namenszusatz am **Anfang** („von“, „van“, „de“ …) gehört nur dann zum Namen, wenn danach ein Nachname folgt, nicht ein reiner Vorname. „Schwester von Lena Winter“ behält sein „von“; „Frau von Bodelschwingh“ bleibt ein Name.
 - **Wochentage und Monate (seit Version 1.2):** „Montag“ … „Sonntag“, „Januar“ … „Dezember“ (auch „Jänner“, „Feber“) und Abkürzungen **mit Punkt** („Mo.“, „Jan.“, „Sept.“ …) werden **nicht automatisch ersetzt**, wenn sie allein stehen (ohne Anrede, ohne Namen daneben). Sie erscheinen im Schritt „Prüfen“ als „unsicher, aus“ und lassen sich einschalten. „Herr Montag“ oder „Trần Thị Mai“ gelten weiter als Name. „Jan“ ohne Punkt bleibt ein Vorname.
@@ -618,15 +624,17 @@ Die Datei muss in einem Browser geöffnet werden (z. B. über „Teilen → in S
 
 ## Version und Prüfsumme
 
-Version **3.3.0**, Stand 2026-12-24 (steht auch im Fußbereich des Tools).
+Version **3.4.0**, Stand 2026-12-25 (steht auch im Fußbereich des Tools).
 
 SHA-256 der `index.html` dieser Version:
 
 ```
-6e7218b48180cebb7b03426d0040d6bedd781e55b2292e8bb1ce638424163165
+6e1414bc9c5760c03832c83864dd77f2f57d7345f2ef8874dd5aea9f438e6469
 ```
 
 Seit 2.9.0 ist die Datei rund 8 MB groß (vorher 3,7 MB): Sie enthält die gepackte Wortliste für „Diese Wörter bleiben stehen“. Seit 2.12.0 kommt die eingebettete Schrift Inter dazu (rund 0,3 MB, zusammen 8,3 MB bzw. 8,75 Millionen Bytes), seit 2.13.0 die Zusatzliste Namen (rund 0,3 MB, zusammen 8,6 MB bzw. 9,05 Millionen Bytes).
+
+**Version 3.4.0 „Sichere Richtung“:** Familie und Eheleute, Zeilenwechsel zwischen Vor- und Nachname, Geburtsdatum im Text und Spalte „Geburtstag“ (nur Datumszellen) werden ersetzt oder gefragt; ein Hinweis erscheint bei Texten mit kaum Großbuchstaben oder ohne Ersetzung; eine Schlüsseldatei mit anderer Kennung sperrt den Rückbau ganz. Alles, was 3.3.0 ersetzt oder fragt, bleibt.
 
 **Version 3.3.0 ändert nur die Oberfläche:** „Prüfen“ passt bei 1366×768 in das Fenster (breitere Fragekarte, mehr Zeilen in der Namensliste, „Weiter zum Speichern“ immer sichtbar), der Rückbau zeigt eine falsche Schlüsseldatei rot und oben und braucht ohne Punkte keinen Zwischenklick, und die Texte sagen überall „Schlüsseldatei“ und „Stelle“. Erkennung, Ausgabedateien, Schlüsseldatei und alle Sperren sind wie in 3.2.0.
 
@@ -725,6 +733,7 @@ node tests/stellen-test.mjs <src-Ordner 2.15.1> <index.html-2.15.1>  # Sammelfra
 node tests/neu-test.mjs <src-Ordner 2.15.2> <index.html-2.15.2>  # Sammelfrage zeigt, welche Stelle neu ist: Hinweis, Marke, Klickziel, lange Liste, zufällige Klickfolgen (seit 3.0.0) → tests/NEU-REPORT.md
 node tests/nachname-test.mjs <src-Ordner 3.0.0> <index.html-3.0.0>  # Nachname hinter einem Vornamen: Prüfbank, Einzelfälle, Testtexte gegen 3.0.0, Oberfläche und Rückbau (seit 3.1.0) → tests/NACHNAME-REPORT.md
 node tests/mitersetzt-test.mjs <src-Ordner 3.1.0> <index.html-3.1.0>  # Mit ersetzte Wörter: Erkennung wie 3.1.0, Sperre (Anrede, Rolle …), Proberechnung nachgerechnet, Oberfläche und Rückbau (seit 3.2.0) → tests/MITERSETZT-REPORT.md
+node tests/richtung-test.mjs <src-3.3.0> <index.html-3.3.0>  # Sichere Richtung: nur dazu, Fälle, Kosten, Oberfläche (seit 3.4.0) → tests/RICHTUNG-REPORT.md
 node tests/oberflaeche-test.mjs <index.html-3.2.0>  # Oberfläche: Prüfen bei 1366×768, Rückbau, Texte, ganzer Satz; Ausgabe und Schlüsseldatei wie 3.2.0 (seit 3.3.0) → tests/OBERFLAECHE-REPORT.md
 node tests/vorversion-test.mjs <src-Ordner 2.14.0>  # nichts schwächer als 2.14.0, Länge der Sammelfrage, Rückbau (seit 2.13.2) → tests/VORVERSION-REPORT.md
 node tests/schwaecher-test.mjs <src-Ordner 2.12.1>  # nichts schwächer als die Vorversion, Einrichtungen und Fragen gleich → tests/SCHWAECHER-REPORT.md
