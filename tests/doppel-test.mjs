@@ -66,7 +66,7 @@ for (const l of lines) check(...l);
 // ---------- 2. Vergleich mit 2.15.0 ----------
 out.push('', '## Vergleich mit 2.15.0', '');
 // GND_AFTER gibt es erst seit 3.1.0 (genau nachgerechnet in korpus4), NORMAL seit 3.2.0 (Prüfsumme in mitersetzt-test)
-for (const k of new Set([...Object.keys(alt.names), ...Object.keys(neu.names)])) if (k !== 'GND_AFTER' && k !== 'NORMAL' && k !== 'GND_WORT') check(`Liste ${k} Zeichen für Zeichen wie 2.15.0`, alt.names[k] !== undefined && alt.names[k] === neu.names[k]);
+for (const k of new Set([...Object.keys(alt.names), ...Object.keys(neu.names)])) if (k !== 'GND_AFTER' && k !== 'NORMAL' && k !== 'GND_WORT' && k !== 'GENITIV') check(`Liste ${k} Zeichen für Zeichen wie 2.15.0`, alt.names[k] !== undefined && alt.names[k] === neu.names[k]);
 const docs = await testDocs();
 for (const n of [3, 4, 5]) for (const [sec, t] of Object.entries((await import(`./korpus${n}/korpus${n}-quelle.mjs`)).SECTIONS)) docs.push([`korpus${n}/${sec}`, t.replace(/[⟦⟧]/g, '').split('\n').map((text) => ({ text }))]);
 docs.push(['alltag', (await import('./namenbank/alltag.mjs')).ALLTAG.split('\n').map((text) => ({ text }))]);

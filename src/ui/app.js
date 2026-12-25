@@ -1641,14 +1641,14 @@ function render() {
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 function renderSummary() {
   const r = app.result;
-  const parts = [plural(r.entities.size, 'Person', 'Personen')];
+  const parts = [plural(r.persons.size, 'Person', 'Personen')];
   if (r.orgs.size) parts.push(plural(r.orgs.size, 'Einrichtung', 'Einrichtungen'));
   $('#summary').textContent = parts.join(', ');
 }
 
 // Hinweis beim Überfahren: wer es ist und was passiert
 function hitTitle(x, cur) {
-  const who = x.type === 'person' ? (app.result.entities.get(x.entity) || {}).display : x.type === 'org' ? (app.result.orgs.get(x.entity) || {}).display : '';
+  const who = x.type === 'person' ? (app.result.persons.get(x.nameKey || x.entity) || {}).display : x.type === 'org' ? (app.result.orgs.get(x.entity) || {}).display : '';
   return (x.on ? 'wird ersetzt durch: ' + x.label : 'bleibt stehen') + (who ? ` · ${x.type === 'org' ? 'Einrichtung' : 'Person'}: ${who}` : '') + (cur && cur.has(x) ? ' · aktuelle Frage' : '') + ' · Klick = umschalten';
 }
 // Klassen einer Markierung: „wird ersetzt“ (on), „Frage“ (ask), seit 2.6.1 „aktuelle Frage“ (cur); aus = unmarkiert
@@ -2358,7 +2358,7 @@ function renderSave() {
   const r = app.result;
   const pts = savePoints();
   const n = eCount(pts);
-  const persons = [...r.entities.values()].filter((en) => en.hits.some((x) => x.on)).length;
+  const persons = [...r.persons.values()].filter((en) => en.hits.some((x) => x.on)).length;
   const orgsOn = [...r.orgs.values()].filter((og) => og.hits.some((x) => x.on)).length;
   const who = [persons ? plural(persons, 'Person', 'Personen') : '', orgsOn ? plural(orgsOn, 'Einrichtung', 'Einrichtungen') : ''].filter(Boolean).join(' und ');
   const lead = who ? `${who} ${persons + orgsOn === 1 ? 'ist' : 'sind'} ersetzt.` : ({ nichts: 'Es wird nichts ersetzt.', datum: 'Nur Datumsangaben sind ersetzt.' }[nothingBut(r)] || 'Kontaktdaten sind ersetzt.');
@@ -2562,8 +2562,8 @@ function exportMapping() {
   const ok = window.confirm('ACHTUNG: Die Zuordnungstabelle enthält die ECHTEN NAMEN (Pseudonym → Klarname).\n\nSie wird als SEPARATE Datei gespeichert. Bewahre sie getrennt und sicher auf und gib sie nie zusammen mit dem anonymisierten Dokument weiter.\n\nJetzt speichern?');
   if (!ok) return;
   const rows = [['Pseudonym', 'Klarname (Schreibweisen)', 'Treffer aktiv']];
-  for (const en of app.result.entities.values()) {
-    const active = en.hits.filter((x) => x.on).length;
+  for (const en of app.result.persons.values()) {
+    const active = en.hits.filter((x) => x.on && !(x.joinPrev && x.joinPrev.on)).length; // „Wiebke“ + „Sturm“ = ein Platzhalter
     if (!active) continue;
     rows.push([en.label, [...en.forms.keys()].join(' / '), String(active)]);
   }

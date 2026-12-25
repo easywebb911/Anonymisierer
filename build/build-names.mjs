@@ -207,6 +207,12 @@ const allKeys = [...new Set([...first.keys(), ...last.keys()])].sort();
 const F = allKeys.filter((k) => first.has(k));
 const L = allKeys.filter((k) => last.has(k));
 const AMB = [...amb].filter((k) => first.has(k) || last.has(k)).sort();
+// Version 3.6.0: Vornamen-Schlüssel auf -s, die in den amtlichen Listen (GND) weder als Vor- noch als Nachname vorkommen, während der
+// Name ohne -s dort als Vorname steht („maras“ zu „mara“, „tinas“ zu „tina“; nicht „andreas“, „lucas“, „peters“): wohl nur der Genitiv
+// Von Hand ausgenommen, weil es (seltene) echte Vornamen sind: „Lias“, „Livius“, „Alis“, „Lilas“ und lettische Formen auf -s
+const REAL_S = new Set('lias livius alis lilas adolfs armins arvids einars elmars emils eriks ervins konrads konstantins kristians leonids olegs romans rudolfs valentins'.split(' '));
+const lastAll = new Set([...L, ...GL]);
+const GE = F.filter((k) => /[^s]s$/.test(k) && [...k].length >= 4 && !REAL_S.has(k) && !cntF.has(k) && !cntL.has(k) && !lastAll.has(k) && first.has(k.slice(0, -1)) && (cntF.get(k.slice(0, -1)) || 0) >= 100);
 const SHORT = allKeys.filter((k) => [...k].length <= 2).sort();
 
 const out = `// AUTOMATISCH ERZEUGT von build/build-names.mjs – nicht von Hand ändern.
@@ -224,6 +230,7 @@ export const GND_HERKUNFT = ${JSON.stringify(GH.join('|'))};
 export const GND_ASK_FIRST = ${JSON.stringify([...askFirst].sort().join('|'))};
 export const GND_AFTER = ${JSON.stringify(GN.join('|'))};
 export const GND_WORT = ${JSON.stringify(GW.join('|'))};
+export const GENITIV = ${JSON.stringify(GE.join('|'))};
 export const NORMAL = ${JSON.stringify(readWords('src/data/normale-woerter.txt').join('|'))};
 `;
 fs.mkdirSync(path.join(root, 'src/generated'), { recursive: true });

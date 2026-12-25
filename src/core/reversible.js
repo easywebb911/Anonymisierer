@@ -54,6 +54,7 @@ function numbered(state, value, base, reserved) {
 // Rolle eines einzelnen Namenswortes innerhalb einer Person
 function roleOfSingle(h, comp, entityKey, singleRoles) {
   if (h.role) return h.role; // Version 2.6.0: Rolle aus der Namensspalte (Vorname/Nachname)
+  if (h.nameRole) return h.nameRole; // Version 3.6.0 (benennung.js)
   if (h.link === 'nur Vorname') return 'Vorname';
   if (h.link === 'nur Nachname') return 'Nachname';
   if (entityKey.startsWith('N|')) {
@@ -105,7 +106,7 @@ function splitHit(h, entityKey, singleRoles) {
 
 // Berechnet für alle Treffer die Platzhalter. Ändert nur Felder für diesen Modus.
 export function assignReversible(result) {
-  const { hits, entities, fullText } = result;
+  const { hits, persons, fullText } = result;
   // Rolle für Einzelwort-Personen: mit Anrede -> Nachname
   const singleRoles = new Map();
   for (const h of hits) {
@@ -143,14 +144,14 @@ export function assignReversible(result) {
       h.parts = [{ s: h.s, e: stemEnd, text: ph }];
       h.label = ph;
     } else if (h.type === 'person') {
-      const en = entities.get(h.entity);
+      const pn = persons.get(h.nameKey || h.entity); // Version 3.6.0: Buchstabe je Person (benennung.js)
       // Version 2.3.2: Endung mit Großbuchstaben („MÜLLERS“) gehört zur Schreibweise des Platzhalters („Nachname A2“ =
       // „MÜLLERS“). Stünde sie dahinter („Nachname AS“), läse der Rückbau einen anderen Platzhalter.
       if (/\p{Lu}/u.test(h.suffix || '')) h.suffixInPh = true;
       // Version 2.3.4: Ziffern direkt hinter dem Namen („Müller2“) gehören zur Schreibweise des Platzhalters; dahinter
       // („Nachname A“ + „2“) sähe er aus wie die Schreibweise „Nachname A2“
       const tail = trailing(h, hits, fullText);
-      let hx = h;
+      let hx = h.nameSuffix ? { ...h, suffix: h.nameSuffix } : h;
       if (tail) {
         h.suffixInPh = true;
         const comps = (h.comps || []).map((c) => ({ ...c }));
@@ -161,10 +162,10 @@ export function assignReversible(result) {
       const parts = splitHit(hx, h.origEntity || h.entity, singleRoles);
       h.parts = parts.map((p) => {
         const value = fullText.slice(p.s, p.e);
-        const vk = en.letter + '|' + p.role;
+        const vk = pn.letter + '|' + p.role;
         if (!variants.has(vk)) variants.set(vk, { map: new Map(), n: 0 });
-        const ph = numbered(variants.get(vk), value, `${p.role} ${en.letter}`, reserved);
-        if (!placeholderInfo.has(ph)) placeholderInfo.set(ph, { wert: value, rolle: p.role, person: en.letter, kategorie: 'Name' });
+        const ph = numbered(variants.get(vk), value, `${p.role} ${pn.letter}`, reserved);
+        if (!placeholderInfo.has(ph)) placeholderInfo.set(ph, { wert: value, rolle: p.role, person: pn.letter, kategorie: 'Name' });
         return { s: p.s, e: p.e, text: ph };
       });
       h.label = h.parts.map((p) => p.text).join(' … ');
@@ -199,7 +200,19 @@ export function assignReversible(result) {
       placeholderInfo.set(ph, { wert: value, kategorie: CONTACT_NAMES[c.type], nurVerweis: true });
     }
   }
-  result.reversible = { placeholderInfo, contactNums, orgExact };
+  // Version 3.6.0: Platzhalter für ein einzelnes „Sturm“ außerhalb des Dokumenttexts (result.lone, siehe detect.js): Wort -> Platzhalter
+  const loneRef = new Map();
+  for (const { pn, role, words } of result.lone.values()) for (const value of words) {
+    let ph = ([...placeholderInfo].find(([, i]) => i.person === pn.letter && i.wert === value) || [])[0]; // schon im Text vergeben
+    if (!ph) {
+      const vk = pn.letter + '|' + role;
+      if (!variants.has(vk)) variants.set(vk, { map: new Map(), n: 0 });
+      ph = numbered(variants.get(vk), value, `${role} ${pn.letter}`, reserved);
+      placeholderInfo.set(ph, { wert: value, rolle: role, person: pn.letter, kategorie: 'Name', nurRef: true });
+    }
+    loneRef.set(value, ph);
+  }
+  result.reversible = { placeholderInfo, contactNums, orgExact, loneRef };
   // Bis 2.3.3 stand hier eine Warnung „Beim Rückbau würde dieser Text ebenfalls ersetzt“. Seit 2.3.4 vergibt das Tool
   // solche Platzhalter nicht mehr (siehe reserved); der Hinweis steht im Speichern-Schritt (result.placeholderWords).
 }
@@ -213,25 +226,35 @@ function trailing(h, hits, fullText) {
   return m[0].length;
 }
 
-// Schlüsseldatei (JSON). Zählt nur eingeschaltete Treffer im Text.
-export function buildRestoreKey(result, meta) {
+// Platzhalter der eingeschalteten Treffer -> Anzahl. refs: dazu der Platzhalter für ein einzelnes „Sturm“ (loneRef), wenn „Sturm“ im Text
+// irgendwo ersetzt ist. So hat höchstens die Hälfte der Namens-Einträge die Anzahl 0, und der Rückbau warnt nicht unnötig
+export function keyPlaceholders(result) {
   const counts = new Map();
   for (const h of result.hits) {
     if (!h.on) continue;
     if (h.parts) for (const p of h.parts) counts.set(p.text, (counts.get(p.text) || 0) + 1);
     else counts.set(h.label, (counts.get(h.label) || 0) + 1);
   }
+  const { placeholderInfo, loneRef } = result.reversible;
+  const values = new Set([...counts.keys()].map((ph) => placeholderInfo.get(ph)).filter((i) => i && i.kategorie === 'Name').map((i) => i.wert));
+  const refs = new Set([...loneRef].filter(([value]) => values.has(value)).map(([, ph]) => ph));
+  return { counts, refs };
+}
+
+// Schlüsseldatei (JSON). Zählt nur eingeschaltete Treffer im Text.
+export function buildRestoreKey(result, meta) {
+  const { counts, refs } = keyPlaceholders(result);
   const eintraege = [];
   for (const [ph, info] of result.reversible.placeholderInfo) {
-    if (!counts.has(ph) && !info.nurVerweis) continue;
+    if (!counts.has(ph) && !info.nurVerweis && !refs.has(ph)) continue;
     eintraege.push({ platzhalter: ph, kategorie: info.kategorie, ...(info.rolle ? { rolle: info.rolle, person: info.person } : {}),
       ...(info.einrichtung ? { einrichtung: info.einrichtung } : {}), wert: info.wert, anzahl: counts.get(ph) || 0,
       ...(info.zelle ? { zelle: info.zelle } : {}) });
   }
   const personen = [];
-  for (const en of result.entities.values()) {
-    const vs = eintraege.filter((x) => x.person === en.letter).map((x) => x.platzhalter);
-    if (vs.length) personen.push({ person: en.letter, anzeige: en.display, platzhalter: vs });
+  for (const pn of result.persons.values()) {
+    const vs = eintraege.filter((x) => x.person === pn.letter).map((x) => x.platzhalter);
+    if (vs.length) personen.push({ person: pn.letter, anzeige: pn.display, platzhalter: vs });
   }
   // Einrichtungen als eigene Art (nur wenn es welche gibt: Schlüssel ohne Einrichtung bleiben wie bisher)
   // Platzhalter-Wörter aus dem Original mit Anzahl. Nach einem exakten Rückbau stehen sie wieder genau so da (auch wenn

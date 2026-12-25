@@ -1,5 +1,5 @@
 // Nachschlagen in den eingebetteten Namenslisten.
-import { FIRST, LAST, AMBIGUOUS, STOP, STOP_RAW, GND_FIRST, GND_LAST, GND_ASK, GND_HERKUNFT, GND_ASK_FIRST, GND_AFTER, GND_WORT, NORMAL } from '../generated/names.js';
+import { FIRST, LAST, AMBIGUOUS, STOP, STOP_RAW, GND_FIRST, GND_LAST, GND_ASK, GND_HERKUNFT, GND_ASK_FIRST, GND_AFTER, GND_WORT, GENITIV, NORMAL } from '../generated/names.js';
 import { fold } from './fold.js';
 
 const F = new Set(FIRST.split('|'));
@@ -16,6 +16,8 @@ const GF = new Set(GND_FIRST.split('|').filter(Boolean));
 const GN = new Set(GND_AFTER.split('|').filter(Boolean));
 // Version 3.5.0: weitere Nachnamen, die auch ein gewöhnliches Wort sind („Katz“), nur hinter einem Vornamen gefragt
 const GW = new Set(GND_WORT.split('|').filter(Boolean));
+// Version 3.6.0: Formen auf -s, die nur als Genitiv vorkommen („maras“), nur für die Benennung (benennung.js)
+const GEN = new Set(GENITIV.split('|').filter(Boolean));
 // Version 3.2.0: feste Liste sicher normaler Wörter (nur für die Anzeige „mit ersetzte Wörter“, mitersetzt.js; keine Erkennungs-Regel)
 const NW = new Set(NORMAL.split('|'));
 const A = new Set(AMBIGUOUS.split('|'));
@@ -86,6 +88,8 @@ export function isGndHerkunft(key) { return GH.has(key); }
 // Vorname aus der Sammelfrage-Liste, der auch hinter einem Artikel gezeigt wird („die Susi“)
 export function isGndAskFirst(key) { return GAF.has(key); }
 // Vorname der bisherigen Listen (auch mehrdeutig: „Hans“, „Kai“) oder der Zusatzliste
+export function isAnyLast(key) { return L.has(key) || (G.has(key) && !GF.has(key)); }
+export function isGenitive(key) { return GEN.has(key); }
 export function isAnyFirst(key) { return F.has(key) || GF.has(key); }
 export function isNormalWord(key) { return NW.has(key); }
 export function inGndAfter(key) { return GN.has(key); }

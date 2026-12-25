@@ -6,7 +6,8 @@ import { fold, umlautVariant } from './fold.js';
 import * as lex from './lexicon.js';
 import { findContacts } from './patterns.js';
 import { findOrgs } from './orgauto.js';
-import { assignReversible, MODE_REVERSIBLE, reservedPlaceholders } from './reversible.js';
+import { assignReversible, keyPlaceholders, MODE_REVERSIBLE, reservedPlaceholders } from './reversible.js';
+import { assignPersons } from './benennung.js';
 
 const TOKEN_RE = /[\p{L}\p{M}]+(?:['’][\p{L}\p{M}]+)*(?:-[\p{L}\p{M}]+(?:['’][\p{L}\p{M}]+)*)*|\p{N}+|\S/gu;
 // Arabische Namenspräfixe mit Bindestrich: al-Hassan, el-Masri, Abd-ar-…
@@ -1133,10 +1134,41 @@ export function analyze(units, state, extra = {}) {
     en.forms.set(surface, (en.forms.get(surface) || 0) + 1);
     if (h.link || h.ambiguousLink) en.linkable.push(h);
   }
+  // Version 3.6.0: Buchstaben je Person (persons, benennung.js). Die Gruppen für Liste, Schalter und Fragen (entities) bleiben wie bisher
+  // (st.benennung === false nur für den Nachweis in tests/benennung-test.mjs: Benennung wie 3.5.0)
+  const isOn = (h) => !h.defaultOff; // einzelne Klicks (st.overrides) ändern die Benennung nicht, sonst wechselten Buchstaben je nachdem, ob neu gerechnet wird
+  if (st.benennung !== false) assignPersons({ hits, units, unitToks, fullText, gndAsk, merges: st.merges, unlinks: st.unlinks, mode: st.settings.mode, isOn });
+  const nameKey = (h) => h.nameKey || h.entity;
+  const persons = new Map();
+  for (const h of [...hits.filter((x) => !x.capsManual), ...hits.filter((x) => x.capsManual)]) {
+    if (h.type !== 'person') continue;
+    if (!persons.has(nameKey(h))) persons.set(nameKey(h), { key: nameKey(h), hits: [], forms: new Map() });
+    const pn = persons.get(nameKey(h));
+    pn.hits.push(h);
+    if (h.capsManual) continue;
+    const pre = h.joinPrev;
+    const end = h.e - (h.nameSuffix || h.suffix || '').length;
+    const surface = fullText.slice(pre ? pre.s : h.s, end);
+    pn.forms.set(surface, (pn.forms.get(surface) || 0) + 1);
+  }
   const personCounter = { n: 0 };
+  for (const pn of persons.values()) {
+    pn.letter = freeLetter(personCounter, 'Person ');
+    pn.label = st.settings.mode === 'name' ? '[NAME]' : 'Person ' + pn.letter;
+    const forms = [...pn.forms.entries()]; const pairs = pn.hits.some((h) => h.joinPrev) ? forms.filter(([f]) => /[ \u00a0]/.test(f)) : []; // „Wiebke Sturm“ vor „Sturm“
+    pn.display = ((pairs.length ? pairs : forms).sort((a, b) => b[1] - a[1] || b[0].length - a[0].length || (a[0] < b[0] ? -1 : 1))[0] || [fullText.slice(pn.hits[0].s, pn.hits[0].e)])[0];
+  }
+  // Texte außerhalb des Dokumenttexts („Foto Sturm“): Buchstabe für ein einzelnes „Sturm“ neben „Wiebke Sturm“, damit es auch dort nicht zu
+  // Wiebke gehört. Steht „Sturm“ auch im Text allein, gilt dessen Buchstabe. lone: Wort -> Person (zählt nicht mit)
+  const lone = new Map();
+  for (const h of hits) if (h.namePair) {
+    const w = h.namePair.slice(2);
+    if (!lone.has(w)) { let pn = persons.get(h.namePair); if (!pn) { pn = { key: h.namePair, hits: [], forms: new Map() }; pn.letter = freeLetter(personCounter, 'Person '); pn.label = st.settings.mode === 'name' ? '[NAME]' : 'Person ' + pn.letter; } lone.set(w, { pn, role: h.nameRole, words: new Set() }); }
+    lone.get(w).words.add(fullText.slice(h.s, h.e - (h.suffix || '').length));
+  }
+  if (lone.size) for (const h of hits) if (h.type === 'person') for (const c of h.comps || []) if (c.type === 'W' && lone.has(c.key)) lone.get(c.key).words.add(fullText.slice(c.s, c.stemEnd || c.e)); // auch „KAI“ neben „Kai“
   for (const en of entities.values()) {
-    en.letter = freeLetter(personCounter, 'Person ');
-    en.label = st.settings.mode === 'name' ? '[NAME]' : 'Person ' + en.letter;
+    en.label = [...new Set(en.hits.map((h) => persons.get(nameKey(h)).label))].map((l, i) => (i ? l.replace(/^Person /, '') : l)).join(', ');
     en.display = [...en.forms.entries()].sort((a, b) => b[1] - a[1] || b[0].length - a[0].length || (a[0] < b[0] ? -1 : 1))[0][0];
   }
 
@@ -1148,7 +1180,7 @@ export function analyze(units, state, extra = {}) {
     h.key = (h.type === 'org' ? 'o' : '') + h.s + ':' + h.e;
     const ov = st.overrides[h.key];
     h.on = ov === undefined ? !h.defaultOff : ov;
-    h.label = h.type === 'person' ? entities.get(h.entity).label : h.type === 'org' ? orgs.get(h.entity).label : CONTACT_LABELS[h.type];
+    h.label = h.type === 'person' ? persons.get(nameKey(h)).label : h.type === 'org' ? orgs.get(h.entity).label : CONTACT_LABELS[h.type];
   });
   for (const en of entities.values()) { en.hits.sort((a, b) => a.s - b.s); en.count = en.hits.filter((x) => !x.capsManual).length; }
   // Version 2.5.0 (D.2): Stelle im Sachkontext – nur Wörter der Liste „mehrdeutig“: direkt nach Artikel oder Präposition
@@ -1166,7 +1198,7 @@ export function analyze(units, state, extra = {}) {
   }
   for (const og of orgs.values()) og.count = og.hits.length;
 
-  const result = { fullText, unitStarts, hits, entities, orgs, placeholderWords, columns, colPlan, headOnly, orgWeak: auto.weak, gndAsk, autoOrgTerms: autoTerms.filter((t) => t.auto).map((t) => ({ text: t.text, entity: t.entity })) };
+  const result = { fullText, unitStarts, hits, entities, persons, lone, orgs, placeholderWords, columns, colPlan, headOnly, orgWeak: auto.weak, gndAsk, autoOrgTerms: autoTerms.filter((t) => t.auto).map((t) => ({ text: t.text, entity: t.entity })) };
   // Version 2.7.0: Webadressen/Konten in Link-Zielen, Link-Hinweisen und Feldfunktionen (nur bei eingeschaltetem Schalter)
   if (st.settings.web && extra.linkTexts && extra.linkTexts.length) result.linkTexts = extra.linkTexts;
   // Modus "rückbaufähig": Platzhalter je Namensteil und nummerierte Kontaktdaten
@@ -1421,6 +1453,10 @@ function outSuffix(suffix) {
 // Ersetzungen je Einheit: [{s, e, text}] relativ zur Einheit
 export function replacementsByUnit(result, units) {
   const per = units.map(() => []);
+  // Version 3.6.0, Modus „Person A“: „Wiebke“ + „Sturm“ derselben Person nebeneinander = ein Platzhalter, wie bei erkannten vollen Namen
+  const tails = new Map();
+  for (const h of result.hits) if (h.joinPrev && h.on && h.joinPrev.on && h.label === h.joinPrev.label && !(units[h.unit].fixed || []).some((p) => p >= h.joinPrev.e - result.unitStarts[h.unit] && p < h.s - result.unitStarts[h.unit])) tails.set(h.joinPrev, h);
+  const joined = new Set(tails.values());
   result.joins = new Set(); // TXT: Zeile i wird mit Zeile i + 1 verbunden (Einrichtung über einen Zeilenumbruch)
   for (const h of result.hits) {
     if (!h.on) continue;
@@ -1438,8 +1474,10 @@ export function replacementsByUnit(result, units) {
       for (const p of h.parts) per[h.unit].push({ s: p.s - base, e: p.e - base, text: p.text });
       continue;
     }
-    const text = h.label + (h.type === 'person' || h.type === 'org' ? outSuffix(h.suffix) : '');
-    per[h.unit].push({ s: h.s - base, e: h.e - base, text });
+    if (joined.has(h)) continue;
+    const last = tails.get(h) || h;
+    const text = h.label + (h.type === 'person' || h.type === 'org' ? outSuffix(last.nameSuffix || last.suffix) : '');
+    per[h.unit].push({ s: h.s - base, e: last.e - base, text });
   }
   return per;
 }
@@ -1563,26 +1601,53 @@ export function findLeaks(forms, texts, phrases = []) {
 
 // Ersetzer für Texte außerhalb der Prüfansicht (Metadaten, Feldfunktionen, Alternativtexte, Verweise):
 // ersetzt alle Formen bestätigter Personen sowie Kontaktdaten (gemäß Einstellungen).
+// Version 3.6.0: Gehört dasselbe Wort zu mehreren Personen („Sturm“ zu „Wiebke Sturm“ und „Jan Sturm“), gilt die Person, deren voller Name
+// hier steht („Foto Jan Sturm“), sonst die einzeln stehende (result.lone). Ohne neu benannte Namen bleibt es beim ersten Eintrag wie in 3.5.0.
+// list: [{pn, …}], prev: {e, pn, k} des vorigen Namens, nextPns: Personen des direkt folgenden Worts
+const isPair = (pn) => pn.hits.some((h) => h.namePair);
+function pickPerson(all, tk, prev, next, str) {
+  const used = all.filter((x) => x.used !== false); const list = used.length ? used : all; // rückbaufähig: nur Platzhalter, die im Schlüssel stehen
+  if (!list.some((x) => x.lone || isPair(x.pn))) return list[0];
+  const gap = (a, b) => /^[ \u00a0]$/.test(str.slice(a, b));
+  return (prev && gap(prev.e, tk.s) && list.find((x) => !x.lone && x.pn === prev.pn))
+    || (next && gap(tk.e, next.s) && next.k !== fold(tk.t) && list.find((x) => !x.lone && next.pns.has(x.pn)))
+    || list.find((x) => x.lone) || list[0];
+}
+// Alle Formen der ersetzten Namen mit ihren Personen: Schlüssel -> [{…, label, pn, lone}]
+function personForms(result, labelOf) {
+  const forms = new Map();
+  for (const pn of result.persons.values()) {
+    if (!pn.hits.some((h) => h.on)) continue;
+    for (const [k, f] of leakForms({ ...result, entities: new Map([[pn.key, pn]]) })) { if (!forms.has(k)) forms.set(k, []); forms.get(k).push({ ...f, label: labelOf(pn), pn }); }
+  }
+  for (const [k, list] of forms) { const p = list.find((x) => isPair(x.pn)); const l = p && (result.lone.get(k) || result.lone.get(fold(p.display))); if (l) { const i = list.findIndex((x) => x.pn === l.pn); if (i >= 0) list[i].lone = true; else list.push({ ...p, label: labelOf(l.pn), pn: l.pn, lone: true }); } }
+  return forms;
+}
+// Personen des Worts, das auf toks[i] folgt
+function nextOf(toks, i, forms) {
+  const t = toks[i + 1]; if (!t || !t.word) return null;
+  const m = t.t.match(/^(.+?)(['’]s|s)$/u); const k = forms.has(fold(t.t)) || !m ? fold(t.t) : fold(m[1]);
+  return forms.has(k) ? { s: t.s, k, pns: new Set(forms.get(k).filter((x) => !x.lone).map((x) => x.pn)) } : null;
+}
 export function makeGenericReplacer(result, settings) {
   if (result.reversible) return makeReversibleGeneric(result, settings);
-  const forms = new Map();
-  for (const en of result.entities.values()) {
-    if (!en.hits.some((h) => h.on)) continue;
-    for (const [k, f] of leakForms({ ...result, entities: new Map([[en.key, en]]) })) if (!forms.has(k)) forms.set(k, { ...f, label: en.label });
-  }
+  const forms = personForms(result, (pn) => pn.label);
   return (str) => {
     if (!str || !/\p{L}|\d/u.test(str)) return str;
     const reps = [];
     for (const c of findContacts(str, settings)) if (c.cert === 'sicher') reps.push({ s: c.s, e: c.e, text: CONTACT_LABELS[c.type] });
     // Einrichtungen als ganze Wortfolge (vor den Personen, Vorrang)
     for (const r of orgReplacements(str, result, (og) => og.label)) if (!reps.some((x) => r.s < x.e && r.e > x.s)) reps.push(r);
-    for (const tk of tokenize(str)) {
+    let last = null; const toks = tokenize(str);
+    for (const [i, tk] of toks.entries()) {
       if (!tk.word || reps.some((r) => tk.s < r.e && tk.e > r.s)) continue;
       let k = fold(tk.t);
       let suffix = '';
       let f = forms.get(k);
       if (!f) { const m = tk.t.match(/^(.+?)(['’]s|s)$/u); if (m) { k = fold(m[1]); f = forms.get(k); suffix = m[2]; } }
-      if (!f || (f.ambiguous && !isCap(tk.t))) continue;
+      if (!f || (f[0].ambiguous && !isCap(tk.t))) continue;
+      f = pickPerson(f, tk, last, nextOf(toks, i, forms), str);
+      last = { e: tk.e, pn: f.pn };
       reps.push({ s: tk.s, e: tk.e, text: f.label + suffix });
     }
     return reps.length ? applyReplacements(str, reps) : str;
@@ -1592,16 +1657,15 @@ export function makeGenericReplacer(result, settings) {
 // rückbaufähig: dieselben Platzhalter wie im Text, wenn die Schreibweise exakt bekannt ist.
 // Sonst "Name X" (nicht rückbaufähig; wird beim Rückbau als unbekannt gemeldet).
 function makeReversibleGeneric(result, settings) {
-  const exact = new Map(); // Schreibweise -> Platzhalter
+  const exact = new Map(); // Schreibweise -> [{ph: Platzhalter, pn: Person}]
+  const { counts, refs } = keyPlaceholders(result);
+  const loneRefs = new Set(result.reversible.loneRef.values());
+  const byLetter = new Map([...result.persons.values(), ...[...result.lone.values()].map((l) => l.pn)].map((pn) => [pn.letter, pn]));
   // Initialen und Einzelzeichen nicht: "A" in "Plan A" ist kein Name
   for (const [ph, info] of result.reversible.placeholderInfo) {
-    if (info.kategorie === 'Name' && info.rolle !== 'Initiale' && [...info.wert].length >= 2 && !exact.has(info.wert)) exact.set(info.wert, ph);
+    if (info.kategorie === 'Name' && info.rolle !== 'Initiale' && [...info.wert].length >= 2 && !(info.nurRef && !refs.has(ph))) { if (!exact.has(info.wert)) exact.set(info.wert, []); exact.get(info.wert).push({ ph, pn: byLetter.get(info.person), used: !loneRefs.size || counts.has(ph) || refs.has(ph), lone: loneRefs.has(ph) }); }
   }
-  const forms = new Map();
-  for (const en of result.entities.values()) {
-    if (!en.hits.some((h) => h.on)) continue;
-    for (const [k, f] of leakForms({ ...result, entities: new Map([[en.key, en]]) })) if (!forms.has(k)) forms.set(k, { ...f, label: 'Name ' + en.letter });
-  }
+  const forms = personForms(result, (pn) => 'Name ' + pn.letter);
   return (str) => {
     if (!str || !/\p{L}|\d/u.test(str)) return str;
     const reps = [];
@@ -1614,7 +1678,9 @@ function makeReversibleGeneric(result, settings) {
     for (const r of orgReplacements(str, result, (og, found) => result.reversible.orgExact.get(og.letter + '|' + found) || '[EINRICHTUNG]')) {
       if (!reps.some((x) => r.s < x.e && r.e > x.s)) reps.push(r);
     }
-    for (const tk of tokenize(str)) {
+    let last = null; const toks = tokenize(str);
+    const pick = (list, tk) => { const x = pickPerson(list, tk, last, nextOf(toks, toks.indexOf(tk), forms), str); last = { e: tk.e, pn: x.pn }; return x; };
+    for (const tk of toks) {
       if (!tk.word || reps.some((r) => tk.s < r.e && tk.e > r.s)) continue;
       // Version 2.3.4: Ziffern direkt dahinter („Müller2“): nur die ganze Schreibweise exakt, sonst „Name X“ samt Ziffern
       // (nie „Nachname A“ + „2“, das sähe aus wie die Schreibweise „Nachname A2“)
@@ -1622,18 +1688,18 @@ function makeReversibleGeneric(result, settings) {
       if (dg) {
         const whole = tk.t + dg[0];
         const f2 = forms.get(fold(tk.t));
-        if (exact.has(whole)) reps.push({ s: tk.s, e: tk.e + dg[0].length, text: exact.get(whole) });
-        else if (f2 && !(f2.ambiguous && !isCap(tk.t))) reps.push({ s: tk.s, e: tk.e + dg[0].length, text: f2.label });
+        if (exact.has(whole)) reps.push({ s: tk.s, e: tk.e + dg[0].length, text: pick(exact.get(whole), tk).ph });
+        else if (f2 && !(f2[0].ambiguous && !isCap(tk.t))) reps.push({ s: tk.s, e: tk.e + dg[0].length, text: pick(f2, tk).label });
         continue;
       }
       const m = tk.t.match(/^(.+?)(['’]s|s)$/u);
-      if (exact.has(tk.t)) { reps.push({ s: tk.s, e: tk.e, text: exact.get(tk.t) }); continue; }
-      if (m && exact.has(m[1])) { reps.push({ s: tk.s, e: tk.e, text: exact.get(m[1]) + m[2] }); continue; }
+      if (exact.has(tk.t)) { reps.push({ s: tk.s, e: tk.e, text: pick(exact.get(tk.t), tk).ph }); continue; }
+      if (m && exact.has(m[1])) { reps.push({ s: tk.s, e: tk.e, text: pick(exact.get(m[1]), tk).ph + m[2] }); continue; }
       let f = forms.get(fold(tk.t));
       let suffix = '';
       if (!f && m) { f = forms.get(fold(m[1])); suffix = m[2]; }
-      if (!f || (f.ambiguous && !isCap(tk.t))) continue;
-      reps.push({ s: tk.s, e: tk.e, text: f.label + suffix });
+      if (!f || (f[0].ambiguous && !isCap(tk.t))) continue;
+      reps.push({ s: tk.s, e: tk.e, text: pick(f, tk).label + suffix });
     }
     return reps.length ? applyReplacements(str, reps) : str;
   };

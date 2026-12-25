@@ -1,0 +1,365 @@
+# Platzhalter, die zur Person passen (Version 3.6.0 gegen 3.5.0)
+
+## Nur die Benennung
+
+- OK: 199 Texte und 145 Sätze, 1290 Vergleiche (Unsichere Stellen an): dieselben Treffer, Schalter, Fragen und Gruppen wie 3.5.0
+- OK:   ohne den neuen Schritt auch dieselbe Ausgabe und dieselben Trefferdaten (Unsichere Stellen an)
+- OK:   Ausgabe anders (Unsichere Stellen an): ohne Antworten in 0 Texten (erwartet 0), mit jedem Sammelfrage-Wort als „Name“ in 1 (erwartet 1), dazu in 4 der Sätze (erwartet 4)
+- OK: 199 Texte und 145 Sätze, 1290 Vergleiche (Unsichere Stellen aus): dieselben Treffer, Schalter, Fragen und Gruppen wie 3.5.0
+- OK:   ohne den neuen Schritt auch dieselbe Ausgabe und dieselben Trefferdaten (Unsichere Stellen aus)
+- OK:   Ausgabe anders (Unsichere Stellen aus): ohne Antworten in 0 Texten (erwartet 0), mit jedem Sammelfrage-Wort als „Name“ in 1 (erwartet 1), dazu in 4 der Sätze (erwartet 4)
+- OK: Liste GENITIV: genau die 12 geprüften Formen
+- OK:   keine steht in den amtlichen Listen, die Grundform ist ein Vorname
+- OK:   „Andreas“, „Lukas“, „Lias“, „Peters“, „Emils“ fehlen
+
+## Fälle
+
+- OK: „Frau Wiebke Sturm kam. Sturm bleibt. Wiebke auch.“ (rückbaufähig): „Frau Vorname A Nachname A kam. Nachname B bleibt. Nachname C auch.“ (Unsichere Stellen an)
+- OK: „Frau Wiebke Sturm kam. Sturm bleibt. Wiebke auch.“ (Person A): „Frau Person A kam. Person B bleibt. Person C auch.“ (Unsichere Stellen an)
+- OK: „Wiebke Sturms Heft“ (rückbaufähig): wie 3.5.0 (Unsichere Stellen an)
+- OK: „Wiebke Sturms Heft“ (Person A): wie 3.5.0 (Unsichere Stellen an)
+- OK: „Hans-Peter Sturm“ (rückbaufähig): „Vorname A Nachname A“ (Unsichere Stellen an)
+- OK: „Hans-Peter Sturm“ (Person A): „Person A“ (Unsichere Stellen an)
+- OK: „WIEBKE STURM kam.“ (rückbaufähig): „Vorname A Nachname A kam.“ (Unsichere Stellen an)
+- OK: „WIEBKE STURM kam.“ (Person A): „Person A kam.“ (Unsichere Stellen an)
+- OK: „Emma Frühling, Emma Sonntag“ (rückbaufähig): „Vorname A Nachname A, Vorname B Sonntag“ (Unsichere Stellen an)
+- OK: „Emma Frühling, Emma Sonntag“ (Person A): „Person A, Person B Sonntag“ (Unsichere Stellen an)
+- OK: „Frau Wiebke Sturm kam.“ (rückbaufähig): „Frau Vorname A Nachname A kam.“ (Unsichere Stellen an)
+- OK: „Frau Wiebke Sturm kam.“ (Person A): „Frau Person A kam.“ (Unsichere Stellen an)
+- OK: „Mara fehlt. Maras Mutter rief an.“ (rückbaufähig): „Vorname A fehlt. Vorname As Mutter rief an.“ (Unsichere Stellen an)
+- OK: „Mara fehlt. Maras Mutter rief an.“ (Person A): „Person A fehlt. Person As Mutter rief an.“ (Unsichere Stellen an)
+- OK: „Mara Koch fehlt. Maras neue Lehrerin kam.“ (rückbaufähig): „Vorname A Nachname A fehlt. Vorname As neue Lehrerin kam.“ (Unsichere Stellen an)
+- OK: „Mara Koch fehlt. Maras neue Lehrerin kam.“ (Person A): „Person A fehlt. Person As neue Lehrerin kam.“ (Unsichere Stellen an)
+- OK: „Wiebke Sturm fehlt. Frau Sturm rief an.“ (rückbaufähig): „Vorname A Nachname A fehlt. Frau Nachname B rief an.“ (Unsichere Stellen an)
+- OK: „Wiebke Sturm fehlt. Frau Sturm rief an.“ (Person A): „Person A fehlt. Frau Person B rief an.“ (Unsichere Stellen an)
+- OK: „Frau Wiebke Sturm und Herr Sturm. Sturm kam.“ (rückbaufähig): „Frau Vorname A Nachname A und Herr Nachname B. Nachname B kam.“ (Unsichere Stellen an)
+- OK: „Frau Wiebke Sturm und Herr Sturm. Sturm kam.“ (Person A): „Frau Person A und Herr Person B. Person B kam.“ (Unsichere Stellen an)
+- OK: „Wiebke Sturm fehlt. Familie Sturm weiß es.“ (rückbaufähig): „Vorname A Nachname A fehlt. Familie Nachname B weiß es.“ (Unsichere Stellen an)
+- OK: „Wiebke Sturm fehlt. Familie Sturm weiß es.“ (Person A): „Person A fehlt. Familie Person B weiß es.“ (Unsichere Stellen an)
+- OK: „Wiebke Sturm und Jan Sturm fehlen. Sturm kommt.“ (rückbaufähig): „Vorname A Nachname A und Vorname B Nachname B fehlen. Nachname C kommt.“ (Unsichere Stellen an)
+- OK: „Wiebke Sturm und Jan Sturm fehlen. Sturm kommt.“ (Person A): „Person A und Person B fehlen. Person C kommt.“ (Unsichere Stellen an)
+- OK: „Wiebke Sturm und Wiebke Koch fehlen. Wiebke kommt.“ (rückbaufähig): „Vorname A Nachname A und Vorname B Nachname B fehlen. Vorname C kommt.“ (Unsichere Stellen an)
+- OK: „Wiebke Sturm und Wiebke Koch fehlen. Wiebke kommt.“ (Person A): „Person A und Person B fehlen. Person C kommt.“ (Unsichere Stellen an)
+- OK: „Wiebke Sturm fehlt.⏎Wiebke K. und Wiebke B. kommen.
+Sturm, Susi fehlt auch.“ (rückbaufähig): „Vorname A Nachname A fehlt.
+Vorname B K. und Vorname B B. kommen.
+Nachname C, Susi fehlt auch.“ (Unsichere Stellen an)
+- OK: „Wiebke Sturm fehlt.⏎Wiebke K. und Wiebke B. kommen.
+Sturm, Susi fehlt auch.“ (Person A): „Person A fehlt.
+Person B K. und Person B B. kommen.
+Person C, Susi fehlt auch.“ (Unsichere Stellen an)
+- OK: „Jan Sturm fehlt heute. Jan Hammer-Koch kam. Sturm ist krank.“ (rückbaufähig): „Vorname A Nachname A fehlt heute. Vorname B Hammer-Koch kam. Nachname C ist krank.“ (Unsichere Stellen an)
+- OK: „Jan Sturm fehlt heute. Jan Hammer-Koch kam. Sturm ist krank.“ (Person A): „Person A fehlt heute. Person B Hammer-Koch kam. Person C ist krank.“ (Unsichere Stellen an)
+- OK: „Wiebke Sturm fehlt. Sturm, Zorabell“ (rückbaufähig): „Vorname A Nachname A fehlt. Nachname B, Zorabell“ (Unsichere Stellen an)
+- OK: „Wiebke Sturm fehlt. Sturm, Zorabell“ (Person A): „Person A fehlt. Person B, Zorabell“ (Unsichere Stellen an)
+- OK: „Wiebke Sturm fehlt. Wiebke (Quorl) kam.“ (rückbaufähig): „Vorname A Nachname A fehlt. Vorname B (Quorl) kam.“ (Unsichere Stellen an)
+- OK: „Wiebke Sturm fehlt. Wiebke (Quorl) kam.“ (Person A): „Person A fehlt. Person B (Quorl) kam.“ (Unsichere Stellen an)
+- OK: „Wiebke Sturm fehlt. Ihr Vater heißt Sturm.“ (rückbaufähig): „Vorname A Nachname A fehlt. Ihr Vater heißt Nachname B.“ (Unsichere Stellen an)
+- OK: „Wiebke Sturm fehlt. Ihr Vater heißt Sturm.“ (Person A): „Person A fehlt. Ihr Vater heißt Person B.“ (Unsichere Stellen an)
+- OK: „Wiebke Sturm fehlt. Eltern: Sturm“ (rückbaufähig): „Vorname A Nachname A fehlt. Eltern: Nachname B“ (Unsichere Stellen an)
+- OK: „Wiebke Sturm fehlt. Eltern: Sturm“ (Person A): „Person A fehlt. Eltern: Person B“ (Unsichere Stellen an)
+- OK: „Frau Wiebke Sturm fehlt. Herr und Frau Sturm kamen.“ (rückbaufähig): „Frau Vorname A Nachname A fehlt. Herr und Frau Nachname B kamen.“ (Unsichere Stellen an)
+- OK: „Frau Wiebke Sturm fehlt. Herr und Frau Sturm kamen.“ (Person A): „Frau Person A fehlt. Herr und Frau Person B kamen.“ (Unsichere Stellen an)
+- OK: „Wiebke Sturm fehlt. Der alte Sturm kam.“ (rückbaufähig): „Vorname A Nachname A fehlt. Der alte Nachname B kam.“ (Unsichere Stellen an)
+- OK: „Wiebke Sturm fehlt. Der alte Sturm kam.“ (Person A): „Person A fehlt. Der alte Person B kam.“ (Unsichere Stellen an)
+- OK: „Herr Jan Sturm kam. Herr Dr. Sturm auch.“ (rückbaufähig): „Herr Vorname A Nachname A kam. Herr Dr. Nachname B auch.“ (Unsichere Stellen an)
+- OK: „Herr Jan Sturm kam. Herr Dr. Sturm auch.“ (Person A): „Herr Person A kam. Herr Dr. Person B auch.“ (Unsichere Stellen an)
+- OK: „Herr Dr. Jan Sturm kam. Herr Sturm auch.“ (rückbaufähig): „Herr Dr. Vorname A Nachname A kam. Herr Nachname B auch.“ (Unsichere Stellen an)
+- OK: „Herr Dr. Jan Sturm kam. Herr Sturm auch.“ (Person A): „Herr Dr. Person A kam. Herr Person B auch.“ (Unsichere Stellen an)
+- OK: „Wiebke Sturm und Wiebke kamen.“ (rückbaufähig): „Vorname A Nachname A und Vorname B kamen.“ (Unsichere Stellen an)
+- OK: „Wiebke Sturm und Wiebke kamen.“ (Person A): „Person A und Person B kamen.“ (Unsichere Stellen an)
+- OK: „Mara Koch und Mara K. fehlen. Maras Mutter kam.“ (rückbaufähig): wie 3.5.0 (Unsichere Stellen an)
+- OK: „Mara Koch und Mara K. fehlen. Maras Mutter kam.“ (Person A): wie 3.5.0 (Unsichere Stellen an)
+- OK: „Frau Emma Sturm kam. Ihre Mutter, Frau Sturm, auch.“ (rückbaufähig): „Frau Vorname A Nachname A kam. Ihre Mutter, Frau Nachname B, auch.“ (Unsichere Stellen an)
+- OK: „Frau Emma Sturm kam. Ihre Mutter, Frau Sturm, auch.“ (Person A): „Frau Person A kam. Ihre Mutter, Frau Person B, auch.“ (Unsichere Stellen an)
+- OK: „Emma Sturm fehlt. Ihr Bruder ist Sturm.“ (rückbaufähig): „Vorname A Nachname A fehlt. Ihr Bruder ist Nachname B.“ (Unsichere Stellen an)
+- OK: „Emma Sturm fehlt. Ihr Bruder ist Sturm.“ (Person A): „Person A fehlt. Ihr Bruder ist Person B.“ (Unsichere Stellen an)
+- OK: „Emma Sturm fehlt. Gespräch mit Sturm senior.“ (rückbaufähig): „Vorname A Nachname A fehlt. Gespräch mit Nachname B senior.“ (Unsichere Stellen an)
+- OK: „Emma Sturm fehlt. Gespräch mit Sturm senior.“ (Person A): „Person A fehlt. Gespräch mit Person B senior.“ (Unsichere Stellen an)
+- OK: „Emma Sturm fehlt. Sturm sen. rief an.“ (rückbaufähig): „Vorname A Nachname A fehlt. Nachname B sen. rief an.“ (Unsichere Stellen an)
+- OK: „Emma Sturm fehlt. Sturm sen. rief an.“ (Person A): „Person A fehlt. Person B sen. rief an.“ (Unsichere Stellen an)
+- OK: „Emma Sturm sitzt neben Emma aus der 4b.“ (rückbaufähig): „Vorname A Nachname A sitzt neben Vorname B aus der 4b.“ (Unsichere Stellen an)
+- OK: „Emma Sturm sitzt neben Emma aus der 4b.“ (Person A): „Person A sitzt neben Person B aus der 4b.“ (Unsichere Stellen an)
+- OK: „Wiebke Koch fehlt. Wiebke kommt. Wiebke Sturm auch.“ (rückbaufähig): „Vorname A Nachname A fehlt. Vorname B kommt. Vorname C Nachname C auch.“ (Unsichere Stellen an)
+- OK: „Wiebke Koch fehlt. Wiebke kommt. Wiebke Sturm auch.“ (Person A): „Person A fehlt. Person B kommt. Person C auch.“ (Unsichere Stellen an)
+- OK: „Maras Freundin Mara kam.“ (rückbaufähig): wie 3.5.0 (Unsichere Stellen an)
+- OK: „Maras Freundin Mara kam.“ (Person A): wie 3.5.0 (Unsichere Stellen an)
+- OK: „Frau Mara unterrichtet Mathe. Maras Mutter rief an.“ (rückbaufähig): wie 3.5.0 (Unsichere Stellen an)
+- OK: „Frau Mara unterrichtet Mathe. Maras Mutter rief an.“ (Person A): wie 3.5.0 (Unsichere Stellen an)
+- OK: „Herr Leo unterrichtet 3a. Leos Mutter rief an.“ (rückbaufähig): wie 3.5.0 (Unsichere Stellen an)
+- OK: „Herr Leo unterrichtet 3a. Leos Mutter rief an.“ (Person A): wie 3.5.0 (Unsichere Stellen an)
+- OK: „Mara fehlt. Maras Mutter rief an. Mara kommt morgen.“ (rückbaufähig): „Vorname A fehlt. Vorname As Mutter rief an. Vorname A kommt morgen.“ (Unsichere Stellen an)
+- OK: „Mara fehlt. Maras Mutter rief an. Mara kommt morgen.“ (Person A): „Person A fehlt. Person As Mutter rief an. Person A kommt morgen.“ (Unsichere Stellen an)
+- OK: „Mara fehlt. Maras Cousine Mara kam auch.“ (rückbaufähig): wie 3.5.0 (Unsichere Stellen an)
+- OK: „Mara fehlt. Maras Cousine Mara kam auch.“ (Person A): wie 3.5.0 (Unsichere Stellen an)
+- OK: „Maras Freundin kam. Sie heißt Mara.“ (rückbaufähig): wie 3.5.0 (Unsichere Stellen an)
+- OK: „Maras Freundin kam. Sie heißt Mara.“ (Person A): wie 3.5.0 (Unsichere Stellen an)
+- OK: „Maras Freundin kam. Das ist Mara.“ (rückbaufähig): wie 3.5.0 (Unsichere Stellen an)
+- OK: „Maras Freundin kam. Das ist Mara.“ (Person A): wie 3.5.0 (Unsichere Stellen an)
+- OK: „Mara aus der 4b fehlt. Maras Mutter kam.“ (rückbaufähig): wie 3.5.0 (Unsichere Stellen an)
+- OK: „Mara aus der 4b fehlt. Maras Mutter kam.“ (Person A): wie 3.5.0 (Unsichere Stellen an)
+- OK: „Mara, 4b, fehlt. Maras Mutter kam.“ (rückbaufähig): wie 3.5.0 (Unsichere Stellen an)
+- OK: „Mara, 4b, fehlt. Maras Mutter kam.“ (Person A): wie 3.5.0 (Unsichere Stellen an)
+- OK: „Eine andere Mara kam. Maras Mutter auch.“ (rückbaufähig): wie 3.5.0 (Unsichere Stellen an)
+- OK: „Eine andere Mara kam. Maras Mutter auch.“ (Person A): wie 3.5.0 (Unsichere Stellen an)
+- OK: „Mara⏎Maras Mutter kam.“ (rückbaufähig): wie 3.5.0 (Unsichere Stellen an)
+- OK: „Mara⏎Maras Mutter kam.“ (Person A): wie 3.5.0 (Unsichere Stellen an)
+- OK: „Lehrerin Mara kam. Maras Mutter auch.“ (rückbaufähig): wie 3.5.0 (Unsichere Stellen an)
+- OK: „Lehrerin Mara kam. Maras Mutter auch.“ (Person A): wie 3.5.0 (Unsichere Stellen an)
+- OK: „Mara K. fehlt. Maras Mutter kam.“ (rückbaufähig): wie 3.5.0 (Unsichere Stellen an)
+- OK: „Mara K. fehlt. Maras Mutter kam.“ (Person A): wie 3.5.0 (Unsichere Stellen an)
+- OK: „Mara fehlt usw. Maras Mutter kam.“ (rückbaufähig): wie 3.5.0 (Unsichere Stellen an)
+- OK: „Mara fehlt usw. Maras Mutter kam.“ (Person A): wie 3.5.0 (Unsichere Stellen an)
+- OK: „Kurz, Wiebke Quorl, Wiebke Sturm, Mara“ (rückbaufähig): wie 3.5.0 (Unsichere Stellen an)
+- OK: „Kurz, Wiebke Quorl, Wiebke Sturm, Mara“ (Person A): wie 3.5.0 (Unsichere Stellen an)
+- OK: „Wiebke Kurz, Emma Sturm, Mara fehlen.“ (rückbaufähig): „Vorname A Nachname A, Vorname B Nachname B, Vorname C fehlen.“ (Unsichere Stellen an)
+- OK: „Wiebke Kurz, Emma Sturm, Mara fehlen.“ (Person A): „Person A, Person B, Person C fehlen.“ (Unsichere Stellen an)
+- OK: „Jan Sturm fehlt. Jan Sturm senior kam.“ (rückbaufähig): wie 3.5.0 (Unsichere Stellen an)
+- OK: „Jan Sturm fehlt. Jan Sturm senior kam.“ (Person A): wie 3.5.0 (Unsichere Stellen an)
+- OK: „Quorl Emma Sturm Zorabell“ (rückbaufähig): wie 3.5.0 (Unsichere Stellen an)
+- OK: „Quorl Emma Sturm Zorabell“ (Person A): wie 3.5.0 (Unsichere Stellen an)
+- OK: „Mara und Mara Koch fehlen. Maras Mutter kam.“ (rückbaufähig): wie 3.5.0 (Unsichere Stellen an)
+- OK: „Mara und Mara Koch fehlen. Maras Mutter kam.“ (Person A): wie 3.5.0 (Unsichere Stellen an)
+- OK: „Frau Kim Sturm und Herr Kim Sturm.“ (rückbaufähig): wie 3.5.0 (Unsichere Stellen an)
+- OK: „Frau Kim Sturm und Herr Kim Sturm.“ (Person A): wie 3.5.0 (Unsichere Stellen an)
+- OK: „Quorl, Mara Sturm, Leo“ (rückbaufähig): wie 3.5.0 (Unsichere Stellen an)
+- OK: „Quorl, Mara Sturm, Leo“ (Person A): wie 3.5.0 (Unsichere Stellen an)
+- OK: „Maras fehlt. Mara kommt.“ (rückbaufähig): wie 3.5.0 (Unsichere Stellen an)
+- OK: „Maras fehlt. Mara kommt.“ (Person A): wie 3.5.0 (Unsichere Stellen an)
+- OK: „Mara kam. Frau Maras auch.“ (rückbaufähig): wie 3.5.0 (Unsichere Stellen an)
+- OK: „Mara kam. Frau Maras auch.“ (Person A): wie 3.5.0 (Unsichere Stellen an)
+- OK: „Heute hat Maras Geburtstag. Mara nicht.“ (rückbaufähig): wie 3.5.0 (Unsichere Stellen an)
+- OK: „Heute hat Maras Geburtstag. Mara nicht.“ (Person A): wie 3.5.0 (Unsichere Stellen an)
+- OK: „Mara kam. Quirine Maras Mutter auch.“ (rückbaufähig): wie 3.5.0 (Unsichere Stellen an)
+- OK: „Mara kam. Quirine Maras Mutter auch.“ (Person A): wie 3.5.0 (Unsichere Stellen an)
+- OK: „Emil fehlt. Emils Mutter kam.“ (rückbaufähig): wie 3.5.0 (Unsichere Stellen an)
+- OK: „Emil fehlt. Emils Mutter kam.“ (Person A): wie 3.5.0 (Unsichere Stellen an)
+- OK: „Andrea fehlt. Andreas Mutter kam.“ (rückbaufähig): wie 3.5.0 (Unsichere Stellen an)
+- OK: „Andrea fehlt. Andreas Mutter kam.“ (Person A): wie 3.5.0 (Unsichere Stellen an)
+- OK: „Lia fehlt. Lias Mutter kam.“ (rückbaufähig): wie 3.5.0 (Unsichere Stellen an)
+- OK: „Lia fehlt. Lias Mutter kam.“ (Person A): wie 3.5.0 (Unsichere Stellen an)
+- OK: „Peter fehlt. Peters Mutter kam.“ (rückbaufähig): wie 3.5.0 (Unsichere Stellen an)
+- OK: „Peter fehlt. Peters Mutter kam.“ (Person A): wie 3.5.0 (Unsichere Stellen an)
+- OK: „Susi Sturm kam.“ (rückbaufähig): wie 3.5.0 (Unsichere Stellen an)
+- OK: „Susi Sturm kam.“ (Person A): wie 3.5.0 (Unsichere Stellen an)
+- OK: „Wiebke Marie Sturm kam.“ (rückbaufähig): wie 3.5.0 (Unsichere Stellen an)
+- OK: „Wiebke Marie Sturm kam.“ (Person A): wie 3.5.0 (Unsichere Stellen an)
+- OK: „Sturm, Wiebke“ (rückbaufähig): wie 3.5.0 (Unsichere Stellen an)
+- OK: „Sturm, Wiebke“ (Person A): wie 3.5.0 (Unsichere Stellen an)
+- OK: „Frau Wiebke⏎Sturm kam.“ (rückbaufähig): wie 3.5.0 (Unsichere Stellen an)
+- OK: „Frau Wiebke⏎Sturm kam.“ (Person A): wie 3.5.0 (Unsichere Stellen an)
+- OK: „Wiebke  Sturm“ (rückbaufähig): wie 3.5.0 (Unsichere Stellen an)
+- OK: „Wiebke  Sturm“ (Person A): wie 3.5.0 (Unsichere Stellen an)
+- OK: „Lenas Sturm“ (rückbaufähig): wie 3.5.0 (Unsichere Stellen an)
+- OK: „Lenas Sturm“ (Person A): wie 3.5.0 (Unsichere Stellen an)
+- OK: „Frau Wiebke Sturm kam. Sturm bleibt. Wiebke auch.“ (rückbaufähig): „Frau Vorname A Nachname A kam. Nachname B bleibt. Nachname C auch.“ (Unsichere Stellen aus)
+- OK: „Frau Wiebke Sturm kam. Sturm bleibt. Wiebke auch.“ (Person A): „Frau Person A kam. Person B bleibt. Person C auch.“ (Unsichere Stellen aus)
+- OK: „Wiebke Sturms Heft“ (rückbaufähig): wie 3.5.0 (Unsichere Stellen aus)
+- OK: „Wiebke Sturms Heft“ (Person A): wie 3.5.0 (Unsichere Stellen aus)
+- OK: „Hans-Peter Sturm“ (rückbaufähig): „Vorname A Nachname A“ (Unsichere Stellen aus)
+- OK: „Hans-Peter Sturm“ (Person A): „Person A“ (Unsichere Stellen aus)
+- OK: „WIEBKE STURM kam.“ (rückbaufähig): „Vorname A Nachname A kam.“ (Unsichere Stellen aus)
+- OK: „WIEBKE STURM kam.“ (Person A): „Person A kam.“ (Unsichere Stellen aus)
+- OK: „Emma Frühling, Emma Sonntag“ (rückbaufähig): „Vorname A Nachname A, Vorname B Sonntag“ (Unsichere Stellen aus)
+- OK: „Emma Frühling, Emma Sonntag“ (Person A): „Person A, Person B Sonntag“ (Unsichere Stellen aus)
+- OK: „Frau Wiebke Sturm kam.“ (rückbaufähig): „Frau Vorname A Nachname A kam.“ (Unsichere Stellen aus)
+- OK: „Frau Wiebke Sturm kam.“ (Person A): „Frau Person A kam.“ (Unsichere Stellen aus)
+- OK: „Mara fehlt. Maras Mutter rief an.“ (rückbaufähig): „Vorname A fehlt. Vorname As Mutter rief an.“ (Unsichere Stellen aus)
+- OK: „Mara fehlt. Maras Mutter rief an.“ (Person A): „Person A fehlt. Person As Mutter rief an.“ (Unsichere Stellen aus)
+- OK: „Mara Koch fehlt. Maras neue Lehrerin kam.“ (rückbaufähig): „Vorname A Nachname A fehlt. Vorname As neue Lehrerin kam.“ (Unsichere Stellen aus)
+- OK: „Mara Koch fehlt. Maras neue Lehrerin kam.“ (Person A): „Person A fehlt. Person As neue Lehrerin kam.“ (Unsichere Stellen aus)
+- OK: „Wiebke Sturm fehlt. Frau Sturm rief an.“ (rückbaufähig): „Vorname A Nachname A fehlt. Frau Nachname B rief an.“ (Unsichere Stellen aus)
+- OK: „Wiebke Sturm fehlt. Frau Sturm rief an.“ (Person A): „Person A fehlt. Frau Person B rief an.“ (Unsichere Stellen aus)
+- OK: „Frau Wiebke Sturm und Herr Sturm. Sturm kam.“ (rückbaufähig): „Frau Vorname A Nachname A und Herr Nachname B. Nachname B kam.“ (Unsichere Stellen aus)
+- OK: „Frau Wiebke Sturm und Herr Sturm. Sturm kam.“ (Person A): „Frau Person A und Herr Person B. Person B kam.“ (Unsichere Stellen aus)
+- OK: „Wiebke Sturm fehlt. Familie Sturm weiß es.“ (rückbaufähig): „Vorname A Nachname A fehlt. Familie Nachname B weiß es.“ (Unsichere Stellen aus)
+- OK: „Wiebke Sturm fehlt. Familie Sturm weiß es.“ (Person A): „Person A fehlt. Familie Person B weiß es.“ (Unsichere Stellen aus)
+- OK: „Wiebke Sturm und Jan Sturm fehlen. Sturm kommt.“ (rückbaufähig): „Vorname A Nachname A und Vorname B Nachname B fehlen. Nachname C kommt.“ (Unsichere Stellen aus)
+- OK: „Wiebke Sturm und Jan Sturm fehlen. Sturm kommt.“ (Person A): „Person A und Person B fehlen. Person C kommt.“ (Unsichere Stellen aus)
+- OK: „Wiebke Sturm und Wiebke Koch fehlen. Wiebke kommt.“ (rückbaufähig): „Vorname A Nachname A und Vorname B Nachname B fehlen. Vorname C kommt.“ (Unsichere Stellen aus)
+- OK: „Wiebke Sturm und Wiebke Koch fehlen. Wiebke kommt.“ (Person A): „Person A und Person B fehlen. Person C kommt.“ (Unsichere Stellen aus)
+- OK: „Wiebke Sturm fehlt.⏎Wiebke K. und Wiebke B. kommen.
+Sturm, Susi fehlt auch.“ (rückbaufähig): „Vorname A Nachname A fehlt.
+Vorname B K. und Vorname B B. kommen.
+Nachname C, Susi fehlt auch.“ (Unsichere Stellen aus)
+- OK: „Wiebke Sturm fehlt.⏎Wiebke K. und Wiebke B. kommen.
+Sturm, Susi fehlt auch.“ (Person A): „Person A fehlt.
+Person B K. und Person B B. kommen.
+Person C, Susi fehlt auch.“ (Unsichere Stellen aus)
+- OK: „Jan Sturm fehlt heute. Jan Hammer-Koch kam. Sturm ist krank.“ (rückbaufähig): „Vorname A Nachname A fehlt heute. Vorname B Hammer-Koch kam. Nachname C ist krank.“ (Unsichere Stellen aus)
+- OK: „Jan Sturm fehlt heute. Jan Hammer-Koch kam. Sturm ist krank.“ (Person A): „Person A fehlt heute. Person B Hammer-Koch kam. Person C ist krank.“ (Unsichere Stellen aus)
+- OK: „Wiebke Sturm fehlt. Sturm, Zorabell“ (rückbaufähig): „Vorname A Nachname A fehlt. Nachname B, Zorabell“ (Unsichere Stellen aus)
+- OK: „Wiebke Sturm fehlt. Sturm, Zorabell“ (Person A): „Person A fehlt. Person B, Zorabell“ (Unsichere Stellen aus)
+- OK: „Wiebke Sturm fehlt. Wiebke (Quorl) kam.“ (rückbaufähig): „Vorname A Nachname A fehlt. Vorname B (Quorl) kam.“ (Unsichere Stellen aus)
+- OK: „Wiebke Sturm fehlt. Wiebke (Quorl) kam.“ (Person A): „Person A fehlt. Person B (Quorl) kam.“ (Unsichere Stellen aus)
+- OK: „Wiebke Sturm fehlt. Ihr Vater heißt Sturm.“ (rückbaufähig): „Vorname A Nachname A fehlt. Ihr Vater heißt Nachname B.“ (Unsichere Stellen aus)
+- OK: „Wiebke Sturm fehlt. Ihr Vater heißt Sturm.“ (Person A): „Person A fehlt. Ihr Vater heißt Person B.“ (Unsichere Stellen aus)
+- OK: „Wiebke Sturm fehlt. Eltern: Sturm“ (rückbaufähig): „Vorname A Nachname A fehlt. Eltern: Nachname B“ (Unsichere Stellen aus)
+- OK: „Wiebke Sturm fehlt. Eltern: Sturm“ (Person A): „Person A fehlt. Eltern: Person B“ (Unsichere Stellen aus)
+- OK: „Frau Wiebke Sturm fehlt. Herr und Frau Sturm kamen.“ (rückbaufähig): „Frau Vorname A Nachname A fehlt. Herr und Frau Nachname B kamen.“ (Unsichere Stellen aus)
+- OK: „Frau Wiebke Sturm fehlt. Herr und Frau Sturm kamen.“ (Person A): „Frau Person A fehlt. Herr und Frau Person B kamen.“ (Unsichere Stellen aus)
+- OK: „Wiebke Sturm fehlt. Der alte Sturm kam.“ (rückbaufähig): „Vorname A Nachname A fehlt. Der alte Nachname B kam.“ (Unsichere Stellen aus)
+- OK: „Wiebke Sturm fehlt. Der alte Sturm kam.“ (Person A): „Person A fehlt. Der alte Person B kam.“ (Unsichere Stellen aus)
+- OK: „Herr Jan Sturm kam. Herr Dr. Sturm auch.“ (rückbaufähig): „Herr Vorname A Nachname A kam. Herr Dr. Nachname B auch.“ (Unsichere Stellen aus)
+- OK: „Herr Jan Sturm kam. Herr Dr. Sturm auch.“ (Person A): „Herr Person A kam. Herr Dr. Person B auch.“ (Unsichere Stellen aus)
+- OK: „Herr Dr. Jan Sturm kam. Herr Sturm auch.“ (rückbaufähig): „Herr Dr. Vorname A Nachname A kam. Herr Nachname B auch.“ (Unsichere Stellen aus)
+- OK: „Herr Dr. Jan Sturm kam. Herr Sturm auch.“ (Person A): „Herr Dr. Person A kam. Herr Person B auch.“ (Unsichere Stellen aus)
+- OK: „Wiebke Sturm und Wiebke kamen.“ (rückbaufähig): „Vorname A Nachname A und Vorname B kamen.“ (Unsichere Stellen aus)
+- OK: „Wiebke Sturm und Wiebke kamen.“ (Person A): „Person A und Person B kamen.“ (Unsichere Stellen aus)
+- OK: „Mara Koch und Mara K. fehlen. Maras Mutter kam.“ (rückbaufähig): wie 3.5.0 (Unsichere Stellen aus)
+- OK: „Mara Koch und Mara K. fehlen. Maras Mutter kam.“ (Person A): wie 3.5.0 (Unsichere Stellen aus)
+- OK: „Frau Emma Sturm kam. Ihre Mutter, Frau Sturm, auch.“ (rückbaufähig): „Frau Vorname A Nachname A kam. Ihre Mutter, Frau Nachname B, auch.“ (Unsichere Stellen aus)
+- OK: „Frau Emma Sturm kam. Ihre Mutter, Frau Sturm, auch.“ (Person A): „Frau Person A kam. Ihre Mutter, Frau Person B, auch.“ (Unsichere Stellen aus)
+- OK: „Emma Sturm fehlt. Ihr Bruder ist Sturm.“ (rückbaufähig): „Vorname A Nachname A fehlt. Ihr Bruder ist Nachname B.“ (Unsichere Stellen aus)
+- OK: „Emma Sturm fehlt. Ihr Bruder ist Sturm.“ (Person A): „Person A fehlt. Ihr Bruder ist Person B.“ (Unsichere Stellen aus)
+- OK: „Emma Sturm fehlt. Gespräch mit Sturm senior.“ (rückbaufähig): „Vorname A Nachname A fehlt. Gespräch mit Nachname B senior.“ (Unsichere Stellen aus)
+- OK: „Emma Sturm fehlt. Gespräch mit Sturm senior.“ (Person A): „Person A fehlt. Gespräch mit Person B senior.“ (Unsichere Stellen aus)
+- OK: „Emma Sturm fehlt. Sturm sen. rief an.“ (rückbaufähig): „Vorname A Nachname A fehlt. Nachname B sen. rief an.“ (Unsichere Stellen aus)
+- OK: „Emma Sturm fehlt. Sturm sen. rief an.“ (Person A): „Person A fehlt. Person B sen. rief an.“ (Unsichere Stellen aus)
+- OK: „Emma Sturm sitzt neben Emma aus der 4b.“ (rückbaufähig): „Vorname A Nachname A sitzt neben Vorname B aus der 4b.“ (Unsichere Stellen aus)
+- OK: „Emma Sturm sitzt neben Emma aus der 4b.“ (Person A): „Person A sitzt neben Person B aus der 4b.“ (Unsichere Stellen aus)
+- OK: „Wiebke Koch fehlt. Wiebke kommt. Wiebke Sturm auch.“ (rückbaufähig): „Vorname A Nachname A fehlt. Vorname B kommt. Vorname C Nachname C auch.“ (Unsichere Stellen aus)
+- OK: „Wiebke Koch fehlt. Wiebke kommt. Wiebke Sturm auch.“ (Person A): „Person A fehlt. Person B kommt. Person C auch.“ (Unsichere Stellen aus)
+- OK: „Maras Freundin Mara kam.“ (rückbaufähig): wie 3.5.0 (Unsichere Stellen aus)
+- OK: „Maras Freundin Mara kam.“ (Person A): wie 3.5.0 (Unsichere Stellen aus)
+- OK: „Frau Mara unterrichtet Mathe. Maras Mutter rief an.“ (rückbaufähig): wie 3.5.0 (Unsichere Stellen aus)
+- OK: „Frau Mara unterrichtet Mathe. Maras Mutter rief an.“ (Person A): wie 3.5.0 (Unsichere Stellen aus)
+- OK: „Herr Leo unterrichtet 3a. Leos Mutter rief an.“ (rückbaufähig): wie 3.5.0 (Unsichere Stellen aus)
+- OK: „Herr Leo unterrichtet 3a. Leos Mutter rief an.“ (Person A): wie 3.5.0 (Unsichere Stellen aus)
+- OK: „Mara fehlt. Maras Mutter rief an. Mara kommt morgen.“ (rückbaufähig): „Vorname A fehlt. Vorname As Mutter rief an. Vorname A kommt morgen.“ (Unsichere Stellen aus)
+- OK: „Mara fehlt. Maras Mutter rief an. Mara kommt morgen.“ (Person A): „Person A fehlt. Person As Mutter rief an. Person A kommt morgen.“ (Unsichere Stellen aus)
+- OK: „Mara fehlt. Maras Cousine Mara kam auch.“ (rückbaufähig): wie 3.5.0 (Unsichere Stellen aus)
+- OK: „Mara fehlt. Maras Cousine Mara kam auch.“ (Person A): wie 3.5.0 (Unsichere Stellen aus)
+- OK: „Maras Freundin kam. Sie heißt Mara.“ (rückbaufähig): wie 3.5.0 (Unsichere Stellen aus)
+- OK: „Maras Freundin kam. Sie heißt Mara.“ (Person A): wie 3.5.0 (Unsichere Stellen aus)
+- OK: „Maras Freundin kam. Das ist Mara.“ (rückbaufähig): wie 3.5.0 (Unsichere Stellen aus)
+- OK: „Maras Freundin kam. Das ist Mara.“ (Person A): wie 3.5.0 (Unsichere Stellen aus)
+- OK: „Mara aus der 4b fehlt. Maras Mutter kam.“ (rückbaufähig): wie 3.5.0 (Unsichere Stellen aus)
+- OK: „Mara aus der 4b fehlt. Maras Mutter kam.“ (Person A): wie 3.5.0 (Unsichere Stellen aus)
+- OK: „Mara, 4b, fehlt. Maras Mutter kam.“ (rückbaufähig): wie 3.5.0 (Unsichere Stellen aus)
+- OK: „Mara, 4b, fehlt. Maras Mutter kam.“ (Person A): wie 3.5.0 (Unsichere Stellen aus)
+- OK: „Eine andere Mara kam. Maras Mutter auch.“ (rückbaufähig): wie 3.5.0 (Unsichere Stellen aus)
+- OK: „Eine andere Mara kam. Maras Mutter auch.“ (Person A): wie 3.5.0 (Unsichere Stellen aus)
+- OK: „Mara⏎Maras Mutter kam.“ (rückbaufähig): wie 3.5.0 (Unsichere Stellen aus)
+- OK: „Mara⏎Maras Mutter kam.“ (Person A): wie 3.5.0 (Unsichere Stellen aus)
+- OK: „Lehrerin Mara kam. Maras Mutter auch.“ (rückbaufähig): wie 3.5.0 (Unsichere Stellen aus)
+- OK: „Lehrerin Mara kam. Maras Mutter auch.“ (Person A): wie 3.5.0 (Unsichere Stellen aus)
+- OK: „Mara K. fehlt. Maras Mutter kam.“ (rückbaufähig): wie 3.5.0 (Unsichere Stellen aus)
+- OK: „Mara K. fehlt. Maras Mutter kam.“ (Person A): wie 3.5.0 (Unsichere Stellen aus)
+- OK: „Mara fehlt usw. Maras Mutter kam.“ (rückbaufähig): wie 3.5.0 (Unsichere Stellen aus)
+- OK: „Mara fehlt usw. Maras Mutter kam.“ (Person A): wie 3.5.0 (Unsichere Stellen aus)
+- OK: „Kurz, Wiebke Quorl, Wiebke Sturm, Mara“ (rückbaufähig): wie 3.5.0 (Unsichere Stellen aus)
+- OK: „Kurz, Wiebke Quorl, Wiebke Sturm, Mara“ (Person A): wie 3.5.0 (Unsichere Stellen aus)
+- OK: „Wiebke Kurz, Emma Sturm, Mara fehlen.“ (rückbaufähig): „Vorname A Nachname A, Vorname B Nachname B, Vorname C fehlen.“ (Unsichere Stellen aus)
+- OK: „Wiebke Kurz, Emma Sturm, Mara fehlen.“ (Person A): „Person A, Person B, Person C fehlen.“ (Unsichere Stellen aus)
+- OK: „Jan Sturm fehlt. Jan Sturm senior kam.“ (rückbaufähig): wie 3.5.0 (Unsichere Stellen aus)
+- OK: „Jan Sturm fehlt. Jan Sturm senior kam.“ (Person A): wie 3.5.0 (Unsichere Stellen aus)
+- OK: „Quorl Emma Sturm Zorabell“ (rückbaufähig): wie 3.5.0 (Unsichere Stellen aus)
+- OK: „Quorl Emma Sturm Zorabell“ (Person A): wie 3.5.0 (Unsichere Stellen aus)
+- OK: „Mara und Mara Koch fehlen. Maras Mutter kam.“ (rückbaufähig): wie 3.5.0 (Unsichere Stellen aus)
+- OK: „Mara und Mara Koch fehlen. Maras Mutter kam.“ (Person A): wie 3.5.0 (Unsichere Stellen aus)
+- OK: „Frau Kim Sturm und Herr Kim Sturm.“ (rückbaufähig): wie 3.5.0 (Unsichere Stellen aus)
+- OK: „Frau Kim Sturm und Herr Kim Sturm.“ (Person A): wie 3.5.0 (Unsichere Stellen aus)
+- OK: „Quorl, Mara Sturm, Leo“ (rückbaufähig): wie 3.5.0 (Unsichere Stellen aus)
+- OK: „Quorl, Mara Sturm, Leo“ (Person A): wie 3.5.0 (Unsichere Stellen aus)
+- OK: „Maras fehlt. Mara kommt.“ (rückbaufähig): wie 3.5.0 (Unsichere Stellen aus)
+- OK: „Maras fehlt. Mara kommt.“ (Person A): wie 3.5.0 (Unsichere Stellen aus)
+- OK: „Mara kam. Frau Maras auch.“ (rückbaufähig): wie 3.5.0 (Unsichere Stellen aus)
+- OK: „Mara kam. Frau Maras auch.“ (Person A): wie 3.5.0 (Unsichere Stellen aus)
+- OK: „Heute hat Maras Geburtstag. Mara nicht.“ (rückbaufähig): wie 3.5.0 (Unsichere Stellen aus)
+- OK: „Heute hat Maras Geburtstag. Mara nicht.“ (Person A): wie 3.5.0 (Unsichere Stellen aus)
+- OK: „Mara kam. Quirine Maras Mutter auch.“ (rückbaufähig): wie 3.5.0 (Unsichere Stellen aus)
+- OK: „Mara kam. Quirine Maras Mutter auch.“ (Person A): wie 3.5.0 (Unsichere Stellen aus)
+- OK: „Emil fehlt. Emils Mutter kam.“ (rückbaufähig): wie 3.5.0 (Unsichere Stellen aus)
+- OK: „Emil fehlt. Emils Mutter kam.“ (Person A): wie 3.5.0 (Unsichere Stellen aus)
+- OK: „Andrea fehlt. Andreas Mutter kam.“ (rückbaufähig): wie 3.5.0 (Unsichere Stellen aus)
+- OK: „Andrea fehlt. Andreas Mutter kam.“ (Person A): wie 3.5.0 (Unsichere Stellen aus)
+- OK: „Lia fehlt. Lias Mutter kam.“ (rückbaufähig): wie 3.5.0 (Unsichere Stellen aus)
+- OK: „Lia fehlt. Lias Mutter kam.“ (Person A): wie 3.5.0 (Unsichere Stellen aus)
+- OK: „Peter fehlt. Peters Mutter kam.“ (rückbaufähig): wie 3.5.0 (Unsichere Stellen aus)
+- OK: „Peter fehlt. Peters Mutter kam.“ (Person A): wie 3.5.0 (Unsichere Stellen aus)
+- OK: „Susi Sturm kam.“ (rückbaufähig): wie 3.5.0 (Unsichere Stellen aus)
+- OK: „Susi Sturm kam.“ (Person A): wie 3.5.0 (Unsichere Stellen aus)
+- OK: „Wiebke Marie Sturm kam.“ (rückbaufähig): wie 3.5.0 (Unsichere Stellen aus)
+- OK: „Wiebke Marie Sturm kam.“ (Person A): wie 3.5.0 (Unsichere Stellen aus)
+- OK: „Sturm, Wiebke“ (rückbaufähig): wie 3.5.0 (Unsichere Stellen aus)
+- OK: „Sturm, Wiebke“ (Person A): wie 3.5.0 (Unsichere Stellen aus)
+- OK: „Frau Wiebke⏎Sturm kam.“ (rückbaufähig): wie 3.5.0 (Unsichere Stellen aus)
+- OK: „Frau Wiebke⏎Sturm kam.“ (Person A): wie 3.5.0 (Unsichere Stellen aus)
+- OK: „Wiebke  Sturm“ (rückbaufähig): wie 3.5.0 (Unsichere Stellen aus)
+- OK: „Wiebke  Sturm“ (Person A): wie 3.5.0 (Unsichere Stellen aus)
+- OK: „Lenas Sturm“ (rückbaufähig): wie 3.5.0 (Unsichere Stellen aus)
+- OK: „Lenas Sturm“ (Person A): wie 3.5.0 (Unsichere Stellen aus)
+- OK: „Wiebke“ ausgeschaltet: bleibt stehen, sonst ändert sich nichts
+- OK: von Hand zusammengeführt: eine Person
+- OK: „Maras Mutter“ im Modus [NAME] wie 3.5.0 (Unsichere Stellen an)
+- OK: „Maras Mutter“ im Modus [NAME] wie 3.5.0 (Unsichere Stellen aus)
+- OK: Zählung: 1 Person statt 2, die Liste behält 2 Zeilen mit demselben Buchstaben
+
+## Zufallstexte mit bekannten Personen
+
+- OK: 12000 Texte: Treffer, Schalter und Gruppen wie 3.5.0
+- OK:   in keinem bekommen zwei bekannte Personen neu denselben Buchstaben (1157 Texte anders benannt, 598 mit weniger Personen)
+- OK:   4687 Texte außerhalb des Dokumenttexts („Liste Sturm“): ersetzt wie 3.5.0, und was 3.5.0 exakt zurückbaut, baut auch 3.6.0 exakt zurück
+- OK:   3968-mal eine Stelle umgeschaltet: Ausgabe, Schlüssel und Hinweise gleich, ob neu gerechnet wird oder nicht
+- OK:   17842 Rückbauten (3.6.0 und 3.5.0) genau wie das Original, ohne Auffälligkeit
+
+## Texte außerhalb des Dokumenttextes
+
+- OK: 53673 Texte: wie 3.5.0
+- OK: „Bild von Jan Sturm“: beide Platzhalter von Jan
+- OK: „Bild von Jan“ und „Bild von Frau Sturm“ ohne Jan Sturm
+- OK: „Sturm“ allein: der Buchstabe der allein stehenden Stelle
+
+## Oberfläche (Chromium, 1366×768)
+
+- OK: txt, „Person A“ (Unsichere Stellen an): Ausgabe
+- OK:   Zählung 4 Personen
+- OK: txt, rückbaufähig (Unsichere Stellen an): Ausgabe
+- OK:   Rückbau in 3.6.0 genau wie das Original
+- OK:   Rückbau in 3.5.0 genau wie das Original
+- OK:   Datei und Schlüssel aus 3.5.0: Rückbau in 3.6.0 genau wie das Original
+- OK: docx, „Person A“ (Unsichere Stellen an): Ausgabe
+- OK:   Zählung 4 Personen
+- OK: docx, rückbaufähig (Unsichere Stellen an): Ausgabe
+- OK:   Rückbau in 3.6.0 genau wie das Original
+- OK:   Rückbau in 3.5.0 genau wie das Original
+- OK:   Datei und Schlüssel aus 3.5.0: Rückbau in 3.6.0 genau wie das Original
+- OK: xlsx, „Person A“ (Unsichere Stellen an): Ausgabe
+- OK:   Zählung 4 Personen
+- OK: xlsx, rückbaufähig (Unsichere Stellen an): Ausgabe
+- OK:   Rückbau in 3.6.0 genau wie das Original
+- OK:   Rückbau in 3.5.0 genau wie das Original
+- OK:   Datei und Schlüssel aus 3.5.0: Rückbau in 3.6.0 genau wie das Original
+- OK: txt, „Person A“ (Unsichere Stellen aus): Ausgabe
+- OK:   Zählung 4 Personen
+- OK: txt, rückbaufähig (Unsichere Stellen aus): Ausgabe
+- OK:   Rückbau in 3.6.0 genau wie das Original
+- OK:   Rückbau in 3.5.0 genau wie das Original
+- OK:   Datei und Schlüssel aus 3.5.0: Rückbau in 3.6.0 genau wie das Original
+- OK: docx, „Person A“ (Unsichere Stellen aus): Ausgabe
+- OK:   Zählung 4 Personen
+- OK: docx, rückbaufähig (Unsichere Stellen aus): Ausgabe
+- OK:   Rückbau in 3.6.0 genau wie das Original
+- OK:   Rückbau in 3.5.0 genau wie das Original
+- OK:   Datei und Schlüssel aus 3.5.0: Rückbau in 3.6.0 genau wie das Original
+- OK: xlsx, „Person A“ (Unsichere Stellen aus): Ausgabe
+- OK:   Zählung 4 Personen
+- OK: xlsx, rückbaufähig (Unsichere Stellen aus): Ausgabe
+- OK:   Rückbau in 3.6.0 genau wie das Original
+- OK:   Rückbau in 3.5.0 genau wie das Original
+- OK:   Datei und Schlüssel aus 3.5.0: Rückbau in 3.6.0 genau wie das Original
+- OK: Word-Link-Hinweise (Unsichere Stellen an): voller Name wie im Text, einzelner Name eigener Buchstabe
+- OK:   Rückbau in 3.6.0: Hinweise und Text exakt
+- OK:   Rückbau in 3.5.0: Hinweise und Text exakt
+- OK: Word-Link-Hinweise (Unsichere Stellen aus): voller Name wie im Text, einzelner Name eigener Buchstabe
+- OK:   Rückbau in 3.6.0: Hinweise und Text exakt
+- OK:   Rückbau in 3.5.0: Hinweise und Text exakt
+- OK: Liste (Unsichere Stellen an): eigene Zeilen, gleicher Buchstabe
+- OK:   „Wiebke“ ausschalten lässt „Sturm“ an
+- OK: Liste (Unsichere Stellen aus): eigene Zeilen, gleicher Buchstabe
+- OK:   „Wiebke“ ausschalten lässt „Sturm“ an
+- OK: 0 Anfragen nach außen
+- OK: keine Fehler auf der Seite
+
+**Ergebnis: bestanden** (335/335)

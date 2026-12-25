@@ -6,7 +6,7 @@
 - OK: src/core/patterns.js byte-gleich mit 3.1.0
 - OK: src/core/restore.js byte-gleich mit 3.1.0
 - OK: src/core/restwoerter.js byte-gleich mit 3.1.0
-- OK: src/core/reversible.js byte-gleich mit 3.1.0
+- OK: src/core/reversible.js: auf 199 Texten ohne die Schritte ab 3.4.0 dieselben Schlüssel wie 3.1.0 (Unsichere Stellen an und aus)
 - OK: Liste AMBIGUOUS unverändert
 - OK: Liste FIRST unverändert
 - OK: Liste GND_AFTER unverändert

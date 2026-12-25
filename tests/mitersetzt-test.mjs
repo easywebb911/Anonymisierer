@@ -47,8 +47,15 @@ docs.push(['alltag', unitsOf(ALLTAG)], ['alltag-vornamen', unitsOf(ALLTAG_VORNAM
 out.push('## Erkennung wie 3.1.0', '');
 // Version 3.4.0: detect.js bekam drei Zusatz-Schritte am Ende (tests/richtung-test.mjs prüft sie und „nur dazu“); ohne sie muss
 // die Erkennung auf allen Texten dieselbe sein wie 3.1.0 (unten)
-const OHNE = { ohne340: ['familie', 'zeile', 'geburt', 'woerter'] }; // 'woerter': Version 3.5.0 (tests/wortnamen-test.mjs)
-for (const f of ['fold.js', 'patterns.js', 'restore.js', 'restwoerter.js', 'reversible.js']) check(`src/core/${f} byte-gleich mit 3.1.0`, fs.readFileSync(path.join(SRC, 'core', f)).equals(fs.readFileSync(path.join(OLD, 'core', f))));
+const OHNE = { ohne340: ['familie', 'zeile', 'geburt', 'woerter'], benennung: false }; // 'woerter': Version 3.5.0 (tests/wortnamen-test.mjs); benennung: Version 3.6.0 (tests/benennung-test.mjs)
+for (const f of ['fold.js', 'patterns.js', 'restore.js', 'restwoerter.js']) check(`src/core/${f} byte-gleich mit 3.1.0`, fs.readFileSync(path.join(SRC, 'core', f)).equals(fs.readFileSync(path.join(OLD, 'core', f))));
+// Version 3.6.0: reversible.js nimmt den Buchstaben je Person (tests/benennung-test.mjs). Ohne den neuen Schritt müssen Platzhalter und Schlüssel dieselben sein wie 3.1.0
+const rev = await Promise.all([OLD, SRC].map((d) => import(pathToFileURL(path.join(path.resolve(d), 'core/reversible.js')).href)));
+{
+  const bad = []; const keyOf = (m, r) => { const k = m.buildRestoreKey(r, { version: 'x', kind: 'txt' }); return JSON.stringify([k.platzhalter, k.personen]); };
+  for (const on of [true, false]) for (const [name, u] of docs) { const a = alt.d.analyze(u, stateOf(alt, on, 'reversible')); const b = neu.d.analyze(u, { ...stateOf(neu, on, 'reversible'), ...OHNE }); if (keyOf(rev[0], a) !== keyOf(rev[1], b)) bad.push(name); }
+  check(`src/core/reversible.js: auf ${docs.length} Texten ohne die Schritte ab 3.4.0 dieselben Schlüssel wie 3.1.0 (Unsichere Stellen an und aus)`, !bad.length && docs.length > 100, bad.slice(0, 5).join(', '));
+}
 for (const k of Object.keys(alt.names)) check(`Liste ${k} unverändert`, alt.names[k] === neu.names[k]);
 for (const on of [true, false]) for (const mode of ['person', 'reversible']) {
   const bad = [];

@@ -1,9 +1,9 @@
 # Rückbau: Kreislauf-Beweis und Fallen
 
-Chromium headless gegen index.html (SHA-256 b310307aeb280b32…). Alle Namen sind erfunden.
+Chromium headless gegen index.html (SHA-256 20dcb108a964682f…). Alle Namen sind erfunden.
 
 ## TXT (protokoll.txt)
-- Anonymisiert (rückbaufähig): 57 Platzhalter in der Schlüsseldatei; Status „Gespeichert: anonymisiert_V72A.txt – mit bestätigten Stellen.“
+- Anonymisiert (rückbaufähig): 57 Platzhalter in der Schlüsseldatei; Status „Gespeichert: anonymisiert_L27V.txt – mit bestätigten Stellen.“
 - Simulierte Korrektur: Wort geändert, Satz mit Nachname A, Vorname A, [E-MAIL-1] und Endung „Nachname As“ eingefügt, Abschnitt TOP 3 vor TOP 2 verschoben
 - Rückbau: 76 Platzhalter ersetzt; abweichende Zeilen gegenüber Erwartung: 0
 - Bericht meldete: Vorname A 2→3, Nachname A 4→7, [E-MAIL-1] 1→2; Auffälligkeiten 0
@@ -99,7 +99,7 @@ Hartung und Tannheim stehen nach allein stehender Anrede und später im Text (au
 - OK: alte Zuordnungstabelle (CSV) wird abgelehnt – Das ist die alte Zuordnungstabelle (zuordnung_VERTRAULICH.csv). Sie reicht für einen Rückbau NICHT: Sie enthäl
 - OK: Rückbau deterministisch (Doppellauf byte-gleich) – ac385ab26ac6aaf2 / ac385ab26ac6aaf2
 - OK: Anonymisierung rückbaufähig deterministisch (Datei und Schlüssel ohne Kennung) – 6e6b33171283923f / 6e6b33171283923f
-- OK: Kennungen zweier Läufe verschieden (Zufall) – 6Z2S / A5H3
+- OK: Kennungen zweier Läufe verschieden (Zufall) – 9833 / 9B9M
 
 ## Namensspalten und Anrede am Zeilenende (Version 2.6.0, tests/fixtures-spalten)
 - protokoll.txt: Sonnleitner → Nachname D; 9 Platzhalter; bearbeitet (Zeile mit dem Platzhalter angefügt); 15 zurückgebaut, Abweichungen: 0
