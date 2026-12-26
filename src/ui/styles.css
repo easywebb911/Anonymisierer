@@ -340,10 +340,21 @@ button.textlink, .menubtn, .chip .x, .restword, .restkeep { background: none; bo
 .restword, .restkeep { border-radius: 4px; }
 .tabs button[aria-selected=true] { background: var(--dark); color: #FFF; border-color: transparent; }
 
+/* Version 3.5.1: Überschriften bekommen beim Bildschirmwechsel den Fokus, zeigen aber keinen Rahmen. Knöpfe, Karten und Felder behalten ihn. */
+h1:focus { outline: none; }
+
 /* Start */
 #scr-start { max-width: 860px; padding-top: 6vh; text-align: center; }
-#scr-start h1 { font-size: 44px; letter-spacing: -.022em; }
-#scr-start .lead { font-size: 19px; margin-bottom: 2.2rem; }
+#scr-start h1 { font-size: 32px; font-weight: 600; line-height: 1.2; letter-spacing: -.02em; margin-bottom: 8px; }
+#scr-start .lead { font-size: 16px; line-height: 1.5; margin-bottom: 40px; }
+/* Version 3.5.1: heller Streifen hinter dem Kopf über die ganze Fensterbreite (nur Start) */
+body:has(#scr-start:not([hidden])) .top::before { position: fixed; left: 0; right: 0; }
+/* Block in der Fenstermitte: oben 68px Kopf, unten ebenso viel frei; die Fußzeile (niedriger) bleibt ganz unten */
+@media (min-width: 901px) {
+  body:has(#scr-start:not([hidden])) main { flex: none; min-height: calc(100vh - 136px); padding-top: 1rem; display: flex; flex-direction: column; justify-content: center; }
+  body:has(#scr-start:not([hidden])) .foot { margin-top: auto; }
+  #scr-start { width: 100%; padding-top: 0; }
+}
 .bigcards { gap: 1.25rem; margin: 0 0 2rem; }
 .bigcard, .bigcard.primary, .bigcard.outline { min-height: 210px; padding: 1.6rem 1.7rem 1.5rem; border-radius: 28px; font-weight: 400; }
 .bigcard.primary { background: linear-gradient(160deg, #444448, #1D1D1F 75%); border: 1px solid #3F3F43; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 18px 44px rgba(0, 0, 0, .22); }
@@ -403,7 +414,6 @@ label.check.ackrow { padding: .5rem .85rem; }
   .brand, .offline { padding: 0 12px; }
   .progress li { padding: 0 8px; }
   #scr-start { padding-top: 1rem; }
-  #scr-start h1 { font-size: 32px; }
   h1 { font-size: 24px; }
   .bigcard, .bigcard.primary, .bigcard.outline { min-height: 150px; }
   .docview { padding: 1rem; }

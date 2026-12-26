@@ -1,0 +1,104 @@
+// Version 3.5.1 „Startbildschirm“ gegen 3.5.0: nur das Aussehen der Startseite. Über die echte Oberfläche (Chromium, file://). Alle Namen erfunden.
+// 1. Maße der Startseite bei 1366×768, 1463×635 und 1920×1080 (vorher/nachher), Block in der Fenstermitte, nichts rollt
+// 2. Heller Streifen hinter dem Kopf über die ganze Breite, ohne Kante (Bildpunkte; Gegenprobe 3.5.0)
+// 3. Karten, Pillen, Farben und Texte der Startseite wie 3.5.0
+// 4. Alle anderen Bildschirme Bildpunkt für Bildpunkt wie 3.5.0 („Unsichere Treffer“ an und aus)
+// 5. Überschriften haben nach dem Wechsel den Fokus, aber keinen Rahmen (Gegenprobe 3.5.0); Knöpfe, Karten und Felder behalten ihn.
+//    Für den Bildvergleich wird nur der Rahmen der Überschrift auch in 3.5.0 ausgeblendet
+// Aufruf: node tests/start-test.mjs <index-3.5.0.html>   (Ergebnis: tests/START-REPORT.md)
+import fs from 'node:fs';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+import { startAnon, goTo, rbNext, rbConfirm, saveKey, exportWithAck, screenOf } from './ui-helpers.mjs';
+
+const { chromium } = createRequire('/opt/node22/lib/node_modules/')('playwright');
+const here = path.dirname(fileURLToPath(import.meta.url));
+const NEW = path.resolve(here, '..', 'index.html');
+const OLD = path.resolve(process.argv[2] || path.join(here, 'out-alt', 'index-3.5.0.html'));
+if (!fs.existsSync(OLD)) { console.error('Aufruf: node tests/start-test.mjs <index-3.5.0.html>'); process.exit(2); }
+const outDir = path.join(here, 'out', 'start'); fs.rmSync(outDir, { recursive: true, force: true }); fs.mkdirSync(outDir, { recursive: true });
+const out = ['# Startbildschirm (Version 3.5.1 gegen 3.5.0)', '', 'Alle Namen erfunden. Chromium.', '']; let good = 0; let total = 0;
+const check = (n, ok, d = '') => { total++; if (ok) good++; out.push(`- ${ok ? 'OK' : '**FEHLER**'}: ${n}${ok || !d ? '' : ` – ${d}`}`); };
+const browser = await chromium.launch(); const errors = []; const requests = [];
+async function newPage(html, width, height) {
+  const ctx = await browser.newContext({ viewport: { width, height }, acceptDownloads: true, reducedMotion: 'reduce' }); const page = await ctx.newPage(); page.setDefaultTimeout(20000);
+  page.on('pageerror', (e) => errors.push(e.message)); page.on('dialog', (d) => d.accept());
+  page.on('request', (r) => { if (!/^(file|blob|data):/.test(r.url())) requests.push(r.url()); });
+  await page.addInitScript(() => { let n = 7; crypto.getRandomValues = (a) => { for (let i = 0; i < a.length; i++) { n = (n * 1103515245 + 12345) % 2147483648; a[i] = n >>> 8; } return a; }; }); // wiederholbare Kennung, damit die Bilder vergleichbar sind
+  await page.goto('file://' + html); await page.evaluate(() => document.fonts.ready); return { page, ctx };
+}
+// vor dem Bild: Rahmen am fokussierten Element merken, Fußzeile (Version, Datum) und Rahmen der Überschrift ausblenden
+const PREP = () => { document.querySelector('.foot').style.visibility = 'hidden'; scrollTo(0, 0); const e = document.activeElement; const r = [e.tagName, getComputedStyle(e).outlineStyle]; if (e.tagName === 'H1') e.style.outline = 'none'; return r; };
+const measure = (page) => page.evaluate(() => {
+  const q = (s) => document.querySelector(s); const R = (s) => q(s).getBoundingClientRect(); const C = (s, p) => getComputedStyle(q(s), p); const f = (x) => Math.round(x * 10) / 10;
+  const h = R('#scr-start h1'); const l = R('#scr-start .lead'); const c = R('.bigcards'); const w = R('.howto'); const hs = C('#scr-start h1'); const ls = C('#scr-start .lead'); const bar = C('.top', '::before'); const d = document.documentElement;
+  const pick = ['font', 'color', 'background', 'border', 'borderRadius', 'boxShadow', 'padding', 'letterSpacing', 'lineHeight', 'width', 'height'];
+  return { h1: `${hs.fontSize}/${hs.fontWeight}`, h1zeile: Math.round(parseFloat(hs.lineHeight) / parseFloat(hs.fontSize) * 100) / 100, h1abstand: Math.round(parseFloat(hs.letterSpacing) / parseFloat(hs.fontSize) * 1000) / 1000, nachH1: f(l.top - h.bottom), lead: ls.fontSize, leadzeile: f(parseFloat(ls.lineHeight) / parseFloat(ls.fontSize)), nachLead: f(c.top - l.bottom),
+    oben: f(h.top), unten: f(w.bottom), mitte: f((h.top + w.bottom) / 2), fenster: innerHeight / 2, streifen: f(parseFloat(bar.width)), rollt: d.scrollHeight - innerHeight, quer: d.scrollWidth - innerWidth, fuss: f(R('.foot').top), kopf: JSON.stringify([R('.brand'), R('.offline')]),
+    stil: JSON.stringify(['.brand', '.offline', '.dot', '#go-anon', '#go-restore', '#go-anon svg', '#go-restore svg', '#go-anon .bigcard-title', '#go-anon .bigcard-text', '#go-restore .bigcard-title', '#go-restore .bigcard-text', '.howto', '.howto li', '.num', '.foot'].map((s) => { const k = C(s); return pick.map((p) => k[p]); }).concat([[hs.color, ls.color, C('body', '::before').background, bar.backgroundImage]])),
+    innen: JSON.stringify([...document.querySelectorAll('#scr-start .bigcard *, #scr-start .howto *')].map((e) => { const b = e.getBoundingClientRect(); return [e.tagName, f(b.left - c.left), f(b.top - c.top), f(b.width), f(b.height)]; })),
+    text: q('#scr-start').innerText + q('.top').innerText + q('.foot').innerText.replace(/Version \S+ · Stand \S+/, '') };
+});
+// größter Farbsprung zwischen Nachbarpunkten einer Bildzeile im Streifen (y = 5, über den Pillen), Vergleich zweier Bilder
+const helper = await (await browser.newContext()).newPage();
+const jump = (png) => helper.evaluate(async (b) => { const im = await createImageBitmap(await (await fetch('data:image/png;base64,' + b)).blob()); const c = new OffscreenCanvas(im.width, 1).getContext('2d'); c.drawImage(im, 0, -5); const d = c.getImageData(0, 0, im.width, 1).data; let m = 0; for (let i = 4; i < d.length; i++) if (i % 4 < 3) m = Math.max(m, Math.abs(d[i] - d[i - 4])); return m; }, png.toString('base64'));
+
+out.push('## Maße vorher/nachher', '', '| Fenster | Fassung | Überschrift | Unterzeile | Abstand darunter | Block oben–unten | Mitte Block / Fenster | Streifen | rollt |', '|---|---|---|---|---|---|---|---|---|');
+const later = [];
+for (const [w, h] of [[1366, 768], [1463, 635], [1920, 1080]]) {
+  const m = {}; const j = {};
+  for (const [v, html] of [['3.5.0', OLD], ['3.5.1', NEW]]) { const { page, ctx } = await newPage(html, w, h); const x = m[v] = await measure(page); const png = await page.screenshot(); j[v] = await jump(png); fs.writeFileSync(path.join(outDir, `start-${v}-${w}.png`), png); await ctx.close();
+    out.push(`| ${w}×${h} | ${v} | ${x.h1}, Zeile ${x.h1zeile}, ${x.h1abstand} em | ${x.lead}, Zeile ${x.leadzeile} | ${x.nachH1} / ${x.nachLead} px | ${x.oben}–${x.unten} | ${x.mitte} / ${x.fenster} | ${x.streifen} px | ${x.rollt} px |`); }
+  const [a, b] = [m['3.5.0'], m['3.5.1']]; const n = `${w}×${h}`;
+  later.push(() => {
+    check(`${n}: Überschrift 32px/600, Zeile 1,2, −0,02 em, 8 px darunter`, b.h1 === '32px/600' && b.h1zeile === 1.2 && b.h1abstand === -0.02 && b.nachH1 === 8, JSON.stringify(b));
+    check(`${n}: Unterzeile 16px, Zeile 1,5, 40 px bis zu den Karten`, b.lead === '16px' && b.leadzeile === 1.5 && b.nachLead === 40);
+    check(`${n}: Block in der Fenstermitte, nichts rollt`, Math.abs(b.mitte - b.fenster) <= 0.5 && b.rollt <= 0 && b.quer <= 0 && b.unten < b.fuss, `${b.mitte} / ${b.fenster}`);
+    check(`${n}: Streifen über die ganze Breite, ohne Kante`, b.streifen === w && j['3.5.1'] <= 1, `${b.streifen}, Sprung ${j['3.5.1']}`);
+    if (w === 1920) check('  Gegenprobe: 3.5.0 hat dort eine Kante', j['3.5.0'] > 1, String(j['3.5.0']));
+    check(`${n}: Karten, Pillen, Schritte, Fußzeile, Farben und Texte wie 3.5.0`, a.stil === b.stil && a.innen === b.innen && a.text === b.text && a.kopf === b.kopf && a.fuss === b.fuss);
+  });
+}
+out.push(''); for (const f of later) f();
+for (const [w, h] of [[1366, 565], [2560, 1300], [901, 600], [390, 844]]) { const { page, ctx } = await newPage(NEW, w, h); const b = await measure(page); await ctx.close(); check(`${w}×${h}: nichts rollt, Streifen über die ganze Breite`, b.rollt <= 0 && b.quer <= 0 && b.streifen === w, JSON.stringify([b.rollt, b.quer, b.streifen])); }
+
+out.push('', '## Andere Bildschirme', '');
+async function tour(html, w, h, on) { // Bilder aller anderen Bildschirme; Version und Datum in der Fußzeile ausgeblendet
+  const { page, ctx } = await newPage(html, w, h); const pics = {}; const rims = {}; const rim = (n, r) => { rims[n] = r.join(' '); }; const snap = async (n) => { rim(n, await page.evaluate(PREP)); await page.mouse.move(0, 0); await page.waitForTimeout(150); pics[n + ' (' + await screenOf(page) + ')'] = await page.screenshot({ fullPage: true, animations: 'disabled', caret: 'hide' }); };
+  await startAnon(page, 'reversible'); if (await page.isHidden('#advanced')) await page.click('#tgl-adv'); if (!on) await page.uncheck('#opt-unsureOn'); await snap('Datei');
+  await page.click('#tgl-paste'); await page.fill('#paste', 'Frau Lena Winter kam.\nHerr Mehmet Yılmaz rief an. Im Sturm fiel ein Baum um. Wiebke Sturm auch.'); await page.click('#btn-text'); await page.waitForFunction(() => /Gelesen/.test(document.querySelector('#load-status').textContent)); await goTo(page, 'a2'); await snap('Prüfen');
+  await goTo(page, 'a3'); await page.waitForTimeout(400); await snap('Speichern');
+  const d = path.join(outDir, `${path.basename(html)}-${w}-${on}-${html === NEW ? 'neu' : 'alt'}`); fs.mkdirSync(d); const k = await saveKey(page); const key = path.join(d, k.suggestedFilename()); await k.saveAs(key); const { dl } = await exportWithAck(page, 'txt'); const file = path.join(d, dl.suggestedFilename()); await dl.saveAs(file); await ctx.close();
+  const r = await newPage(html, w, h); const p = r.page; const shot = async (n) => { rim(n, await p.evaluate(PREP)); await p.mouse.move(0, 0); await p.waitForTimeout(150); pics[n + ' (' + await screenOf(p) + ')'] = await p.screenshot({ fullPage: true, animations: 'disabled', caret: 'hide' }); };
+  await p.click('#go-restore'); await shot('Rückbau 1'); await p.setInputFiles('#rb-file', file); await p.waitForFunction(() => document.querySelector('#rb-file-status').textContent); await p.setInputFiles('#rb-key', key); await p.waitForFunction(() => document.querySelector('#rb-key-status').textContent); await p.click('#rb-btn-check'); await rbConfirm(p, true); await shot('Rückbau 2'); await rbNext(p); await shot('Rückbau 3'); await r.ctx.close();
+  return { pics, rims, text: fs.readFileSync(file, 'utf8') };
+}
+for (const on of [true, false]) for (const [w, h] of [[1366, 768], [1920, 1080]]) {
+  const [a, b] = await Promise.all([tour(OLD, w, h, on), tour(NEW, w, h, on)]); const names = Object.keys(a.pics); const diff = [];
+  for (const n of names) if (!b.pics[n] || !a.pics[n].equals(b.pics[n])) { diff.push(n); fs.writeFileSync(path.join(outDir, `diff-${w}-${on}-${n.replace(/\W/g, '')}-alt.png`), a.pics[n]); if (b.pics[n]) fs.writeFileSync(path.join(outDir, `diff-${w}-${on}-${n.replace(/\W/g, '')}-neu.png`), b.pics[n]); }
+  check(`${w}×${h}, Unsichere Treffer ${on ? 'an' : 'aus'}: ${names.join(', ')} Bildpunkt für Bildpunkt wie 3.5.0`, names.length === 6 && !diff.length, diff.join(', ')); check('  anonymisierte Datei gleich', a.text === b.text);
+  const h1 = (r) => Object.entries(r).filter(([, x]) => x.startsWith('H1')); // Bildschirme, auf denen die Überschrift gerade den Fokus hat
+  check(`  Fokus wie 3.5.0, Überschrift ohne Rahmen (${h1(b.rims).map(([n]) => n).join(', ')})`, h1(b.rims).length >= 3 && names.length === Object.keys(b.rims).length && Object.keys(a.rims).every((n) => a.rims[n].split(' ')[0] === b.rims[n].split(' ')[0]) && h1(b.rims).every(([, x]) => x === 'H1 none'), JSON.stringify([a.rims, b.rims]));
+}
+// Rahmen mit der Tastatur: jeder Halt der Tabulatortaste auf jedem Bildschirm, alt und neu
+async function tabs(html) {
+  const { page, ctx } = await newPage(html, 1366, 768); const all = []; const heads = [];
+  const walk = async (n) => {
+    heads.push(await page.evaluate(() => { const s = document.querySelector('.screen:not([hidden]) h1'); return [s.textContent, document.activeElement === s, getComputedStyle(s).outlineStyle].join('|'); }));
+    for (let i = 0; i < 40; i++) { await page.keyboard.press('Tab'); const r = await page.evaluate(() => { const e = document.activeElement; if (!e || e === document.body) return null; const c = getComputedStyle(e); return [e.tagName, e.id || e.className || e.type, c.outlineStyle, c.outlineWidth, c.outlineColor, c.outlineOffset].join(' '); }); if (!r) break; all.push(`${n}: ${r}`); }
+  };
+  const key = async (sel, screen) => { await page.waitForFunction((x) => !document.querySelector(x).disabled, sel); await page.focus(sel); await page.keyboard.press('Enter'); await page.waitForFunction((x) => !document.querySelector(`[data-screen=${x}]`).hidden, screen); };
+  await walk('Start'); await key('#go-restore', 'r1'); await walk('Rückbau'); await page.goto('file://' + html); await key('#go-anon', 'a1'); await page.click('#tgl-paste'); await page.click('#tgl-adv'); await page.check('input[name=mode][value=reversible]'); await page.fill('#paste', 'Frau Lena Winter kam. Herr Tim Weber auch.');
+  await page.keyboard.press('Tab'); await page.evaluate(() => document.querySelector('.screen:not([hidden]) h1').focus()); await walk('Datei'); await key('#btn-text', 'a2'); await walk('Prüfen'); await key('#a2-next', 'a3'); await walk('Speichern');
+  await ctx.close(); return { all, heads };
+}
+{ const [a, b] = await Promise.all([tabs(OLD), tabs(NEW)]); const kinds = ['BUTTON go-anon', 'BUTTON go-restore', 'INPUT', 'TEXTAREA paste']; const st = (x) => / solid 3px rgb\(26, 79, 214\) 2px$/.test(x);
+  check(`Knöpfe, Karten und Felder: Rahmen wie 3.5.0 (${b.all.length} Halte mit der Tabulatortaste)`, b.all.length > 20 && JSON.stringify(a.all) === JSON.stringify(b.all) && b.all.filter((x) => /BUTTON|INPUT|TEXTAREA|SELECT/.test(x)).every(st) && kinds.every((k) => b.all.some((x) => x.includes(k))), b.all.filter((x) => !st(x)).slice(0, 4).join(' | '));
+  check('Überschriften: Fokus ja, Rahmen nein mit der Tastatur (Start, Rückbau, Datei, Prüfen, Speichern)', b.heads.length === 5 && b.heads.every((x) => x.endsWith('|none')) && JSON.stringify(a.heads.map((x) => x.split('|').slice(0, 2))) === JSON.stringify(b.heads.map((x) => x.split('|').slice(0, 2))), JSON.stringify([a.heads, b.heads])); out.push(`  (Fokus auf der Überschrift: ${b.heads.map((x) => x.split('|').slice(0, 2).join(' = ')).join('; ')})`);
+  check('  Gegenprobe: 3.5.0 zeigt dort einen Rahmen', a.heads.every((x) => x.endsWith('|true|solid')), JSON.stringify(a.heads)); }
+check('keine Fehler auf der Seite, 0 Anfragen nach außen', !errors.length && !requests.length, [...errors, ...requests].slice(0, 3).join(' | '));
+await browser.close();
+out.push('', `**Ergebnis: ${good === total ? 'bestanden' : 'NICHT bestanden'}** (${good}/${total})`);
+fs.writeFileSync(path.join(here, 'START-REPORT.md'), out.join('\n') + '\n'); console.log(out.join('\n'));
+process.exit(good === total ? 0 : 1);
