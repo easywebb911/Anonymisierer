@@ -1,11 +1,12 @@
-// Version 3.5.1 „Startbildschirm“ gegen 3.5.0: nur das Aussehen der Startseite. Über die echte Oberfläche (Chromium, file://). Alle Namen erfunden.
-// 1. Maße der Startseite bei 1366×768, 1463×635 und 1920×1080 (vorher/nachher), Block in der Fenstermitte, nichts rollt
+// Version 3.5.1/3.5.2 „Startbildschirm“ gegen 3.5.0 (Maße auch gegen 3.5.1): nur das Aussehen der Startseite. Über die echte Oberfläche (Chromium, file://). Alle Namen erfunden.
+// 1. Maße der Startseite bei 1366×768, 1463×635, 1771×918 und 1920×1080 (vorher/nachher), Mitte des Blocks bei 44 % der Fensterhöhe, mindestens 24 px unter dem Kopf, nichts rollt
 // 2. Heller Streifen hinter dem Kopf über die ganze Breite, ohne Kante (Bildpunkte; Gegenprobe 3.5.0)
 // 3. Karten, Pillen, Farben und Texte der Startseite wie 3.5.0
 // 4. Alle anderen Bildschirme Bildpunkt für Bildpunkt wie 3.5.0 („Unsichere Treffer“ an und aus)
 // 5. Überschriften haben nach dem Wechsel den Fokus, aber keinen Rahmen (Gegenprobe 3.5.0); Knöpfe, Karten und Felder behalten ihn.
 //    Für den Bildvergleich wird nur der Rahmen der Überschrift auch in 3.5.0 ausgeblendet
-// Aufruf: node tests/start-test.mjs <index-3.5.0.html>   (Ergebnis: tests/START-REPORT.md)
+// 6. Karten unter der Maus: nur die Farbe ändert sich (150 ms; bei „weniger Bewegung“ sofort), die Karte bewegt sich nicht; Rand, runde Ecken und Klicks bei allen vier Fenstergrößen; Fokus-Rahmen; ohne Maus Bildpunkt für Bildpunkt wie 3.5.1
+// Aufruf: node tests/start-test.mjs <index-3.5.0.html> <index-3.5.1.html>   (Ergebnis: tests/START-REPORT.md)
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -16,9 +17,10 @@ const { chromium } = createRequire('/opt/node22/lib/node_modules/')('playwright'
 const here = path.dirname(fileURLToPath(import.meta.url));
 const NEW = path.resolve(here, '..', 'index.html');
 const OLD = path.resolve(process.argv[2] || path.join(here, 'out-alt', 'index-3.5.0.html'));
-if (!fs.existsSync(OLD)) { console.error('Aufruf: node tests/start-test.mjs <index-3.5.0.html>'); process.exit(2); }
+const PREV = path.resolve(process.argv[3] || path.join(here, 'out-alt', 'index-3.5.1.html'));
+if (!fs.existsSync(OLD) || !fs.existsSync(PREV)) { console.error('Aufruf: node tests/start-test.mjs <index-3.5.0.html> <index-3.5.1.html>'); process.exit(2); }
 const outDir = path.join(here, 'out', 'start'); fs.rmSync(outDir, { recursive: true, force: true }); fs.mkdirSync(outDir, { recursive: true });
-const out = ['# Startbildschirm (Version 3.5.1 gegen 3.5.0)', '', 'Alle Namen erfunden. Chromium.', '']; let good = 0; let total = 0;
+const out = ['# Startbildschirm (Version 3.5.2 gegen 3.5.0 und 3.5.1)', '', 'Alle Namen erfunden. Chromium.', '']; let good = 0; let total = 0;
 const check = (n, ok, d = '') => { total++; if (ok) good++; out.push(`- ${ok ? 'OK' : '**FEHLER**'}: ${n}${ok || !d ? '' : ` – ${d}`}`); };
 const browser = await chromium.launch(); const errors = []; const requests = [];
 async function newPage(html, width, height) {
@@ -35,7 +37,7 @@ const measure = (page) => page.evaluate(() => {
   const h = R('#scr-start h1'); const l = R('#scr-start .lead'); const c = R('.bigcards'); const w = R('.howto'); const hs = C('#scr-start h1'); const ls = C('#scr-start .lead'); const bar = C('.top', '::before'); const d = document.documentElement;
   const pick = ['font', 'color', 'background', 'border', 'borderRadius', 'boxShadow', 'padding', 'letterSpacing', 'lineHeight', 'width', 'height'];
   return { h1: `${hs.fontSize}/${hs.fontWeight}`, h1zeile: Math.round(parseFloat(hs.lineHeight) / parseFloat(hs.fontSize) * 100) / 100, h1abstand: Math.round(parseFloat(hs.letterSpacing) / parseFloat(hs.fontSize) * 1000) / 1000, nachH1: f(l.top - h.bottom), lead: ls.fontSize, leadzeile: f(parseFloat(ls.lineHeight) / parseFloat(ls.fontSize)), nachLead: f(c.top - l.bottom),
-    oben: f(h.top), unten: f(w.bottom), mitte: f((h.top + w.bottom) / 2), fenster: innerHeight / 2, streifen: f(parseFloat(bar.width)), rollt: d.scrollHeight - innerHeight, quer: d.scrollWidth - innerWidth, fuss: f(R('.foot').top), kopf: JSON.stringify([R('.brand'), R('.offline')]),
+    oben: f(h.top), unten: f(w.bottom), mitte: f((h.top + w.bottom) / 2), fenster: innerHeight / 2, streifen: f(parseFloat(bar.width)), rollt: d.scrollHeight - innerHeight, quer: d.scrollWidth - innerWidth, fuss: f(R('.foot').top), luft: f(h.top - R('.top').bottom), titelstil: JSON.stringify([hs, ls].map((k) => pick.map((p) => k[p]))), kopf: JSON.stringify([R('.brand'), R('.offline')]),
     stil: JSON.stringify(['.brand', '.offline', '.dot', '#go-anon', '#go-restore', '#go-anon svg', '#go-restore svg', '#go-anon .bigcard-title', '#go-anon .bigcard-text', '#go-restore .bigcard-title', '#go-restore .bigcard-text', '.howto', '.howto li', '.num', '.foot'].map((s) => { const k = C(s); return pick.map((p) => k[p]); }).concat([[hs.color, ls.color, C('body', '::before').background, bar.backgroundImage]])),
     innen: JSON.stringify([...document.querySelectorAll('#scr-start .bigcard *, #scr-start .howto *')].map((e) => { const b = e.getBoundingClientRect(); return [e.tagName, f(b.left - c.left), f(b.top - c.top), f(b.width), f(b.height)]; })),
     text: q('#scr-start').innerText + q('.top').innerText + q('.foot').innerText.replace(/Version \S+ · Stand \S+/, '') };
@@ -44,24 +46,66 @@ const measure = (page) => page.evaluate(() => {
 const helper = await (await browser.newContext()).newPage();
 const jump = (png) => helper.evaluate(async (b) => { const im = await createImageBitmap(await (await fetch('data:image/png;base64,' + b)).blob()); const c = new OffscreenCanvas(im.width, 1).getContext('2d'); c.drawImage(im, 0, -5); const d = c.getImageData(0, 0, im.width, 1).data; let m = 0; for (let i = 4; i < d.length; i++) if (i % 4 < 3) m = Math.max(m, Math.abs(d[i] - d[i - 4])); return m; }, png.toString('base64'));
 
-out.push('## Maße vorher/nachher', '', '| Fenster | Fassung | Überschrift | Unterzeile | Abstand darunter | Block oben–unten | Mitte Block / Fenster | Streifen | rollt |', '|---|---|---|---|---|---|---|---|---|');
+out.push('## Maße vorher/nachher', '', '| Fenster | Fassung | Überschrift | Unterzeile | Abstand darunter | Block oben–unten | Mitte Block / 44 % | Abstand zum Kopf | Streifen | rollt |', '|---|---|---|---|---|---|---|---|---|---|');
 const later = [];
-for (const [w, h] of [[1366, 768], [1463, 635], [1920, 1080]]) {
+for (const [w, h] of [[1366, 768], [1463, 635], [1771, 918], [1920, 1080]]) {
   const m = {}; const j = {};
-  for (const [v, html] of [['3.5.0', OLD], ['3.5.1', NEW]]) { const { page, ctx } = await newPage(html, w, h); const x = m[v] = await measure(page); const png = await page.screenshot(); j[v] = await jump(png); fs.writeFileSync(path.join(outDir, `start-${v}-${w}.png`), png); await ctx.close();
-    out.push(`| ${w}×${h} | ${v} | ${x.h1}, Zeile ${x.h1zeile}, ${x.h1abstand} em | ${x.lead}, Zeile ${x.leadzeile} | ${x.nachH1} / ${x.nachLead} px | ${x.oben}–${x.unten} | ${x.mitte} / ${x.fenster} | ${x.streifen} px | ${x.rollt} px |`); }
-  const [a, b] = [m['3.5.0'], m['3.5.1']]; const n = `${w}×${h}`;
+  for (const [v, html] of [['3.5.0', OLD], ['3.5.1', PREV], ['3.5.2', NEW]]) { const { page, ctx } = await newPage(html, w, h); const x = m[v] = await measure(page); const png = await page.screenshot(); j[v] = await jump(png); fs.writeFileSync(path.join(outDir, `start-${v}-${w}.png`), png); await ctx.close();
+    out.push(`| ${w}×${h} | ${v} | ${x.h1}, Zeile ${x.h1zeile}, ${x.h1abstand} em | ${x.lead}, Zeile ${x.leadzeile} | ${x.nachH1} / ${x.nachLead} px | ${x.oben}–${x.unten} | ${x.mitte} / ${Math.round(x.fenster * 8.8) / 10} | ${x.luft} px | ${x.streifen} px | ${x.rollt} px |`); }
+  const [a, b, c] = [m['3.5.0'], m['3.5.2'], m['3.5.1']]; const n = `${w}×${h}`;
   later.push(() => {
     check(`${n}: Überschrift 32px/600, Zeile 1,2, −0,02 em, 8 px darunter`, b.h1 === '32px/600' && b.h1zeile === 1.2 && b.h1abstand === -0.02 && b.nachH1 === 8, JSON.stringify(b));
     check(`${n}: Unterzeile 16px, Zeile 1,5, 40 px bis zu den Karten`, b.lead === '16px' && b.leadzeile === 1.5 && b.nachLead === 40);
-    check(`${n}: Block in der Fenstermitte, nichts rollt`, Math.abs(b.mitte - b.fenster) <= 0.5 && b.rollt <= 0 && b.quer <= 0 && b.unten < b.fuss, `${b.mitte} / ${b.fenster}`);
-    check(`${n}: Streifen über die ganze Breite, ohne Kante`, b.streifen === w && j['3.5.1'] <= 1, `${b.streifen}, Sprung ${j['3.5.1']}`);
+    check(`${n}: Mitte des Blocks bei 44 % der Fensterhöhe, mindestens 24 px unter dem Kopf, nichts rollt`, Math.abs(b.mitte - b.fenster * 0.88) <= 0.5 && b.luft >= 24 && b.rollt <= 0 && b.quer <= 0 && b.unten < b.fuss, `${b.mitte} / ${b.fenster}`);
+    check(`${n}: Streifen über die ganze Breite, ohne Kante`, b.streifen === w && j['3.5.2'] <= 1, `${b.streifen}, Sprung ${j['3.5.2']}`);
     if (w === 1920) check('  Gegenprobe: 3.5.0 hat dort eine Kante', j['3.5.0'] > 1, String(j['3.5.0']));
     check(`${n}: Karten, Pillen, Schritte, Fußzeile, Farben und Texte wie 3.5.0`, a.stil === b.stil && a.innen === b.innen && a.text === b.text && a.kopf === b.kopf && a.fuss === b.fuss);
+    check(`${n}: Größe des Blocks, Überschrift und Unterzeile wie 3.5.1`, Math.abs((b.unten - b.oben) - (c.unten - c.oben)) < 0.15 && b.titelstil === c.titelstil && b.stil === c.stil && b.innen === c.innen);
   });
 }
 out.push(''); for (const f of later) f();
 for (const [w, h] of [[1366, 565], [2560, 1300], [901, 600], [390, 844]]) { const { page, ctx } = await newPage(NEW, w, h); const b = await measure(page); await ctx.close(); check(`${w}×${h}: nichts rollt, Streifen über die ganze Breite`, b.rollt <= 0 && b.quer <= 0 && b.streifen === w, JSON.stringify([b.rollt, b.quer, b.streifen])); }
+
+out.push('', '## Karten unter der Maus', '');
+{
+  const state = (page, id) => page.evaluate((s) => { const e = document.querySelector(s); const c = getComputedStyle(e); const a = getComputedStyle(e, '::after'); const b = e.getBoundingClientRect(); return { y: Math.round(b.top * 100) / 100, x: b.left, w: b.width, h: b.height, op: +a.opacity, dauer: [c.transitionDuration, a.transitionDuration].join(' '), art: [c.transitionProperty, a.transitionProperty].join(' '), rahmen: c.outline }; }, id);
+  // mittlere Helligkeit einer leeren Stelle der Karte (rechts oben)
+  const light = async (page, id) => { const b = await page.locator(id).boundingBox(); const png = await page.screenshot({ clip: { x: b.x + b.width - 90, y: b.y + 40, width: 40, height: 40 } }); return helper.evaluate(async (d) => { const im = await createImageBitmap(await (await fetch('data:image/png;base64,' + d)).blob()); const c = new OffscreenCanvas(im.width, im.height).getContext('2d'); c.drawImage(im, 0, 0); const q = c.getImageData(0, 0, im.width, im.height).data; let s = 0; for (let i = 0; i < q.length; i += 4) s += q[i] + q[i + 1] + q[i + 2]; return Math.round(s / (q.length / 4) / 3 * 10) / 10; }, png.toString('base64')); };
+  for (const motion of ['no-preference', 'reduce']) {
+    const { page, ctx } = await newPage(NEW, 1366, 768); await page.emulateMedia({ reducedMotion: motion }); const still = motion === 'reduce';
+    for (const [id, name, dir] of [['#go-anon', 'dunkle Karte', 1], ['#go-restore', 'helle Karte', -1]]) {
+      const other = id === '#go-anon' ? '#go-restore' : '#go-anon'; await page.mouse.move(2, 760); await page.waitForTimeout(250);
+      const r = await state(page, id); const o = await state(page, other); const l0 = await light(page, id);
+      await page.hover(id); await page.waitForTimeout(250); const q = await state(page, id); const l1 = await light(page, id); const o1 = await state(page, other); const d = Math.round((l1 - l0) * 10) / 10; const up = Math.round((r.y - q.y) * 100) / 100;
+      check(`${name}${still ? ', „weniger Bewegung“' : ''}: ${dir > 0 ? 'heller' : 'dunkler'} (${l0} → ${l1} von 255), bewegt sich nicht, ${still ? 'kein Übergang' : 'Übergang 150 ms'}`, d * dir >= 2 && d * dir <= 20 && up === 0 && q.dauer === (still ? '0s 0s' : '0s 0.15s') && (still || q.art === 'all opacity') && q.w === r.w && q.h === r.h && q.x === r.x && JSON.stringify(o) === JSON.stringify(o1), JSON.stringify([r, q, d]));
+      // Maus genau auf dem unteren Rand: die Karte bleibt ruhig
+      await page.mouse.move(2, 760); await page.waitForTimeout(250); const seen = []; await page.mouse.move(r.x + 200, r.y + r.h - 1); for (let i = 0; i < 10; i++) { await page.waitForTimeout(60); await page.mouse.move(r.x + 200 + i % 2, r.y + r.h - 1); if (i > 3) seen.push((await state(page, id)).y); }
+      check('  Maus auf dem unteren Rand: kein Flackern', new Set(seen).size === 1 && seen[0] === q.y, seen.join(' '));
+      await page.mouse.move(2, 760); await page.waitForTimeout(250); check('  Maus weg: wie vorher', JSON.stringify(await state(page, id)) === JSON.stringify(r));
+    }
+    await page.mouse.click(...await page.locator('#go-restore').boundingBox().then((b) => [b.x + 200, b.y + b.height - 1])); check('  Klick auf dem unteren Rand öffnet den Rückbau', await screenOf(page) === 'r1'); await ctx.close();
+  }
+  // Rand und runde Ecken bei allen vier Fenstergrößen: jeder Randpunkt gehört mit und ohne Maus zur Karte wie in 3.5.1, kein Zittern, kein verlorener Klick
+  const edge = (page, id) => page.evaluate((s) => { const e = document.querySelector(s); const b = e.getBoundingClientRect(); const on = (x, y) => { const t = document.elementFromPoint(x, y); return !!t && e.contains(t); }; const x0 = Math.floor(b.left) - 3; const x1 = Math.ceil(b.right) + 3; const y0 = Math.floor(b.top) - 3; const y1 = Math.ceil(b.bottom) + 3; const map = []; const rim = [];
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const corner = x <= x0 + 34 || x >= x1 - 34; const line = y <= y0 + 6 || y >= y1 - 6; if (!(corner && (y <= y0 + 34 || y >= y1 - 34)) && !(line && x % 20 === 0) && !((x <= x0 + 6 || x >= x1 - 6) && y % 20 === 0)) continue; const hit = on(x, y); map.push(hit ? 1 : 0); if (hit && corner && (y <= y0 + 34 || y >= y1 - 34) && !(on(x - 1, y) && on(x + 1, y) && on(x, y - 1) && on(x, y + 1))) rim.push([x, y]); }
+    return { map: map.join(''), rim, mitte: [b.left + b.width / 2, b.top + b.height / 2] }; }, id);
+  const edges = async ([w, h]) => {
+    const { page, ctx } = await newPage(NEW, w, h); await page.emulateMedia({ reducedMotion: 'no-preference' }); const res = [];
+    for (const [id, name, target] of [['#go-anon', 'dunkle Karte', 'a1'], ['#go-restore', 'helle Karte', 'r1']]) {
+      await page.mouse.move(2, h - 5); await page.waitForTimeout(200); const a = await edge(page, id); await page.mouse.move(...a.mitte); await page.waitForTimeout(200); const b = await edge(page, id);
+      await page.evaluate((s) => { window.__raus = 0; document.querySelector(s).addEventListener('mouseleave', () => { window.__raus++; }); }, id);
+      const pts = a.rim.filter((_, i) => i % Math.ceil(a.rim.length / 16) === 0); let leaves = 0; let hits = 0;
+      for (const [x, y] of pts) { await page.mouse.move(2, h - 5); await page.waitForTimeout(170); await page.evaluate(() => { window.__raus = 0; }); for (let i = 0; i < 12; i++) { await page.mouse.move(x, y); await page.waitForTimeout(12); } leaves += await page.evaluate(() => window.__raus); await page.mouse.down(); await page.waitForTimeout(90); await page.mouse.up(); if (await screenOf(page) === target) { hits++; await page.click(`#scr-${target} [data-back]`); } }
+      res.push([`${w}×${h}, ${name}: ${a.map.length} Punkte an Rand und Ecken mit und ohne Maus gleich, kein Zittern, ${pts.length} von ${pts.length} Klicks auf die runden Ecken kommen an`, a.map === b.map && a.rim.length > 100 && pts.length >= 12 && !leaves && hits === pts.length, `${leaves}-mal verlassen, ${hits} Klicks`]);
+    }
+    await ctx.close(); return res;
+  };
+  for (const res of await Promise.all([[1366, 768], [1463, 635], [1771, 918], [1920, 1080]].map(edges))) for (const r of res) check(...r);
+  const { page, ctx } = await newPage(NEW, 1366, 768); await page.keyboard.press('Tab'); const f = await state(page, '#go-anon'); check('Fokus-Rahmen mit der Tastatur: 3px wie bisher, kein Anheben, keine Farbe', f.rahmen === '3px solid rgb(26, 79, 214)' && f.op === 0, JSON.stringify(f)); await page.keyboard.press('Enter'); check('  Eingabetaste öffnet „Datei“', await screenOf(page) === 'a1'); await ctx.close();
+  // ohne Maus: Karten Bildpunkt für Bildpunkt wie 3.5.1 (beide an dieselbe Stelle geschoben, Texte daneben ausgeblendet)
+  const pics = []; for (const html of [PREV, NEW]) { const { page: p, ctx: x } = await newPage(html, 1366, 768); await p.evaluate(() => { for (const s of ['#scr-start h1', '#scr-start .lead', '.howto', '.foot']) document.querySelector(s).style.visibility = 'hidden'; const b = document.querySelector('.bigcards'); b.style.position = 'fixed'; b.style.left = '253px'; b.style.top = '200px'; b.style.width = '860px'; b.style.zIndex = 99; }); await p.waitForTimeout(150); pics.push(await p.screenshot({ clip: { x: 203, y: 150, width: 960, height: 330 }, animations: 'disabled' })); await x.close(); }
+  check('ohne Maus: beide Karten Bildpunkt für Bildpunkt wie 3.5.1', pics[0].equals(pics[1]));
+}
 
 out.push('', '## Andere Bildschirme', '');
 async function tour(html, w, h, on) { // Bilder aller anderen Bildschirme; Version und Datum in der Fußzeile ausgeblendet
@@ -69,14 +113,18 @@ async function tour(html, w, h, on) { // Bilder aller anderen Bildschirme; Versi
   await startAnon(page, 'reversible'); if (await page.isHidden('#advanced')) await page.click('#tgl-adv'); if (!on) await page.uncheck('#opt-unsureOn'); await snap('Datei');
   await page.click('#tgl-paste'); await page.fill('#paste', 'Frau Lena Winter kam.\nHerr Mehmet Yılmaz rief an. Im Sturm fiel ein Baum um. Wiebke Sturm auch.'); await page.click('#btn-text'); await page.waitForFunction(() => /Gelesen/.test(document.querySelector('#load-status').textContent)); await goTo(page, 'a2'); await snap('Prüfen');
   await goTo(page, 'a3'); await page.waitForTimeout(400); await snap('Speichern');
-  const d = path.join(outDir, `${path.basename(html)}-${w}-${on}-${html === NEW ? 'neu' : 'alt'}`); fs.mkdirSync(d); const k = await saveKey(page); const key = path.join(d, k.suggestedFilename()); await k.saveAs(key); const { dl } = await exportWithAck(page, 'txt'); const file = path.join(d, dl.suggestedFilename()); await dl.saveAs(file); await ctx.close();
+  const d = path.join(outDir, `${path.basename(html)}-${w}-${on}-${html === NEW ? 'neu' : 'alt'}`); fs.mkdirSync(d, { recursive: true }); const k = await saveKey(page); const key = path.join(d, k.suggestedFilename()); await k.saveAs(key); const { dl } = await exportWithAck(page, 'txt'); const file = path.join(d, dl.suggestedFilename()); await dl.saveAs(file); await ctx.close();
   const r = await newPage(html, w, h); const p = r.page; const shot = async (n) => { rim(n, await p.evaluate(PREP)); await p.mouse.move(0, 0); await p.waitForTimeout(150); pics[n + ' (' + await screenOf(p) + ')'] = await p.screenshot({ fullPage: true, animations: 'disabled', caret: 'hide' }); };
   await p.click('#go-restore'); await shot('Rückbau 1'); await p.setInputFiles('#rb-file', file); await p.waitForFunction(() => document.querySelector('#rb-file-status').textContent); await p.setInputFiles('#rb-key', key); await p.waitForFunction(() => document.querySelector('#rb-key-status').textContent); await p.click('#rb-btn-check'); await rbConfirm(p, true); await shot('Rückbau 2'); await rbNext(p); await shot('Rückbau 3'); await r.ctx.close();
   return { pics, rims, text: fs.readFileSync(file, 'utf8') };
 }
 for (const on of [true, false]) for (const [w, h] of [[1366, 768], [1920, 1080]]) {
   const [a, b] = await Promise.all([tour(OLD, w, h, on), tour(NEW, w, h, on)]); const names = Object.keys(a.pics); const diff = [];
-  for (const n of names) if (!b.pics[n] || !a.pics[n].equals(b.pics[n])) { diff.push(n); fs.writeFileSync(path.join(outDir, `diff-${w}-${on}-${n.replace(/\W/g, '')}-alt.png`), a.pics[n]); if (b.pics[n]) fs.writeFileSync(path.join(outDir, `diff-${w}-${on}-${n.replace(/\W/g, '')}-neu.png`), b.pics[n]); }
+  // Chromium zeichnet einzelne Kantenpunkte bei etwa 2 % der Aufnahmen minimal anders (gemessen: 3.5.0 gegen sich selbst). Darum bei Abweichung beide Fassungen neu aufnehmen;
+  // verlangt bleibt ein Bildpunkt für Bildpunkt gleiches Paar, eine echte Änderung weicht jedes Mal ab
+  const seen = Object.fromEntries(names.map((n) => [n, [[a.pics[n]], [b.pics[n]].filter(Boolean)]])); const same = (n) => seen[n][0].some((x) => seen[n][1].some((y) => x.equals(y)));
+  for (let i = 0; i < 3 && names.some((n) => !same(n)); i++) { const again = [await tour(OLD, w, h, on), await tour(NEW, w, h, on)]; for (const n of names) again.forEach((r, k) => { if (r.pics[n]) seen[n][k].push(r.pics[n]); }); }
+  for (const n of names) if (!same(n)) { diff.push(n); fs.writeFileSync(path.join(outDir, `diff-${w}-${on}-${n.replace(/\W/g, '')}-alt.png`), a.pics[n]); if (b.pics[n]) fs.writeFileSync(path.join(outDir, `diff-${w}-${on}-${n.replace(/\W/g, '')}-neu.png`), b.pics[n]); }
   check(`${w}×${h}, Unsichere Treffer ${on ? 'an' : 'aus'}: ${names.join(', ')} Bildpunkt für Bildpunkt wie 3.5.0`, names.length === 6 && !diff.length, diff.join(', ')); check('  anonymisierte Datei gleich', a.text === b.text);
   const h1 = (r) => Object.entries(r).filter(([, x]) => x.startsWith('H1')); // Bildschirme, auf denen die Überschrift gerade den Fokus hat
   check(`  Fokus wie 3.5.0, Überschrift ohne Rahmen (${h1(b.rims).map(([n]) => n).join(', ')})`, h1(b.rims).length >= 3 && names.length === Object.keys(b.rims).length && Object.keys(a.rims).every((n) => a.rims[n].split(' ')[0] === b.rims[n].split(' ')[0]) && h1(b.rims).every(([, x]) => x === 'H1 none'), JSON.stringify([a.rims, b.rims]));
