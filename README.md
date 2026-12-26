@@ -629,15 +629,17 @@ Die Datei muss in einem Browser geöffnet werden (z. B. über „Teilen → in S
 
 ## Version und Prüfsumme
 
-Version **3.5.2**, Stand 2026-12-26 (steht auch im Fußbereich des Tools).
+Version **3.5.3**, Stand 2026-12-26 (steht auch im Fußbereich des Tools).
 
 SHA-256 der `index.html` dieser Version:
 
 ```
-693acf60637ac39fab61196b9d8b84e3ae88a0aaf8b6c9b1ea6a52256935794c
+98603259659398557658c6a154dce087618ed26493db824032efe1619b9c83fd
 ```
 
 Seit 2.9.0 ist die Datei rund 8 MB groß (vorher 3,7 MB): Sie enthält die gepackte Wortliste für „Diese Wörter bleiben stehen“. Seit 2.12.0 kommt die eingebettete Schrift Inter dazu (rund 0,3 MB, zusammen 8,3 MB bzw. 8,75 Millionen Bytes), seit 2.13.0 die Zusatzliste Namen (rund 0,3 MB, zusammen 8,6 MB bzw. 9,05 Millionen Bytes).
+
+**Version 3.5.3 „Mouse-over stärker“:** Die zwei Karten der Startseite ändern ihre Farbe unter der Maus deutlicher. Alles andere ist wie in 3.5.2.
 
 **Version 3.5.2 „Startbildschirm, Feinschliff“:** Nur das Aussehen der Startseite: Die Mitte des Blocks liegt bei 44 % der Fensterhöhe (ab 901 px Fensterbreite, mindestens 24 px unter dem Kopf). Unter der Maus wird die dunkle Karte etwas heller, die helle etwas dunkler, weich in 150 ms (bei „weniger Bewegung“ im System ohne Übergang); sie bewegen sich nicht. Alles andere ist wie in 3.5.1.
 
