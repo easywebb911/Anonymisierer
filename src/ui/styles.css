@@ -368,8 +368,8 @@ body:has(#scr-start:not([hidden])) .top::before { position: fixed; left: 0; righ
 #scr-start .bigcard::after { content: ""; position: absolute; inset: -1px; border-radius: 28px; background: #000; opacity: 0; pointer-events: none; }
 #scr-start .bigcard.primary::after { background: #FFF; }
 @media (hover: hover) {
-  #scr-start .bigcard:hover::after { opacity: .03; }
-  #scr-start .bigcard.primary:hover::after { opacity: .05; }
+  #scr-start .bigcard:hover::after { opacity: .07; }
+  #scr-start .bigcard.primary:hover::after { opacity: .12; }
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   #scr-start .bigcard::after { transition: opacity .15s ease; }

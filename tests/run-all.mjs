@@ -57,6 +57,7 @@ const OLD = {
   '3.4.0': ['37991fcc98fd9957eda61b10bcbc979bd922ac39', '6e1414bc9c5760c0'],
   '3.5.0': ['26627df728d273df12d55c8314aa44ae679841ec', 'b310307aeb280b32'],
   '3.5.1': ['3a418a403cc3cbb489aabbbac0f219eef18a509d', 'f970edd5c9932772'],
+  '3.5.2': ['cf18ed3ab69ccdfdcdf53567f424b97648321947', '693acf60637ac39f'],
 };
 const SRC_234 = '479aa0af98ff3d82723c6cc7e9715a4cafa5f349'; // src/ von Version 2.3.4 (wortliste-test)
 const SRC_2121 = '5d09ff718cbd756408c08728d45984fffaa5af17'; // src/ von Version 2.12.1 (korpus2, schwaecher)
@@ -88,7 +89,7 @@ const TESTS = [
   ['oberflaeche', 'oberflaeche-test.mjs', [alt('3.2.0')]], // Version 3.3.0: Prüfen passt in das Fenster, Rückbau, Texte
   ['richtung', 'richtung-test.mjs', [path.join(ALT, 'src-3.3.0', 'src'), alt('3.3.0')]], // Version 3.4.0: sichere Richtung, nur dazu
   ['wortnamen', 'wortnamen-test.mjs', [path.join(ALT, 'src-3.4.0', 'src'), alt('3.4.0')]], // Version 3.5.0: Nachnamen, die auch Wörter sind
-  ['start', 'start-test.mjs', [alt('3.5.0'), alt('3.5.1')]], // Version 3.5.1/3.5.2: Startbildschirm, alles andere wie 3.5.0
+  ['start', 'start-test.mjs', [alt('3.5.0'), alt('3.5.1')]], // Version 3.5.1 bis 3.5.3: Startbildschirm, alles andere wie 3.5.0
   ['vorversion', 'vorversion-test.mjs', [path.join(ALT, 'src-2.14.0', 'src')]], // seit 2.15.0: nichts schwächer als 2.14.0
   ['schwaecher', 'schwaecher-test.mjs', [path.join(ALT, 'src-2.12.1', 'src')]], // Version 2.13.0: nichts schwächer als 2.12.1
   ['wortliste', 'wortliste-test.mjs', [path.join(ALT, 'src-2.3.4', 'src')]],
@@ -108,7 +109,7 @@ const TESTS = [
   ['pfade', 'pfade-test.mjs', [alt('2.4.0')]],
   ['bedienung', 'bedienung-test.mjs', [alt('2.4.1')]],
   ['anzeige', 'anzeige-test.mjs', []],
-  ['regression', 'regression.mjs', [alt('3.5.1')]], // Version 3.5.2: Regression gegen main (3.5.1)
+  ['regression', 'regression.mjs', [alt('3.5.2')]], // Version 3.5.3: Regression gegen main (3.5.2)
   ['bildrauschen', 'bildrauschen-test.mjs', [alt('2.11.1')]], // Version 2.11.2: Häkchen und Bilder, Zufallstreffer in Bilddaten
   ['traeger', 'traeger-test.mjs', [alt('2.7.0')]],
   ['massstab', 'massstab-test.mjs', [alt('2.7.0'), alt('2.8.0')]],

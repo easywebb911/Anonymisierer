@@ -1,4 +1,4 @@
-// Version 3.5.1/3.5.2 „Startbildschirm“ gegen 3.5.0 (Maße auch gegen 3.5.1): nur das Aussehen der Startseite. Über die echte Oberfläche (Chromium, file://). Alle Namen erfunden.
+// Version 3.5.1 bis 3.5.3 „Startbildschirm“ gegen 3.5.0 (Maße auch gegen 3.5.1): nur das Aussehen der Startseite. Über die echte Oberfläche (Chromium, file://). Alle Namen erfunden.
 // 1. Maße der Startseite bei 1366×768, 1463×635, 1771×918 und 1920×1080 (vorher/nachher), Mitte des Blocks bei 44 % der Fensterhöhe, mindestens 24 px unter dem Kopf, nichts rollt
 // 2. Heller Streifen hinter dem Kopf über die ganze Breite, ohne Kante (Bildpunkte; Gegenprobe 3.5.0)
 // 3. Karten, Pillen, Farben und Texte der Startseite wie 3.5.0
@@ -20,7 +20,7 @@ const OLD = path.resolve(process.argv[2] || path.join(here, 'out-alt', 'index-3.
 const PREV = path.resolve(process.argv[3] || path.join(here, 'out-alt', 'index-3.5.1.html'));
 if (!fs.existsSync(OLD) || !fs.existsSync(PREV)) { console.error('Aufruf: node tests/start-test.mjs <index-3.5.0.html> <index-3.5.1.html>'); process.exit(2); }
 const outDir = path.join(here, 'out', 'start'); fs.rmSync(outDir, { recursive: true, force: true }); fs.mkdirSync(outDir, { recursive: true });
-const out = ['# Startbildschirm (Version 3.5.2 gegen 3.5.0 und 3.5.1)', '', 'Alle Namen erfunden. Chromium.', '']; let good = 0; let total = 0;
+const out = ['# Startbildschirm (Version 3.5.3 gegen 3.5.0 und 3.5.1)', '', 'Alle Namen erfunden. Chromium.', '']; let good = 0; let total = 0;
 const check = (n, ok, d = '') => { total++; if (ok) good++; out.push(`- ${ok ? 'OK' : '**FEHLER**'}: ${n}${ok || !d ? '' : ` – ${d}`}`); };
 const browser = await chromium.launch(); const errors = []; const requests = [];
 async function newPage(html, width, height) {
@@ -50,14 +50,14 @@ out.push('## Maße vorher/nachher', '', '| Fenster | Fassung | Überschrift | Un
 const later = [];
 for (const [w, h] of [[1366, 768], [1463, 635], [1771, 918], [1920, 1080]]) {
   const m = {}; const j = {};
-  for (const [v, html] of [['3.5.0', OLD], ['3.5.1', PREV], ['3.5.2', NEW]]) { const { page, ctx } = await newPage(html, w, h); const x = m[v] = await measure(page); const png = await page.screenshot(); j[v] = await jump(png); fs.writeFileSync(path.join(outDir, `start-${v}-${w}.png`), png); await ctx.close();
+  for (const [v, html] of [['3.5.0', OLD], ['3.5.1', PREV], ['3.5.3', NEW]]) { const { page, ctx } = await newPage(html, w, h); const x = m[v] = await measure(page); const png = await page.screenshot(); j[v] = await jump(png); fs.writeFileSync(path.join(outDir, `start-${v}-${w}.png`), png); await ctx.close();
     out.push(`| ${w}×${h} | ${v} | ${x.h1}, Zeile ${x.h1zeile}, ${x.h1abstand} em | ${x.lead}, Zeile ${x.leadzeile} | ${x.nachH1} / ${x.nachLead} px | ${x.oben}–${x.unten} | ${x.mitte} / ${Math.round(x.fenster * 8.8) / 10} | ${x.luft} px | ${x.streifen} px | ${x.rollt} px |`); }
-  const [a, b, c] = [m['3.5.0'], m['3.5.2'], m['3.5.1']]; const n = `${w}×${h}`;
+  const [a, b, c] = [m['3.5.0'], m['3.5.3'], m['3.5.1']]; const n = `${w}×${h}`;
   later.push(() => {
     check(`${n}: Überschrift 32px/600, Zeile 1,2, −0,02 em, 8 px darunter`, b.h1 === '32px/600' && b.h1zeile === 1.2 && b.h1abstand === -0.02 && b.nachH1 === 8, JSON.stringify(b));
     check(`${n}: Unterzeile 16px, Zeile 1,5, 40 px bis zu den Karten`, b.lead === '16px' && b.leadzeile === 1.5 && b.nachLead === 40);
     check(`${n}: Mitte des Blocks bei 44 % der Fensterhöhe, mindestens 24 px unter dem Kopf, nichts rollt`, Math.abs(b.mitte - b.fenster * 0.88) <= 0.5 && b.luft >= 24 && b.rollt <= 0 && b.quer <= 0 && b.unten < b.fuss, `${b.mitte} / ${b.fenster}`);
-    check(`${n}: Streifen über die ganze Breite, ohne Kante`, b.streifen === w && j['3.5.2'] <= 1, `${b.streifen}, Sprung ${j['3.5.2']}`);
+    check(`${n}: Streifen über die ganze Breite, ohne Kante`, b.streifen === w && j['3.5.3'] <= 1, `${b.streifen}, Sprung ${j['3.5.3']}`);
     if (w === 1920) check('  Gegenprobe: 3.5.0 hat dort eine Kante', j['3.5.0'] > 1, String(j['3.5.0']));
     check(`${n}: Karten, Pillen, Schritte, Fußzeile, Farben und Texte wie 3.5.0`, a.stil === b.stil && a.innen === b.innen && a.text === b.text && a.kopf === b.kopf && a.fuss === b.fuss);
     check(`${n}: Größe des Blocks, Überschrift und Unterzeile wie 3.5.1`, Math.abs((b.unten - b.oben) - (c.unten - c.oben)) < 0.15 && b.titelstil === c.titelstil && b.stil === c.stil && b.innen === c.innen);
@@ -73,11 +73,14 @@ out.push('', '## Karten unter der Maus', '');
   const light = async (page, id) => { const b = await page.locator(id).boundingBox(); const png = await page.screenshot({ clip: { x: b.x + b.width - 90, y: b.y + 40, width: 40, height: 40 } }); return helper.evaluate(async (d) => { const im = await createImageBitmap(await (await fetch('data:image/png;base64,' + d)).blob()); const c = new OffscreenCanvas(im.width, im.height).getContext('2d'); c.drawImage(im, 0, 0); const q = c.getImageData(0, 0, im.width, im.height).data; let s = 0; for (let i = 0; i < q.length; i += 4) s += q[i] + q[i + 1] + q[i + 2]; return Math.round(s / (q.length / 4) / 3 * 10) / 10; }, png.toString('base64')); };
   for (const motion of ['no-preference', 'reduce']) {
     const { page, ctx } = await newPage(NEW, 1366, 768); await page.emulateMedia({ reducedMotion: motion }); const still = motion === 'reduce';
-    for (const [id, name, dir] of [['#go-anon', 'dunkle Karte', 1], ['#go-restore', 'helle Karte', -1]]) {
+    for (const [id, name, dir, deck] of [['#go-anon', 'dunkle Karte', 1, 0.12], ['#go-restore', 'helle Karte', -1, 0.07]]) {
       const other = id === '#go-anon' ? '#go-restore' : '#go-anon'; await page.mouse.move(2, 760); await page.waitForTimeout(250);
       const r = await state(page, id); const o = await state(page, other); const l0 = await light(page, id);
       await page.hover(id); await page.waitForTimeout(250); const q = await state(page, id); const l1 = await light(page, id); const o1 = await state(page, other); const d = Math.round((l1 - l0) * 10) / 10; const up = Math.round((r.y - q.y) * 100) / 100;
-      check(`${name}${still ? ', „weniger Bewegung“' : ''}: ${dir > 0 ? 'heller' : 'dunkler'} (${l0} → ${l1} von 255), bewegt sich nicht, ${still ? 'kein Übergang' : 'Übergang 150 ms'}`, d * dir >= 2 && d * dir <= 20 && up === 0 && q.dauer === (still ? '0s 0s' : '0s 0.15s') && (still || q.art === 'all opacity') && q.w === r.w && q.h === r.h && q.x === r.x && JSON.stringify(o) === JSON.stringify(o1), JSON.stringify([r, q, d]));
+      check(`${name}${still ? ', „weniger Bewegung“' : ''}: ${dir > 0 ? 'heller' : 'dunkler'} (${l0} → ${l1} von 255), bewegt sich nicht, ${still ? 'kein Übergang' : 'Übergang 150 ms'}`, d * dir >= 12 && d * dir <= 30 && q.op === deck && r.op === 0 && up === 0 && q.dauer === (still ? '0s 0s' : '0s 0.15s') && (still || q.art === 'all opacity') && q.w === r.w && q.h === r.h && q.x === r.x && JSON.stringify(o) === JSON.stringify(o1), JSON.stringify([r, q, d]));
+      // Kontrast der Schrift aus den gezeichneten Farben: Schriftfarbe und Grund (hellster bzw. dunkelster Punkt der leeren Karte), beide unter der Farbschicht
+      const k = await page.evaluate(([s, png, o, w]) => (async () => { const im = await createImageBitmap(new Blob([Uint8Array.from(atob(png), (c) => c.charCodeAt(0))])); const c = new OffscreenCanvas(im.width, im.height).getContext('2d'); c.drawImage(im, 0, 0); const q = c.getImageData(0, 0, im.width, im.height).data; const L = (f) => { const [r, g, b] = f.map((v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; }; const text = (t) => getComputedStyle(document.querySelector(`${s} ${t}`)).color.match(/\d+/g).slice(0, 3).map((v) => v * (1 - o) + (w ? 255 : 0) * o); const K = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); const min = (t) => { const l = L(text(t)); let m = 99; for (let i = 0; i < q.length; i += 4) m = Math.min(m, K(l, L([q[i], q[i + 1], q[i + 2]]))); return Math.floor(m * 10) / 10; }; return [min('.bigcard-title'), min('.bigcard-text')]; })(), [id, (await page.screenshot({ clip: await page.locator(id).boundingBox().then((b) => ({ x: b.x + 90, y: b.y + 20, width: b.width - 120, height: 80 })) })).toString('base64'), q.op, dir > 0]);
+      check(`  Kontrast der Schrift unter der Maus: Titel ${k[0]}, Text ${k[1]} (mindestens 4,5)`, k.every((x) => x >= 4.5 && x < 25));
       // Maus genau auf dem unteren Rand: die Karte bleibt ruhig
       await page.mouse.move(2, 760); await page.waitForTimeout(250); const seen = []; await page.mouse.move(r.x + 200, r.y + r.h - 1); for (let i = 0; i < 10; i++) { await page.waitForTimeout(60); await page.mouse.move(r.x + 200 + i % 2, r.y + r.h - 1); if (i > 3) seen.push((await state(page, id)).y); }
       check('  Maus auf dem unteren Rand: kein Flackern', new Set(seen).size === 1 && seen[0] === q.y, seen.join(' '));
