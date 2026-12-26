@@ -349,9 +349,9 @@ h1:focus { outline: none; }
 #scr-start .lead { font-size: 16px; line-height: 1.5; margin-bottom: 40px; }
 /* Version 3.5.1: heller Streifen hinter dem Kopf über die ganze Fensterbreite (nur Start) */
 body:has(#scr-start:not([hidden])) .top::before { position: fixed; left: 0; right: 0; }
-/* Block in der Fenstermitte: oben 68px Kopf, unten ebenso viel frei; die Fußzeile (niedriger) bleibt ganz unten */
+/* Version 3.5.2: Mitte des Blocks bei 44 % der Fensterhöhe, mindestens 24px unter dem Kopf (68px): 88vh - 2 x 68px - (24px - 8px); die Fußzeile bleibt ganz unten */
 @media (min-width: 901px) {
-  body:has(#scr-start:not([hidden])) main { flex: none; min-height: calc(100vh - 136px); padding-top: 1rem; display: flex; flex-direction: column; justify-content: center; }
+  body:has(#scr-start:not([hidden])) main { flex: none; min-height: calc(88vh - 152px); padding-top: 24px; padding-bottom: 8px; display: flex; flex-direction: column; justify-content: center; }
   body:has(#scr-start:not([hidden])) .foot { margin-top: auto; }
   #scr-start { width: 100%; padding-top: 0; }
 }
@@ -363,6 +363,17 @@ body:has(#scr-start:not([hidden])) .top::before { position: fixed; left: 0; righ
 .bigcard-title { font-size: 21px; font-weight: 600; letter-spacing: -.018em; }
 .bigcard-text { font-size: 15px; line-height: 1.42; color: var(--muted); }
 .bigcard.primary .bigcard-text { color: #D6D6DB; }
+/* Version 3.5.2: Maus über den zwei Karten. ::after legt einen Hauch Weiß bzw. Schwarz darüber. Die Karte bewegt sich bewusst nicht: Beim Anheben rutschte ihr Rand unter der Maus weg, Klicks gingen verloren */
+#scr-start .bigcard { position: relative; }
+#scr-start .bigcard::after { content: ""; position: absolute; inset: -1px; border-radius: 28px; background: #000; opacity: 0; pointer-events: none; }
+#scr-start .bigcard.primary::after { background: #FFF; }
+@media (hover: hover) {
+  #scr-start .bigcard:hover::after { opacity: .03; }
+  #scr-start .bigcard.primary:hover::after { opacity: .05; }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  #scr-start .bigcard::after { transition: opacity .15s ease; }
+}
 .howto { justify-content: center; gap: .5rem 2rem; }
 .howto li { font-weight: 500; }
 .num { background: #FFF; color: var(--fg); font-weight: 600; box-shadow: var(--shine); }

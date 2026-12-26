@@ -629,15 +629,17 @@ Die Datei muss in einem Browser geöffnet werden (z. B. über „Teilen → in S
 
 ## Version und Prüfsumme
 
-Version **3.5.1**, Stand 2026-12-26 (steht auch im Fußbereich des Tools).
+Version **3.5.2**, Stand 2026-12-26 (steht auch im Fußbereich des Tools).
 
 SHA-256 der `index.html` dieser Version:
 
 ```
-f970edd5c993277297ce24df21cc82d1ec4265cc753a2a59564a0a46373d54c1
+693acf60637ac39fab61196b9d8b84e3ae88a0aaf8b6c9b1ea6a52256935794c
 ```
 
 Seit 2.9.0 ist die Datei rund 8 MB groß (vorher 3,7 MB): Sie enthält die gepackte Wortliste für „Diese Wörter bleiben stehen“. Seit 2.12.0 kommt die eingebettete Schrift Inter dazu (rund 0,3 MB, zusammen 8,3 MB bzw. 8,75 Millionen Bytes), seit 2.13.0 die Zusatzliste Namen (rund 0,3 MB, zusammen 8,6 MB bzw. 9,05 Millionen Bytes).
+
+**Version 3.5.2 „Startbildschirm, Feinschliff“:** Nur das Aussehen der Startseite: Die Mitte des Blocks liegt bei 44 % der Fensterhöhe (ab 901 px Fensterbreite, mindestens 24 px unter dem Kopf). Unter der Maus wird die dunkle Karte etwas heller, die helle etwas dunkler, weich in 150 ms (bei „weniger Bewegung“ im System ohne Übergang); sie bewegen sich nicht. Alles andere ist wie in 3.5.1.
 
 **Version 3.5.1 „Startbildschirm“:** Nur das Aussehen der Startseite: kleinere Überschrift und Unterzeile, der Block steht in der Fenstermitte (ab 901 px Fensterbreite), der helle Streifen hinter dem Kopf reicht über die ganze Fensterbreite. Auf allen Bildschirmen zeigt die Überschrift beim Wechsel keinen blauen Rahmen mehr; der Fokus bleibt dort, und Knöpfe, Karten und Felder behalten ihren Rahmen. Alles andere, die Erkennung und die Schlüsseldatei sind wie in 3.5.0.
 
@@ -744,7 +746,7 @@ node tests/nachname-test.mjs <src-Ordner 3.0.0> <index.html-3.0.0>  # Nachname h
 node tests/mitersetzt-test.mjs <src-Ordner 3.1.0> <index.html-3.1.0>  # Mit ersetzte Wörter: Erkennung wie 3.1.0, Sperre (Anrede, Rolle …), Proberechnung nachgerechnet, Oberfläche und Rückbau (seit 3.2.0) → tests/MITERSETZT-REPORT.md
 node tests/richtung-test.mjs <src-3.3.0> <index.html-3.3.0>  # Sichere Richtung: nur dazu, Fälle, Kosten, Oberfläche (seit 3.4.0) → tests/RICHTUNG-REPORT.md
 node tests/wortnamen-test.mjs <src-3.4.0> <index.html-3.4.0>  # Nachnamen, die auch Wörter sind: nur dazu, Fälle, Kosten, Oberfläche (seit 3.5.0) → tests/WORTNAMEN-REPORT.md
-node tests/start-test.mjs <index.html-3.5.0>  # Startbildschirm: Maße bei drei Fenstergrößen, Streifen, kein Rahmen an den Überschriften, alles andere Bildpunkt für Bildpunkt wie 3.5.0 (seit 3.5.1) → tests/START-REPORT.md
+node tests/start-test.mjs <index.html-3.5.0> <index.html-3.5.1>  # Startbildschirm: Maße bei vier Fenstergrößen, Streifen, Karten unter der Maus, kein Rahmen an den Überschriften, alles andere Bildpunkt für Bildpunkt wie 3.5.0 (seit 3.5.1) → tests/START-REPORT.md
 node tests/oberflaeche-test.mjs <index.html-3.2.0>  # Oberfläche: Prüfen bei 1366×768, Rückbau, Texte, ganzer Satz; Ausgabe und Schlüsseldatei wie 3.2.0 (seit 3.3.0) → tests/OBERFLAECHE-REPORT.md
 node tests/vorversion-test.mjs <src-Ordner 2.14.0>  # nichts schwächer als 2.14.0, Länge der Sammelfrage, Rückbau (seit 2.13.2) → tests/VORVERSION-REPORT.md
 node tests/schwaecher-test.mjs <src-Ordner 2.12.1>  # nichts schwächer als die Vorversion, Einrichtungen und Fragen gleich → tests/SCHWAECHER-REPORT.md
