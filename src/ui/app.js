@@ -149,6 +149,9 @@ const app = {
   ackSig: null, // Version 2.5.0: EIN Häkchen „Ich habe alle Punkte gesehen …“ (gilt nur für genau diesen Stand der Punkte)
   sheetTab: 0, // Excel: gezeigtes Blatt in der Prüfansicht
   addedSinceLoad: false, // Hinweis „Diese Liste gilt nur, bis du die Seite schließt …“
+  merkBase: null, // Version 3.5.4: Stand der Listen beim Betreten von „Namen prüfen“ (Zeile „… ist gemerkt, aber nur bis …“)
+  merkWord: null, // Wort, das die Zeile gerade nennt; null = keine Zeile
+  merkDone: false, // Zeile wurde schon gezeigt (einmal, bis die Seite geschlossen wird)
   imageBig: new Set(), // Bild-Nr. groß angezeigt
   colConfirmed: false, // Version 2.10.0: Spalten-Übersicht mit „So übernehmen“ bestätigt (je Dokument)
   colSeq: 0, // Version 2.10.0: laufende Nummer beim Neulesen (Excel) nach einer Änderung der Spalten
@@ -1590,6 +1593,8 @@ const STEPS = { anon: ['Datei', 'Prüfen', 'Speichern'], restore: ['Dateien', 'P
 const SCREEN_STEP = { a1: ['anon', 0], a2: ['anon', 1], a3: ['anon', 2], r1: ['restore', 0], r2: ['restore', 1], r3: ['restore', 2] };
 const BACK = { a1: 'start', a2: 'a1', a3: 'a2', r1: 'start', r2: 'r1', r3: 'r2' };
 function show(screen) {
+  if (screen === 'a2' && app.screen !== 'a2') app.merkBase = new Set(merkEntries().map((x) => x.key));
+  if (screen !== 'a2') merkEnd();
   app.screen = screen;
   for (const s of document.querySelectorAll('.screen')) s.hidden = s.dataset.screen !== screen;
   showMarkBar(null);
@@ -1997,6 +2002,26 @@ function renderLists() {
   $('#names-state').textContent = 'Eigene Namen: ' + (parts.length ? parts.join(', ') : 'keine');
   // Hinweis beim Hinzufügen, solange die Liste nicht im Browser gespeichert wird
   $('#persist-hint').hidden = !(app.addedSinceLoad && !app.persist && np + no + app.state.exceptions.length > 0);
+  renderMerk();
+}
+// ---------- Version 3.5.4: Speichern anbieten, wo man Namen bestätigt ----------
+// Kommt bei „Namen prüfen“ ein Wort in „Eigene Namen“ oder „Ausnahmen“ und die Liste wird nicht im Browser gespeichert, steht unter
+// der Fragekarte einmal eine Zeile mit Knopf. Sie zeigt nur an: Gemerkt und gespeichert wird genau wie vorher.
+function merkEntries() {
+  const s = app.state;
+  return [...[...s.manualTerms, ...s.orgTerms].map((w) => ({ key: 'n ' + fold(w), word: w })), ...s.exceptions.map((w) => ({ key: 'a ' + fold(w), word: w }))];
+}
+function merkEnd() { if (app.merkWord) { app.merkWord = null; app.merkDone = true; } }
+function renderMerk() {
+  if (app.persist) merkEnd();
+  else if (app.screen === 'a2' && app.merkBase && !app.merkDone) {
+    // Das genannte Wort bleibt stehen, solange es in einer Liste ist (nimmt man die Antwort zurück, verschwindet die Zeile)
+    const neu = merkEntries().filter((x) => !app.merkBase.has(x.key)).map((x) => x.word);
+    if (!neu.includes(app.merkWord)) app.merkWord = neu[0] || null;
+  }
+  const text = app.merkWord ? `„${app.merkWord}“ ist gemerkt, aber nur bis du die Seite schließt.` : '';
+  if ($('#merk-text').textContent !== text) $('#merk-text').textContent = text;
+  $('#merkline').hidden = !text;
 }
 function runAnalysisOrRender() { if (app.doc) runAnalysis(); else renderLists(); }
 
@@ -2850,6 +2875,7 @@ function init() {
     }
   });
   $('#btn-persist').addEventListener('click', enablePersist);
+  $('#btn-merk').addEventListener('click', enablePersist);
   $('#btn-clear').addEventListener('click', () => {
     if (!window.confirm('Merkliste „Eigene Namen“ und Ausnahmeliste wirklich löschen (auch im Browser-Speicher)?')) return;
     app.state.manualTerms = [];

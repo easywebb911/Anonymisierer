@@ -8,6 +8,7 @@
 ## Tests
 - Kein Vorher-Lauf mehr: Der Stand von main steht in `tests/STAND.md`.
 - Während der Arbeit nur `npm run test:quick -- <Namen>` mit den betroffenen Läufen; `npm run test:all` genau einmal auf dem Endstand.
+- Ändert ein Auftrag nur `src/ui/styles.css`, genügen die Oberflächen-Tests; sonst Gesamttest.
 - Ergebnisse alter Versionen liegen in `tests/referenz/` und werden nicht neu gerechnet (`ANON_REF=pruefen` vergleicht gespeichert mit frisch).
 
 ## Guardian

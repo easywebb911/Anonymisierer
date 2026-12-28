@@ -471,11 +471,11 @@ label.check.ackrow { padding: .5rem .85rem; }
   #scr-a2 .navbar { position: sticky; bottom: 0; z-index: 15; margin: .6rem -.6rem 0; padding: .4rem .6rem; border-radius: 18px 18px 0 0; background: #F3F3F6; box-shadow: 0 -1px 0 rgba(0, 0, 0, .08), 0 -6px 18px rgba(0, 0, 0, .06); }
   html:has(#scr-a2:not([hidden])) { scroll-padding: 80px 0 76px; }
   .side { max-height: calc(100vh - 5rem - 62px); padding-bottom: 4px; }
-  .qcard { max-height: max(15rem, calc(100vh - 250px)); overflow: auto; padding: .8rem 1.1rem .7rem; }
-  .side:has(#colline:not([hidden])) .qcard { max-height: max(15rem, calc(100vh - 294px)); }
+  .qcard { max-height: max(15rem, calc(100vh - 250px - var(--merk, 0px))); overflow: auto; padding: .8rem 1.1rem .7rem; }
+  .side:has(#colline:not([hidden])) .qcard { max-height: max(15rem, calc(100vh - 294px - var(--merk, 0px))); }
   /* Version 3.4.0: mit Hinweis über dem Text ist die Karte um dessen Höhe kürzer */
-  .a2note:not([hidden]) ~ .cols .qcard { max-height: max(15rem, calc(100vh - 296px)); }
-  .a2note:not([hidden]) ~ .cols .side:has(#colline:not([hidden])) .qcard { max-height: max(15rem, calc(100vh - 340px)); }
+  .a2note:not([hidden]) ~ .cols .qcard { max-height: max(15rem, calc(100vh - 296px - var(--merk, 0px))); }
+  .a2note:not([hidden]) ~ .cols .side:has(#colline:not([hidden])) .qcard { max-height: max(15rem, calc(100vh - 340px - var(--merk, 0px))); }
   /* Namensliste: die Liste rollt, Frage und Knopf bleiben stehen */
   .qcard:has(.batchlist) { display: flex; flex-direction: column; }
   .qcard:has(.batchlist) > * { flex: none; }
@@ -507,3 +507,6 @@ label.check.ackrow { padding: .5rem .85rem; }
 .keywarn { color: var(--keyfg); font-weight: 600; }
 /* Version 3.4.0: Hinweis über dem Text (kaum Großbuchstaben, nichts ersetzt) */
 .a2note { margin: 0 0 .6rem; font-weight: 600; }
+/* Version 3.5.4: Zeile „… ist gemerkt, aber nur bis du die Seite schließt“ unter der Fragekarte; die Karte ist um deren Höhe kürzer */
+.merkline { margin: .5rem 0 0; font-size: 14px; overflow-wrap: anywhere; }
+.side:has(#merkline:not([hidden])) { --merk: 90px; }
