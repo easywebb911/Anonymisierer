@@ -161,13 +161,13 @@ for (const [sn, list] of SETS) for (const p of POINTS) for (const on of [true, f
 { const i = out.findIndex((l) => l.startsWith('## Kosten')); const rest = out.splice(i); const tab = rest.filter((l) => l.startsWith('|')); out.push(rest[0], '', ...tab, '', ...rest.slice(1).filter((l) => l && !l.startsWith('|'))); }
 
 // ---------- 4. Oberfläche ----------
-out.push('', '## Oberfläche (Chromium, 1366×768)', '');
+out.push('', '## Oberfläche (Chromium, 1366×625)', '');
 let pw;
 try { pw = createRequire(import.meta.url)('playwright'); } catch { pw = createRequire('/opt/node22/lib/node_modules/')('playwright'); }
 const browser = await pw.chromium.launch();
 const requests = []; const errors = [];
 async function newPage(html = HTML) {
-  const ctx = await browser.newContext({ viewport: { width: 1366, height: 768 }, acceptDownloads: true, reducedMotion: 'reduce' });
+  const ctx = await browser.newContext({ viewport: { width: 1366, height: 625 }, acceptDownloads: true, reducedMotion: 'reduce' });
   const page = await ctx.newPage(); page.setDefaultTimeout(20000);
   page.on('request', (r) => { if (!/^(file|blob|data):/.test(r.url())) requests.push(r.url()); });
   page.on('pageerror', (e) => errors.push(e.message));

@@ -37,6 +37,7 @@ Das Tool zeigt immer **nur einen Bildschirm**. Oben steht, in welchem Schritt du
   - **dünner gestrichelter Rand** = hier ist eine Frage offen (mit blasser Fläche, wenn die Stelle im Moment ersetzt wird),
   - **kräftig gelb, dicker brauner Rand, fett** = die Stelle(n) der Frage, die gerade in der Fragekarte steht. Auch das Wort im Satz-Ausschnitt der Karte sieht so aus. Bei Fragen zu den Dateiangaben und ohne gezeigte Frage ist nichts kräftig markiert.
   - Ausgeschaltete Stellen sind nicht markiert. Wer es ist und was passiert, steht beim Überfahren mit der Maus und in der Liste (bei der gerade gefragten Stelle mit „aktuelle Frage“).
+- **Nur die Liste rollt (seit 3.5.5, Fenster ab 901 px Breite und 561 px Höhe):** Bei Namensliste, Sammelfrage und Spalten stehen Frage und Knopf fest, nur die Liste rollt. Sie ist immer mindestens 8rem (rund 128 px) hoch oder ganz zu sehen. Passt sie nicht ganz hinein, werden die Zeilen enger; „3 Stellen“ und „aus deiner Liste“ stehen dann direkt hinter dem Satz. In Fenstern unter 768 px Höhe ist die Karte etwas breiter und die Erklärtexte sind kürzer; sind unter der Karte weitere Zeilen offen, entfällt der Erklärsatz. „Liste zeigen“ und „Ansehen“ rollen für sich; reicht der Platz nicht für beide, klappt beim Öffnen der einen die andere zu. In sehr niedrigen Fenstern (unter 600 px) kann mit der Merken-Zeile auch die ganze Spalte noch rollen. „Übernehmen“ wird wie bisher erst frei, wenn das Ende der Namensliste zu sehen war.
 - **Zur Stelle rollen (seit 2.6.1):** Wird eine andere Frage gezeigt, rollt die Ansicht zur ersten Stelle dieser Frage, etwa in die Mitte (in breiten Tabellen auch seitlich; bei Excel wechselt erst der Blatt-Reiter). Ist die Stelle schon ganz zu sehen, wird nicht gerollt. Ein Klick auf eine Markierung oder das Umschalten einer Spalte rollt nicht.
 - **Excel und CSV** erscheinen als echte Tabelle mit Spaltenbuchstaben und Zeilennummern; lange Texte brechen um, sonst scrollt die Tabelle seitlich. Jedes Excel-Blatt hat einen Reiter, ausgeblendete mit „(ausgeblendet)“. Kommentare, Kopf-/Fußzeilen, Blattnamen und Bildbeschreibungen stehen darunter als eigene, benannte Zeilen („Kommentar zu Zelle C7“, „Kopfzeile, Blatt Liste“, „Bildbeschreibung“). Word-Tabellen erscheinen ebenfalls als Tabelle.
 - Einen **nicht erkannten Namen** antippen oder markieren: Direkt daneben erscheinen **„Als Name markieren“** und **„Als Einrichtung markieren“**. Danach wird er **überall** ersetzt, auch mit Endung („Müllers“) und in GROSSSCHREIBUNG („MÜLLER“).
@@ -241,7 +242,7 @@ Bevor gespeichert wird, zeigt das Tool **eine kurze Liste** mit Wörtern, die **
 **Was die Liste nicht zeigt:** Namen, die auch gewöhnliche Wörter sind oder in der Wortliste stehen (z. B. „Schuster“, „Regenbogen“, „Adler“). Sie bleiben Sache der Prüfung im Text (Ausnahmen: siehe oben, seit 2.13.1, und direkt hinter einem Vornamen, seit 3.1.0). Kleingeschriebene Wörter und Wörter mit 1 oder 2 Buchstaben kommen nie in die Liste. Eine klein geschriebene Stelle („zeller-Müller“) zählt deshalb auch bei einem Wort der Liste nicht mit.
 
 **Die Frage** ist immer die **letzte Frage** in der Fragekarte und zählt im Zähler mit. Gibt es keine solchen Wörter, gibt es auch keine Frage.
-- Text: **„Diese Wörter bleiben stehen. Ist ein Name dabei?“**, darunter die Wörter (ab 40 Wörtern rollt die Liste; es gibt kein „alle übernehmen“).
+- Text: **„Diese Wörter bleiben stehen. Ist ein Name dabei?“**, darunter die Wörter (seit 3.5.5 rollt nur die Liste, „Kein Name dabei“ steht immer fest darunter; es gibt kein „alle übernehmen“).
 - **Klick auf ein Wort** zeigt seine erste Stelle im Text (rollen und kräftig markieren wie bei den anderen Fragen).
 - Je Wort **„Name“** und **„Einrichtung“**: wirken genau wie „Als Name markieren“ bzw. „Als Einrichtung markieren“ (ganzes Dokument, Endungen, GROSS-Formen). Das Wort verschwindet aus der Liste und lässt sich in der Personen- bzw. Einrichtungsliste wieder ausschalten.
 - Unauffällig: **„bleibt immer stehen“** trägt das Wort in „Ausnahmen“ ein. Wird dasselbe Wort an anderer Stelle ersetzt, fehlt dieser Knopf (eine Ausnahme würde dort die Ersetzung aufheben).
@@ -630,15 +631,17 @@ Die Datei muss in einem Browser geöffnet werden (z. B. über „Teilen → in S
 
 ## Version und Prüfsumme
 
-Version **3.5.4**, Stand 2026-12-28 (steht auch im Fußbereich des Tools).
+Version **3.5.5**, Stand 2026-12-28 (steht auch im Fußbereich des Tools).
 
 SHA-256 der `index.html` dieser Version:
 
 ```
-ed4e5a7c7c34c12a338d88fae435330f2408073ede9d7b834414b25aa099d876
+7d1dbe6f336c2ebe10497bcb9c352d0ddd361776aa9773f2b0ff3754d251e7f4
 ```
 
 Seit 2.9.0 ist die Datei rund 8 MB groß (vorher 3,7 MB): Sie enthält die gepackte Wortliste für „Diese Wörter bleiben stehen“. Seit 2.12.0 kommt die eingebettete Schrift Inter dazu (rund 0,3 MB, zusammen 8,3 MB bzw. 8,75 Millionen Bytes), seit 2.13.0 die Zusatzliste Namen (rund 0,3 MB, zusammen 8,6 MB bzw. 9,05 Millionen Bytes).
+
+**Version 3.5.5 „Fragekarte ohne doppeltes Rollen“:** Bei „Namen prüfen“ rollt in der Fragekarte nur noch die Liste, Frage und Knopf sind immer ganz zu sehen. Bei 1366×625, 1280×600 und 1536×730 stehen mindestens 5 Zeilen da (vorher 0 bis 3), auch mit der Zeile „… ist gemerkt“ darunter. Ist „Liste zeigen“ oder „Ansehen“ aufgeklappt, können es weniger sein, aber nie weniger als in 3.5.4. Erkennung, Fragen, Antworten und die Schlüsseldatei sind wie in 3.5.4.
 
 **Version 3.5.4 „Merken anbieten, wo man Namen bestätigt“:** Kommt bei „Namen prüfen“ ein Wort in „Eigene Namen“ oder „Ausnahmen“ und wird die Liste nicht im Browser gespeichert, steht dort einmal eine Zeile mit dem Knopf „Dauerhaft in diesem Browser speichern“. Standard bleibt: nicht speichern. Was gemerkt wird, die Erkennung und die Schlüsseldatei sind wie in 3.5.3.
 
@@ -753,7 +756,8 @@ node tests/richtung-test.mjs <src-3.3.0> <index.html-3.3.0>  # Sichere Richtung:
 node tests/wortnamen-test.mjs <src-3.4.0> <index.html-3.4.0>  # Nachnamen, die auch Wörter sind: nur dazu, Fälle, Kosten, Oberfläche (seit 3.5.0) → tests/WORTNAMEN-REPORT.md
 node tests/start-test.mjs <index.html-3.5.0> <index.html-3.5.1>  # Startbildschirm: Maße bei vier Fenstergrößen, Streifen, Karten unter der Maus, kein Rahmen an den Überschriften, alles andere Bildpunkt für Bildpunkt wie 3.5.0 (seit 3.5.1) → tests/START-REPORT.md
 node tests/merken-test.mjs <index.html-3.5.3>  # Speichern anbieten bei „Namen prüfen“: jeder Weg, einmal, Knopf wie der Schalter, Listen wie 3.5.3 (seit 3.5.4) → tests/MERKEN-REPORT.md
-node tests/oberflaeche-test.mjs <index.html-3.2.0>  # Oberfläche: Prüfen bei 1366×768, Rückbau, Texte, ganzer Satz; Ausgabe und Schlüsseldatei wie 3.2.0 (seit 3.3.0) → tests/OBERFLAECHE-REPORT.md
+node tests/karte-test.mjs <index.html-3.5.4>  # Fragekarte bei 1366×625, 1280×600, 1536×730 und größer, auch mit aufgeklappten Listen: nur die Liste rollt, mindestens 5 Zeilen, Sperre, Antworten wie 3.5.4 (seit 3.5.5) → tests/KARTE-REPORT.md
+node tests/oberflaeche-test.mjs <index.html-3.2.0>  # Oberfläche: Prüfen bei 1366×625, Rückbau, Texte, ganzer Satz; Ausgabe und Schlüsseldatei wie 3.2.0 (seit 3.3.0) → tests/OBERFLAECHE-REPORT.md
 node tests/vorversion-test.mjs <src-Ordner 2.14.0>  # nichts schwächer als 2.14.0, Länge der Sammelfrage, Rückbau (seit 2.13.2) → tests/VORVERSION-REPORT.md
 node tests/schwaecher-test.mjs <src-Ordner 2.12.1>  # nichts schwächer als die Vorversion, Einrichtungen und Fragen gleich → tests/SCHWAECHER-REPORT.md
 node tests/wortliste-test.mjs <src-Ordner 2.3.4>  # Wortliste „mehrdeutig“ und Wochentag vor Uhrzeit: Einzelprüfungen, Zusammenspiel → tests/WORTLISTE-REPORT.md

@@ -37,7 +37,7 @@ function check(name, cond, detail = '') {
 const requests = [];
 const errors = [];
 const browser = await pw.chromium.launch();
-async function newPage(html = NEW, viewport = { width: 1366, height: 768 }) {
+async function newPage(html = NEW, viewport = { width: 1366, height: 625 }) {
   const ctx = await browser.newContext({ viewport, reducedMotion: 'reduce', acceptDownloads: true });
   const page = await ctx.newPage();
   page.on('request', (r) => { if (!/^(file|blob|data):/.test(r.url())) requests.push(r.url()); });
@@ -462,7 +462,7 @@ const parts = [
     check('Zu „Speichern“ und zurück gibt den Knopf nicht frei', await locked());
     for (const size of [{ width: 1366, height: 500 }, { width: 700, height: 420 }, { width: 390, height: 800 }]) { await page.setViewportSize(size); await page.waitForTimeout(60); }
     check('Fenstergröße ändern (auch sehr klein) gibt den Knopf nicht frei', await locked());
-    await page.setViewportSize({ width: 1366, height: 768 });
+    await page.setViewportSize({ width: 1366, height: 625 });
     await batchToEnd(page);
     check('Am Ende der Liste ist der Knopf frei', !(await locked()) && await page.isHidden('#batch-more'));
     await ctx.close();
@@ -565,7 +565,7 @@ const parts = [
   ...[0, 1, 2, 3].map((teil) => async (check) => {
     // Wort aus „Eigene Namen“ (Guardian-Lauf 2, Hinweis 1): vorgewählt, oben, „aus deiner Liste“
     const tx = 'Bauer kommt morgen.\nFuchs schreibt das Protokoll.\nWinter bringt Kuchen mit.\n';
-    const info = (page) => page.$$eval('#batch-list .batchrow', (l) => l.map((x) => ({ text: x.querySelector('.batchctx').textContent, on: x.querySelector('input').checked, own: !!x.querySelector('.batchown') && x.querySelector('.batchown').textContent === 'aus deiner Liste' && x.querySelector('.batchown').offsetParent !== null })));
+    const info = (page) => page.$$eval('#batch-list .batchrow', (l) => l.map((x) => ({ text: x.querySelector('.batchctx').textContent, on: x.querySelector('input').checked, own: !!x.querySelector('.batchown') && x.querySelector('.batchown').textContent === 'aus deiner Liste' && (x.querySelector('.batchown').offsetParent !== null || /aus deiner Liste/.test(getComputedStyle(x.querySelector('.batchctx'), '::after').content)) })));
     const outOf = (page) => page.evaluate(async () => (await window.__anon.buildOutput('txt')).text.replace(/\r?\n/g, ' ').trim());
     const addOwn = async (page, name, kind = 'person') => { if (await page.isHidden('#advanced')) await page.click('#tgl-adv'); await page.fill('#name-input', name); await page.selectOption('#name-kind', kind); await page.click('#name-add button[type=submit]'); };
     // Datei mit Eintrag öffnen: a) vor dem Laden, b) nach dem Laden über „Zurück“, c) „für nächstes Mal merken“ in der Liste der Personen
@@ -745,7 +745,7 @@ const parts = [
     await ctx.close();
   },
   async (check) => {
-    // 1366×768, Tastatur
+    // 1366×625, Tastatur
     for (const f of ['protokoll.docx', 'protokoll.pdf', 'kurse.docx']) {
       const { page, ctx } = await newPage();
       await startAnon(page, 'person');
@@ -755,7 +755,7 @@ const parts = [
       const g = await page.evaluate(() => { const r = (s) => document.querySelector(s).getBoundingClientRect(); const a = r('#batch-list'); const b = r('#q-batch'); return { l: a.top, u: a.bottom, b: b.bottom, h: innerHeight }; });
       const y0 = await page.evaluate(() => scrollY);
       await batchToEnd(page);
-      check(`1366×768, ${f}: Liste und Knopf ohne Rollen der Seite erreichbar`, g.l >= 0 && g.u <= g.h && g.b <= g.h && (await page.evaluate(() => scrollY)) === y0 && await page.isEnabled('#q-batch'), `Liste ${Math.round(g.l)}–${Math.round(g.u)}, Knopf bis ${Math.round(g.b)} px`);
+      check(`1366×625, ${f}: Liste und Knopf ohne Rollen der Seite erreichbar`, g.l >= 0 && g.u <= g.h && g.b <= g.h && (await page.evaluate(() => scrollY)) === y0 && await page.isEnabled('#q-batch'), `Liste ${Math.round(g.l)}–${Math.round(g.u)}, Knopf bis ${Math.round(g.b)} px`);
       await ctx.close();
     }
     const { page, ctx } = await open(NEW, textFile('tasten.txt', T3));

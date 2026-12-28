@@ -60,7 +60,7 @@ try { pw = createRequire(import.meta.url)('playwright'); } catch { pw = createRe
 const browser = await pw.chromium.launch();
 const requests = []; const errors = []; let seq = 0;
 async function newPage(html = HTML) {
-  const ctx = await browser.newContext({ viewport: { width: 1366, height: 768 }, acceptDownloads: true, reducedMotion: 'reduce' });
+  const ctx = await browser.newContext({ viewport: { width: 1366, height: 625 }, acceptDownloads: true, reducedMotion: 'reduce' });
   const page = await ctx.newPage();
   page.setDefaultTimeout(15000);
   page.on('request', (r) => { if (!/^(file|blob|data):/.test(r.url())) requests.push(r.url()); });

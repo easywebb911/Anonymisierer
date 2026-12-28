@@ -1,60 +1,61 @@
 # Oberfläche (Version 3.3.0 gegen 3.2.0)
 
-Alle Namen erfunden. Chromium, 1366×768.
+Alle Namen erfunden. Chromium, 1366×625.
 
 ## A Prüfen
 
-- OK Namensliste, Fenster 1366×625: Karte und „Weiter“ im Bild (Karte 123–498, Leiste ab 568, 2 Zeilen)
-- OK Einzelfrage, Fenster 1366×625: Karte und „Weiter“ im Bild (Karte 123–352, Leiste ab 568)
-- OK Sammelfrage, Fenster 1366×625: Karte und „Weiter“ im Bild (Karte 168–497, Leiste ab 568)
-- OK Spalten, Fenster 1366×625: Karte und „Weiter“ im Bild (Karte 123–498, Leiste ab 568)
-- OK Namensliste, Unsichere Stellen an: Karte ganz im Bild, „Weiter zum Speichern“ sichtbar (Karte 123–641, Leiste ab 711; vorher „Weiter“ nicht sichtbar)
-- OK Namensliste, Unsichere Stellen an: mehr ganze Zeilen im Bild als 3.2.0 (2 → 5)
+- OK Namensliste, Fenster 1366×625: Karte und „Weiter“ im Bild (Karte 114–538, Leiste ab 575, 8 Zeilen)
+- OK Einzelfrage, Fenster 1366×625: Karte und „Weiter“ im Bild (Karte 114–325, Leiste ab 575)
+- OK Sammelfrage, Fenster 1366×625: Karte und „Weiter“ im Bild (Karte 159–539, Leiste ab 575)
+- OK Spalten, Fenster 1366×625: Karte und „Weiter“ im Bild (Karte 114–538, Leiste ab 575)
+- OK Namensliste, Unsichere Stellen an: Karte ganz im Bild, „Weiter zum Speichern“ sichtbar (Karte 114–538, Leiste ab 575; vorher „Weiter“ nicht sichtbar)
+- OK Namensliste, Unsichere Stellen an: mehr ganze Zeilen im Bild als 3.2.0 (1 → 8)
 - OK Namensliste, Unsichere Stellen an, Seite bei 50 %: Karte und „Weiter“ im Bild
 - OK Namensliste, Unsichere Stellen an, Seite bei 100 %: Karte und „Weiter“ im Bild
-- OK Einzelfrage, Unsichere Stellen an: Karte ganz im Bild, „Weiter zum Speichern“ sichtbar (Karte 123–352, Leiste ab 711; vorher „Weiter“ nicht sichtbar)
+- OK Einzelfrage, Unsichere Stellen an: Karte ganz im Bild, „Weiter zum Speichern“ sichtbar (Karte 114–325, Leiste ab 575; vorher „Weiter“ nicht sichtbar)
 - OK Einzelfrage, Unsichere Stellen an, Seite bei 50 %: Karte und „Weiter“ im Bild
 - OK Einzelfrage, Unsichere Stellen an, Seite bei 100 %: Karte und „Weiter“ im Bild
-- OK Sammelfrage, Unsichere Stellen an: Karte ganz im Bild, „Weiter zum Speichern“ sichtbar (Karte 168–640, Leiste ab 711; vorher „Weiter“ nicht sichtbar)
+- OK Sammelfrage, Unsichere Stellen an: Karte ganz im Bild, „Weiter zum Speichern“ sichtbar (Karte 159–539, Leiste ab 575; vorher „Weiter“ nicht sichtbar)
 - OK Sammelfrage, Unsichere Stellen an, Seite bei 50 %: Karte und „Weiter“ im Bild
 - OK Sammelfrage, Unsichere Stellen an, Seite bei 100 %: Karte und „Weiter“ im Bild
-- OK Spalten, Unsichere Stellen an: Karte ganz im Bild, „Weiter zum Speichern“ sichtbar (Karte 123–641, Leiste ab 711; vorher „Weiter“ nicht sichtbar)
+- OK Spalten, Unsichere Stellen an: Karte ganz im Bild, „Weiter zum Speichern“ sichtbar (Karte 114–538, Leiste ab 575; vorher „Weiter“ nicht sichtbar)
 - OK Spalten, Unsichere Stellen an, Seite bei 50 %: Karte und „Weiter“ im Bild
 - OK Spalten, Unsichere Stellen an, Seite bei 100 %: Karte und „Weiter“ im Bild
 - OK Sammelfrage, Unsichere Stellen an: der Knopf steht weiter hinter der Liste
 - OK Spalten, Unsichere Stellen an: der Knopf steht weiter hinter der Liste
-- OK Namensliste, Unsichere Stellen aus: Karte ganz im Bild, „Weiter zum Speichern“ sichtbar (Karte 123–641, Leiste ab 711; vorher „Weiter“ nicht sichtbar)
-- OK Namensliste, Unsichere Stellen aus: mehr ganze Zeilen im Bild als 3.2.0 (2 → 5)
+- OK Namensliste, Unsichere Stellen aus: Karte ganz im Bild, „Weiter zum Speichern“ sichtbar (Karte 114–538, Leiste ab 575; vorher „Weiter“ nicht sichtbar)
+- OK Namensliste, Unsichere Stellen aus: mehr ganze Zeilen im Bild als 3.2.0 (1 → 8)
 - OK Namensliste, Unsichere Stellen aus, Seite bei 50 %: Karte und „Weiter“ im Bild
 - OK Namensliste, Unsichere Stellen aus, Seite bei 100 %: Karte und „Weiter“ im Bild
-- OK Einzelfrage, Unsichere Stellen aus: Karte ganz im Bild, „Weiter zum Speichern“ sichtbar (Karte 123–352, Leiste ab 711; vorher „Weiter“ nicht sichtbar)
+- OK Einzelfrage, Unsichere Stellen aus: Karte ganz im Bild, „Weiter zum Speichern“ sichtbar (Karte 114–325, Leiste ab 575; vorher „Weiter“ nicht sichtbar)
 - OK Einzelfrage, Unsichere Stellen aus, Seite bei 50 %: Karte und „Weiter“ im Bild
 - OK Einzelfrage, Unsichere Stellen aus, Seite bei 100 %: Karte und „Weiter“ im Bild
-- OK Sammelfrage, Unsichere Stellen aus: Karte ganz im Bild, „Weiter zum Speichern“ sichtbar (Karte 168–640, Leiste ab 711; vorher „Weiter“ nicht sichtbar)
+- OK Sammelfrage, Unsichere Stellen aus: Karte ganz im Bild, „Weiter zum Speichern“ sichtbar (Karte 159–539, Leiste ab 575; vorher „Weiter“ nicht sichtbar)
 - OK Sammelfrage, Unsichere Stellen aus, Seite bei 50 %: Karte und „Weiter“ im Bild
 - OK Sammelfrage, Unsichere Stellen aus, Seite bei 100 %: Karte und „Weiter“ im Bild
-- OK Spalten, Unsichere Stellen aus: Karte ganz im Bild, „Weiter zum Speichern“ sichtbar (Karte 123–641, Leiste ab 711; vorher „Weiter“ nicht sichtbar)
+- OK Spalten, Unsichere Stellen aus: Karte ganz im Bild, „Weiter zum Speichern“ sichtbar (Karte 114–538, Leiste ab 575; vorher „Weiter“ nicht sichtbar)
 - OK Spalten, Unsichere Stellen aus, Seite bei 50 %: Karte und „Weiter“ im Bild
 - OK Spalten, Unsichere Stellen aus, Seite bei 100 %: Karte und „Weiter“ im Bild
 - OK Sammelfrage, Unsichere Stellen aus: der Knopf steht weiter hinter der Liste
 - OK Spalten, Unsichere Stellen aus: der Knopf steht weiter hinter der Liste
-- OK Knopf 1366×565 (55 Wörter, 41 Wörter, Spalten): nicht früher zu sehen als in 3.2.0 (alt nein, neu nein, alt nein, neu nein, alt nein, neu nein)
-- OK Knopf 1366×625 (55 Wörter, 41 Wörter, Spalten): nicht früher zu sehen als in 3.2.0 (alt nein, neu nein, alt nein, neu nein, alt nein, neu nein)
-- OK Knopf 1280×640 (55 Wörter, 41 Wörter, Spalten): nicht früher zu sehen als in 3.2.0 (alt nein, neu nein, alt nein, neu nein, alt nein, neu nein)
-- OK Knopf 1366×680 (55 Wörter, 41 Wörter, Spalten): nicht früher zu sehen als in 3.2.0 (alt nein, neu nein, alt nein, neu nein, alt nein, neu nein)
-- OK Knopf 1366×720 (55 Wörter, 41 Wörter, Spalten): nicht früher zu sehen als in 3.2.0 (alt nein, neu nein, alt nein, neu nein, alt nein, neu nein)
-- OK Knopf 1366×767 (55 Wörter, 41 Wörter, Spalten): nicht früher zu sehen als in 3.2.0 (alt ja, neu nein, alt ja, neu nein, alt nein, neu nein)
-- OK Knopf 1366×768 (55 Wörter, 41 Wörter, Spalten): nicht früher zu sehen als in 3.2.0 (alt ja, neu ja, alt ja, neu ja, alt nein, neu nein)
-- OK Knopf 1000×700 (55 Wörter, 41 Wörter, Spalten): nicht früher zu sehen als in 3.2.0 (alt nein, neu nein, alt nein, neu nein, alt nein, neu nein)
-- OK Knopf 1920×1000 (55 Wörter, 41 Wörter, Spalten): nicht früher zu sehen als in 3.2.0 (alt ja, neu ja, alt ja, neu ja, alt nein, neu nein)
-- OK Namensliste 1366×768: Knopf erst frei, wenn die letzte Zeile zu sehen war, und dann erreichbar ({"early":0,"free":true})
+- OK Knopf 1366×565 (55 Wörter, 41 Wörter, Spalten): ganz zu sehen (true, true, true)
+- OK Knopf 1366×625 (55 Wörter, 41 Wörter, Spalten): ganz zu sehen (true, true, true)
+- OK Knopf 1280×600 (55 Wörter, 41 Wörter, Spalten): ganz zu sehen (true, true, true)
+- OK Knopf 1536×730 (55 Wörter, 41 Wörter, Spalten): ganz zu sehen (true, true, true)
+- OK Knopf 1366×720 (55 Wörter, 41 Wörter, Spalten): ganz zu sehen (true, true, true)
+- OK Knopf 1366×767 (55 Wörter, 41 Wörter, Spalten): ganz zu sehen (true, true, true)
+- OK Knopf 1366×768 (55 Wörter, 41 Wörter, Spalten): ganz zu sehen (true, true, true)
+- OK Knopf 1000×700 (55 Wörter, 41 Wörter, Spalten): ganz zu sehen (true, true, true)
+- OK Knopf 1920×1000 (55 Wörter, 41 Wörter, Spalten): ganz zu sehen (true, true, true)
+- OK Namensliste 1280×600: Knopf erst frei, wenn die letzte Zeile zu sehen war, und dann erreichbar ({"early":0,"free":true})
+- OK Namensliste 1536×730: Knopf erst frei, wenn die letzte Zeile zu sehen war, und dann erreichbar ({"early":0,"free":true})
 - OK Namensliste 1366×625: Knopf erst frei, wenn die letzte Zeile zu sehen war, und dann erreichbar ({"early":0,"free":true})
 - OK Namensliste 1000×570: Knopf erst frei, wenn die letzte Zeile zu sehen war, und dann erreichbar ({"early":0,"free":true})
 - OK Namensliste 1100×520: Knopf erst frei, wenn die letzte Zeile zu sehen war, und dann erreichbar ({"early":0,"free":true})
 - OK Namensliste 1366×430: Knopf erst frei, wenn die letzte Zeile zu sehen war, und dann erreichbar ({"early":0,"free":true})
 - OK Namensliste 390×844: Knopf erst frei, wenn die letzte Zeile zu sehen war, und dann erreichbar ({"early":0,"free":true})
-- OK Namensliste, Unsichere Stellen an: am Ende der Liste verrutschen die Zeilen nicht ({"a":465,"b":465,"free":true})
-- OK Namensliste, Unsichere Stellen aus: am Ende der Liste verrutschen die Zeilen nicht ({"a":465,"b":465,"free":true})
+- OK Namensliste, Unsichere Stellen an: am Ende der Liste verrutschen die Zeilen nicht ({"a":444,"b":444,"free":true})
+- OK Namensliste, Unsichere Stellen aus: am Ende der Liste verrutschen die Zeilen nicht ({"a":444,"b":444,"free":true})
 - OK Weiter mit offenen Fragen: Speichern verlangt weiter das Häkchen
 
 ## B Rückbau
@@ -115,4 +116,4 @@ Alle Namen erfunden. Chromium, 1366×768.
 - OK Fehlertext bei fremder Datei sagt „Schlüsseldatei“ (Die Datei ist keine Schlüsseldatei des Anonymisierers.)
 - OK Keine Anfragen ins Netz, keine Skriptfehler
 
-**104/104 bestanden.**
+**105/105 bestanden.**

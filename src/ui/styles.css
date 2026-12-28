@@ -169,6 +169,10 @@ mark.hit.off:hover { text-decoration: underline dotted; }
 .restkeep { border: none; background: none; padding: 0 .2rem; color: var(--muted); font-size: 12px; text-decoration: underline; cursor: pointer; min-height: 32px; }
 mark.restmark { color: inherit; background: none; }
 mark.restmark.cur { background: var(--cur); outline: 3px solid var(--cur-line); outline-offset: 0; font-weight: 700; border-radius: 3px; }
+.kurz { display: none; } /* Version 3.5.5: kurze Texte nur in niedrigen Fenstern */
+.batchbar { display: contents; }
+/* Version 3.5.4: Zeile „… ist gemerkt, aber nur bis du die Seite schließt“ unter der Fragekarte */
+.merkline { margin: .5rem 0 0; font-size: 14px; overflow-wrap: anywhere; }
 .mitbox { margin: .5rem 0 0; font-size: 14px; }
 #mit-list { max-height: 24rem; overflow: auto; }
 .mitwords, .mitfree { list-style: none; margin: .3rem 0; padding: 0; }
@@ -470,17 +474,34 @@ label.check.ackrow { padding: .5rem .85rem; }
   .cols { grid-template-columns: minmax(0, 1fr) clamp(320px, 34vw, 400px); }
   #scr-a2 .navbar { position: sticky; bottom: 0; z-index: 15; margin: .6rem -.6rem 0; padding: .4rem .6rem; border-radius: 18px 18px 0 0; background: #F3F3F6; box-shadow: 0 -1px 0 rgba(0, 0, 0, .08), 0 -6px 18px rgba(0, 0, 0, .06); }
   html:has(#scr-a2:not([hidden])) { scroll-padding: 80px 0 76px; }
-  .side { max-height: calc(100vh - 5rem - 62px); padding-bottom: 4px; }
-  .qcard { max-height: max(15rem, calc(100vh - 250px - var(--merk, 0px))); overflow: auto; padding: .8rem 1.1rem .7rem; }
-  .side:has(#colline:not([hidden])) .qcard { max-height: max(15rem, calc(100vh - 294px - var(--merk, 0px))); }
-  /* Version 3.4.0: mit Hinweis über dem Text ist die Karte um dessen Höhe kürzer */
-  .a2note:not([hidden]) ~ .cols .qcard { max-height: max(15rem, calc(100vh - 296px - var(--merk, 0px))); }
-  .a2note:not([hidden]) ~ .cols .side:has(#colline:not([hidden])) .qcard { max-height: max(15rem, calc(100vh - 340px - var(--merk, 0px))); }
-  /* Namensliste: die Liste rollt, Frage und Knopf bleiben stehen */
-  .qcard:has(.batchlist) { display: flex; flex-direction: column; }
-  .qcard:has(.batchlist) > * { flex: none; }
-  .qcard > button.textlink { align-self: flex-start; }
-  .qcard:has(.batchlist) > .batchlist { flex: 0 1 auto; min-height: 8rem; max-height: none; margin: .2rem 0 .4rem; }
+  /* Version 3.5.5: Die rechte Spalte ist so hoch wie der freie Platz (über ihr Kopf und Überschrift, unter ihr die Leiste). Die Karte
+     bekommt, was übrig bleibt, und in ihr rollt nur die Liste: nie zwei Rollbalken ineinander, Frage und Knöpfe bleiben stehen. */
+  .side { --oben: 123px; --leiste: 66px; display: flex; flex-direction: column; max-height: calc(100vh - var(--oben) - var(--leiste)); padding-bottom: 4px; }
+  .a2note:not([hidden]) ~ .cols .side { --oben: 169px; }
+  .side > * { flex: none; }
+  .side > .qcard { flex: 0 1 auto; min-height: 0; overflow: auto; padding: .8rem 1.1rem .7rem; }
+  .side > #entities { flex: 0 1 auto; min-height: 2.5rem; overflow: auto; }
+  .side > .mitbox:has(#mit-list) { flex: 0 1 auto; min-height: 4.5rem; display: flex; flex-direction: column; }
+  .mitbox > * { flex: none; }
+  .mitbox > #mit-list { flex: 0 1 auto; min-height: 0; }
+  .qcard:has(.batchlist, .restlist, .colscroll) { display: flex; flex-direction: column; }
+  .qcard:has(.batchlist, .restlist, .colscroll) > * { flex: none; }
+  /* Mindesthöhe der Frageliste (8rem oder die ganze Liste) samt Frage und Knopf darum: --liste und --karte setzt platz() in app.js */
+  .side > .qcard:has(.batchlist, .restlist, .colscroll) { min-height: var(--karte, 0px); }
+  /* Erst geben die aufgeklappten Listen unter der Karte nach, dann die Frageliste */
+  .side > :is(#entities, .mitbox:has(#mit-list)) { flex-shrink: 1000; }
+  /* lange Frage: Die aufgeklappte Liste darunter bleibt klein, mit offenem Menü etwas höher */
+  .side.voll { --unten: clamp(5.25rem, 50vh - 18.5rem, 24rem); }
+  .side.voll > .qcard { flex-shrink: 1000; }
+  .side.voll > #entities { max-height: var(--unten); flex-shrink: 1; }
+  .side.voll > #entities:has(.emenu) { max-height: max(8rem, var(--unten)); }
+  .side.voll > .mitbox:has(#mit-list) { max-height: calc(var(--unten) + 1rem); flex-shrink: 1; }
+  .qcard .batchbar > button.textlink { align-self: flex-start; }
+  .qcard > .batchlist, .qcard > .restlist, .qcard > .colscroll { flex: 0 1 auto; min-height: var(--liste, 8rem); max-height: none; overflow: auto; }
+  .qcard > .batchlist { margin: .2rem 0 .4rem; }
+  /* Abstände wie vorher, als sie noch zusammenfielen */
+  .qcard:has(.restlist, .colscroll) > :not(:last-child) { margin-bottom: 0; }
+  .qcard:has(.restlist) > .qbtns { margin-top: .3rem; }
   .qcard:has(.batchlist) .qask, .qcard:has(.batchlist) .hint { margin: .1rem 0; }
   /* der Hinweis behält seinen Platz: sonst verrutscht die Liste unter der Maus, sobald ihr Ende zu sehen war */
   .qcard:has(.batchlist) #batch-more[hidden] { display: block !important; visibility: hidden; }
@@ -488,17 +509,77 @@ label.check.ackrow { padding: .5rem .85rem; }
   .qcard .batchctx { padding: .2rem .55rem; line-height: 1.4; }
   .batchrow { padding: .2rem .1rem; }
   .batchpick { min-height: 28px; }
-  /* Spalten-Übersicht: nur die Karte rollt, nicht noch einmal die Liste darin; „So übernehmen“ steht wie bisher am Ende */
-  .qcard .collist { max-height: none; }
+  .qcard .collist { max-height: none; overflow: visible; }
   .mitbox { margin: .35rem 0 0; }
   .mitline .textlink, .listline .textlink { min-height: 30px; padding: 0 .2rem; }
   .listline { margin: .15rem 0 0; }
 }
-/* Lange Sammelfrage: erst ab 768 px Höhe steht der Knopf fest unter der Liste. Darunter muss man wie in 3.2.0 erst zu ihm rollen. */
-@media (min-width: 901px) and (min-height: 768px) {
-  .qcard:has(.restlist.scroll) { display: flex; flex-direction: column; }
-  .qcard:has(.restlist.scroll) > * { flex: none; }
-  .qcard:has(.restlist.scroll) > .restlist.scroll { flex: 0 1 auto; min-height: 8rem; max-height: none; margin: .2rem 0 .4rem; }
+/* Version 3.5.5: niedrige Fenster (Firefox lässt auf einem 768er-Bildschirm rund 625 px): breitere Karte, kurze Erklärtexte */
+@media (min-width: 901px) and (min-height: 561px) and (max-height: 767px) {
+  .lang { display: none; }
+  .kurz { display: inline; }
+  .cols { grid-template-columns: minmax(0, 1fr) clamp(320px, 36vw, 480px); }
+  .a2head { margin-bottom: .2rem; }
+  .a2head h1 { font-size: 20px; line-height: 1.2; }
+  #scr-a2 .navbar { margin-top: .3rem; padding: .2rem .6rem; }
+  .side { --oben: 114px; --leiste: 54px; }
+  .a2note { margin-bottom: .3rem; }
+  .a2note:not([hidden]) ~ .cols .side { --oben: 159px; }
+}
+/* enge Zeilen: in niedrigen Fenstern und in jedem Fenster, in das die Liste sonst nicht passt (Klasse eng, platz() in app.js) */
+@media (min-width: 901px) and (min-height: 561px) {
+  .side.eng .batchlist .lang, .side.eng .colrow .lang { display: none; }
+  .side.knapp .batchbar > .hint, .side.knapp .qcard:has(.restlist) > .hint:not(.restnewhint, .qnote, .prevhint) { display: none; }
+  .side.eng .batchlist .kurz, .side.eng .colrow .kurz { display: inline; }
+  .side.eng > .qcard { padding: .5rem .9rem .5rem; }
+  .side.eng .qcard .qnav { min-width: 34px; min-height: 34px; }
+  .side.eng .qcard:has(.batchlist, .restlist) .qhead { align-items: flex-start; }
+  .side.eng .qcard .qnavs { position: relative; z-index: 1; } /* die Frage rückt neben die Pfeile, darf sie aber nicht verdecken */
+  .side.eng .qcard:has(.batchlist, .restlist, .colscroll) .qcount { font-size: 12px; line-height: 1.2; }
+  .side.eng .qcard:has(.batchlist, .restlist, .colscroll) .qask { margin: 0; font-size: 14.5px; line-height: 1.3; }
+  .side.eng .qcard:has(.batchlist, .restlist) .qask { margin-top: -18px; padding-right: 76px; }
+  .side.eng .qcard:has(.batchlist, .restlist, .colscroll) .hint { margin: 0; font-size: 12px; line-height: 1.35; }
+  .side.eng .qcard:has(.batchlist, .restlist) .qkeys { display: none; }
+  .side.eng .batchbar { display: flex; align-items: center; justify-content: space-between; gap: .5rem; min-height: 24px; }
+  .side.eng .qcard .batchbar > button.textlink { align-self: center; min-height: 24px; font-size: 12.5px; white-space: nowrap; }
+  .side.eng .qcard:has(.batchlist, .restlist, .colscroll) .qbtns button { min-height: 36px; padding-top: 0; padding-bottom: 0; }
+  .side.eng .qcard > .batchlist, .side.eng .qcard > .restlist { margin: .1rem 0 .3rem; }
+  .side.eng .qcard .batchctx { padding: .05rem .4rem; font-size: 13px; line-height: 1.32; }
+  .side.eng .batchrow { padding: .1rem .1rem; gap: .35rem; }
+  .side.eng .batchpick { min-height: 24px; }
+  .side.eng .batchctx[data-kurz]::after { content: " " attr(data-kurz); color: var(--muted); font-size: 12px; font-weight: 600; }
+  .side.eng .batchsep { padding: .2rem; font-size: 12px; line-height: 1.2; }
+  .side.eng .restrow { padding: .05rem .3rem; gap: 0 .3rem; }
+  .side.eng .restword { min-height: 30px; font-size: 13.5px; }
+  .side.eng .restn { font-size: 11.5px; }
+  .side.eng .restbtns { gap: .2rem; margin-left: auto; }
+  .side.eng .restw { gap: .15rem; }
+  .side.eng .restbtns button.small { min-height: 28px; padding: 0 .4rem; font-size: 12px; }
+  .side.eng .restbtns .restkeep { min-height: 28px; padding: 0; font-size: 11.5px; }
+  .side.eng .qcard .colscroll .grouph { margin: .15rem 0 .1rem; font-size: 13px; }
+  .side.eng .qcard .colscroll .grouph:has(+ .hint), .side.eng .qcard .colscroll .grouph + .hint, .side.eng .qcard .colscroll .colsmall { display: inline; margin-right: .3rem; }
+  .side.eng .qcard .colscroll .check { margin: 0; padding-top: 0; padding-bottom: 0; min-height: 22px; font-size: 13px; }
+  .side.eng .qcard .colscroll .collist { margin: .1rem 0; }
+  .side.eng .qcard .colscroll { font-size: 12px; line-height: 1.35; }
+  .side.eng .collist > li { flex-wrap: nowrap; padding: .05rem .4rem; }
+  .side.eng .colh { flex: 1 1 auto; display: block; font-size: 13px; line-height: 1.2; }
+  .side.eng .colh small:first-of-type::before { content: " "; }
+  .side.eng .colh .colpercell { display: inline; }
+  .side.eng .colh .colpercell::before { content: " · "; }
+  .side.eng .colsel { flex: none; flex-direction: row; align-items: center; gap: .35rem; }
+  .side.eng .colsel select { min-height: 25px; padding-top: 0; padding-bottom: 0; }
+  .side.eng .colsel .colkind { order: -1; text-align: right; }
+  .side.eng .mitline .textlink, .side.eng .listline .textlink { min-height: 26px; }
+  .side.eng .mitbox { margin-top: .2rem; }
+  .side.eng > .merkline { margin-top: .3rem; padding: .15rem .5rem; font-size: 12.5px; line-height: 1.3; }
+  .side.eng .merkline button.small { min-height: 28px; padding: 0 .6rem; font-size: 12px; }
+}
+/* breite Karte: Ein langes Wort bleibt mit seinen Knöpfen in einer Zeile, „1 Stelle“ rückt bei Bedarf darunter */
+@media (min-width: 1240px) and (min-height: 561px) and (max-height: 767px) {
+  .side.eng .restrow { flex-wrap: nowrap; }
+  .side.eng .restw { flex: 1 1 0; flex-wrap: wrap; gap: 0 .3rem; line-height: 1.15; }
+  .side.eng .restword { min-height: 20px; }
+  .side.eng .restbtns { flex: none; }
 }
 /* falsche Schlüsseldatei: rot und oben */
 .points > li.wrongkey { background: var(--keybg); box-shadow: inset 5px 0 0 var(--keyline); }
@@ -507,6 +588,3 @@ label.check.ackrow { padding: .5rem .85rem; }
 .keywarn { color: var(--keyfg); font-weight: 600; }
 /* Version 3.4.0: Hinweis über dem Text (kaum Großbuchstaben, nichts ersetzt) */
 .a2note { margin: 0 0 .6rem; font-weight: 600; }
-/* Version 3.5.4: Zeile „… ist gemerkt, aber nur bis du die Seite schließt“ unter der Fragekarte; die Karte ist um deren Höhe kürzer */
-.merkline { margin: .5rem 0 0; font-size: 14px; overflow-wrap: anywhere; }
-.side:has(#merkline:not([hidden])) { --merk: 90px; }

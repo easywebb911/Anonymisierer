@@ -241,7 +241,7 @@ in dieser woche drehte sich a“: Hinweis
 - OK: 197 übrige Testtexte, geburt, Unsichere Stellen an: höchstens 1 zusätzliche Frage, 0 Ersetzungen
 - OK: 197 übrige Testtexte, geburt, Unsichere Stellen aus: höchstens 1 zusätzliche Frage, 0 Ersetzungen
 
-## Oberfläche (Chromium, 1366×768)
+## Oberfläche (Chromium, 1366×625)
 
 - OK: klein geschriebener Text: Hinweis über dem Text (Unsichere Stellen an)
 - OK:   „Weiter zum Speichern“ bleibt im Bild

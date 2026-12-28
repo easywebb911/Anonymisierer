@@ -1,6 +1,6 @@
 # Anzeige beim Prüfen (Version 2.6.1)
 
-Chromium headless gegen index.html (SHA-256 ed4e5a7c7c34c12a…). Alle Namen in den Testdateien sind erfunden.
+Chromium headless gegen index.html (SHA-256 7d1dbe6f336c2ebe…). Alle Namen in den Testdateien sind erfunden.
 
 ## a) Drei Zustände im Text und im Satz-Ausschnitt
 - OK: wird ersetzt: Fläche #FFF3C4, kein Rahmen – rgb(255, 243, 196), Rahmen 3px none rgb(29, 29, 31), Stärke 400
@@ -139,8 +139,8 @@ Fallen:
 - OK: bedienung.txt: 5 Antwort-Schritte (mit Änderungen), 9 Platzhalter zurück, Abweichungen 0
 
 ## z) Kein Text „null“ oder „undefined“ (Fragekarte in jedem Zustand, Bildschirme Datei/Prüfen/Speichern je Format)
-- OK: #qcard „Frage offen (Frage 1)“: kein „null“/„undefined“ – Frage 1 von 1 ← → Welche dieser Wörter sind Namen? Hake nur die Namen 
-- OK: #qcard „Frage beantwortet (zurück zur Frage 1)“: kein „null“/„undefined“ – Frage 1 von 1 ← → Welche dieser Wörter sind Namen? Hake nur die Namen 
+- OK: #qcard „Frage offen (Frage 1)“: kein „null“/„undefined“ – Frage 1 von 1 ← → Welche dieser Wörter sind Namen? Nur Namen anhaken, 
+- OK: #qcard „Frage beantwortet (zurück zur Frage 1)“: kein „null“/„undefined“ – Frage 1 von 1 ← → Welche dieser Wörter sind Namen? Nur Namen anhaken, 
 - OK: #qcard „Alle Fragen beantwortet“: kein „null“/„undefined“ – 2 von 2 Fragen ← → Alle Fragen beantwortet Fragen noch einmal zeigen
 - OK: #qcard „mit Einstellungs-Hinweis (Frage offen)“: kein „null“/„undefined“ – Frage 1 von 1 ← → Du hast eine Einstellung geändert. Die Fragen sind w
 - OK: #qcard „mit Einstellungs-Hinweis (alle beantwortet)“: kein „null“/„undefined“ – 2 von 2 Fragen ← → Alle Fragen beantwortet Fragen noch einmal zeigen

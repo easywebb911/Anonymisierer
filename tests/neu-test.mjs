@@ -2,7 +2,7 @@
 // 1. Kern: Treffer und Sammelfrage aller Testtexte wie 2.15.2; places = dieselben Stellen wie where
 // 2. Oberfläche: Fälle A und B aus dem Auftrag (TXT, DOCX-Tabelle, XLSX), langes Dokument, anderes Blatt, Tastatur
 // 3. Kein Hinweis ohne neue Stelle: Ausnahme entfernt, Antwort geändert und zurück, „Unsichere Treffer“, Spaltenwahl, neues Dokument
-// 4. Lange Liste bei 1366×768 ohne Überlauf
+// 4. Lange Liste bei 1366×625 ohne Überlauf
 // 5. Zufällige Klickfolgen: Hinweis, Marken und Klickziel stimmen immer mit den nie gezeigten Stellen überein
 // Aufruf: node tests/neu-test.mjs <Ordner src von 2.15.2> <index-2.15.2.html>   (Ergebnis: tests/NEU-REPORT.md)
 import fs from 'node:fs';
@@ -55,7 +55,7 @@ try { pw = createRequire(import.meta.url)('playwright'); } catch { pw = createRe
 const browser = await pw.chromium.launch();
 const requests = []; const errors = []; let seq = 0;
 async function newPage(html = HTML) {
-  const ctx = await browser.newContext({ viewport: { width: 1366, height: 768 }, acceptDownloads: true, reducedMotion: 'reduce' });
+  const ctx = await browser.newContext({ viewport: { width: 1366, height: 625 }, acceptDownloads: true, reducedMotion: 'reduce' });
   const page = await ctx.newPage();
   page.setDefaultTimeout(15000);
   page.on('request', (r) => { if (!/^(file|blob|data):/.test(r.url())) requests.push(r.url()); });
@@ -125,10 +125,11 @@ const card = (page) => page.evaluate(() => {
   if (!q) return 'keine Frage';
   A.showQ(q.id);
   const hint = document.querySelector('#rest-new');
-  return `${A.answerOf(q) ? 'beantwortet' : 'offen'} | ${hint ? hint.textContent : '–'} | ${[...document.querySelectorAll('#rest-list li')].map((li) => [li.querySelector('.restword').textContent, li.querySelector('.restn').textContent, li.querySelector('.restneu') ? li.querySelector('.restneu').textContent : null, li.querySelector('.restword').title === 'Erste neue Stelle zeigen' ? '→neu' : null].filter(Boolean).join(' ')).join(', ')}`;
+  return `${A.answerOf(q) ? 'beantwortet' : 'offen'} | ${hint ? hint.innerText + (/^Seit deiner Antwort (ist eine Stelle|sind \d+ Stellen) dazugekommen\. Sie (ist|sind) mit „neu“ gekennzeichnet, ein Klick auf das Wort zeigt sie\.$/.test(hint.querySelector('.lang').textContent) ? '' : ' lange Fassung falsch') : '–'} | ${[...document.querySelectorAll('#rest-list li')].map((li) => [li.querySelector('.restword').textContent, li.querySelector('.restn').textContent, li.querySelector('.restneu') ? li.querySelector('.restneu').textContent : null, li.querySelector('.restword').title === 'Erste neue Stelle zeigen' ? '→neu' : null].filter(Boolean).join(' ')).join(', ')}`;
 });
-const H1 = 'Seit deiner Antwort ist eine Stelle dazugekommen. Sie ist mit „neu“ gekennzeichnet, ein Klick auf das Wort zeigt sie.';
-const Hn = (n) => `Seit deiner Antwort sind ${n} Stellen dazugekommen. Sie sind mit „neu“ gekennzeichnet, ein Klick auf das Wort zeigt sie.`;
+// Version 3.5.5: Bei 625 px Fensterhöhe steht die kurze Fassung da, die lange (ab 768 px) wird in card() mitgeprüft
+const H1 = 'Seit deiner Antwort ist eine Stelle dazugekommen („neu“).';
+const Hn = (n) => `Seit deiner Antwort sind ${n} Stellen dazugekommen („neu“).`;
 async function no(page) { await card(page); await page.click('#q-no'); }
 // Klick auf ein Wort: markierte Stelle samt Zeile, sichtbar im Fenster?
 async function clickW(page, key) {
@@ -323,7 +324,7 @@ for (const on of [true, false]) {
     await ctx.close();
   });
   cases.push(async (chk) => {
-    // lange Liste (über 40 Wörter) bei 1366×768: nichts läuft über
+    // lange Liste (über 40 Wörter) bei 1366×625: nichts läuft über
     const syl = ['Brun', 'Dorf', 'Lind', 'Stein', 'Wald', 'Kess', 'Mohr', 'Tann', 'Hall', 'Gras', 'Feld', 'Horn']; const end = ['ovski', 'aqui', 'embro', 'uvelt', 'ixhofen'];
     const names = syl.flatMap((a) => end.map((e) => a + e));
     const L = ['Heute hat Zeller Dienst.', ...names.map((n) => `Heute war ${n} im Haus.`), 'Heute fehlt Zeller-Müller.'];
@@ -342,7 +343,7 @@ for (const on of [true, false]) {
     const y0 = await top(o.page); const y1 = await top(page);
     await o.ctx.close();
     chk(`… „Kein Name dabei“ steht mit Hinweis nicht tiefer in der Karte als in 2.15.2 (${sw(on)})`, y1 <= y0 + 1, `${y1} statt ${y0}`);
-    chk(`${n0} Wörter in der Liste, 1366×768 (${sw(on)}): Hinweis, Marke und Knopf ohne Überlauf; Klick zeigt die neue Stelle`, n0 >= 40 && !box.bad.length && !box.quer && box.scroll && box.knopf && box.marke && s === Z3, `${n0} ${JSON.stringify(box)} ${s}`);
+    chk(`${n0} Wörter in der Liste, 1366×625 (${sw(on)}): Hinweis, Marke und Knopf ohne Überlauf; Klick zeigt die neue Stelle`, n0 >= 40 && !box.bad.length && !box.quer && box.scroll && box.knopf && box.marke && s === Z3, `${n0} ${JSON.stringify(box)} ${s}`);
     await ctx.close();
   });
   // ---------- zufällige Klickfolgen ----------

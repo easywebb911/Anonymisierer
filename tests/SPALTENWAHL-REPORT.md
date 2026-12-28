@@ -63,7 +63,7 @@ Neue Version: index.html; Gegenprobe: main (2.10.0), tests/out-alt/index-2.10.0.
 | Wurde in der Grundschule Nachteilsausgleich oder Notenschutz wegen LRS gewährt? | ganz ersetzen (org) | ganz ersetzen (info) | heikel: lrs (vor Einrichtung) (Konflikt) |
 
 Konflikte: „1. Bemerkung Notfallnummer“ (phone + info → info); „Notizen der Schule“ (org + info → info); „Wurde in der Grundschule Nachteilsausgleich oder Notenschutz wegen LRS gewährt?“ (org + heikel → info)
-- OK: stammdaten.xlsx: Zahl der gefüllten Zellen zählt auch Datums- und Zahlzellen (Geburtsdatum 60) – Geburtsdatum 60 Zellen gefüllt Name ganz ersetzen wie bisher als [DATUM]
+- OK: stammdaten.xlsx: Zahl der gefüllten Zellen zählt auch Datums- und Zahlzellen (Geburtsdatum 60) – Geburtsdatum60 Zellen Name ganz ersetzen wie bisher als [DATUM]
   (oben 42, lesbar 11, eingeklappt 0; Schalter „Seltene Werte“ an: true)
 
 Lesbare Spalten, wie der Nutzer sie sieht:
@@ -229,7 +229,7 @@ Schlüsseldatei (Excel): Format-Version 3, 1607 Platzhalter (Name 369, Datum 55,
 ## Gegenprobe „plan“ (ohne Namensspalte) und kleine Personen-Tabelle (10 Zeilen)
 - OK: plan.xlsx: keine Personen-Tabelle, Vorschläge wie 2.10.0 (keine Spalte nur wegen der neuen Regeln ersetzt) – Tag=bisher, Stunde=bisher, Raum=bisher, Fach=bisher, Thema=bisher / main Tag=bisher, Stunde=bisher, Raum=bisher, Fach=bisher, Thema=bisher
 - OK: plan.xlsx: Ausgabe gleich wie main (jede Zelle)
-- OK: klein.csv (10 Zeilen): Regel „seltene Werte“ aus, Hinweis sichtbar – Diese Tabelle hat weniger als 20 Zeilen. Hier ersetzt das Tool seltene Werte nicht, weil die Regel dort nicht trägt. Bitte prüfe die lesbaren Spalten selbst.
+- OK: klein.csv (10 Zeilen): Regel „seltene Werte“ aus, Hinweis sichtbar – Diese Tabelle hat weniger als 20 Zeilen. Hier ersetzt das Tool seltene Werte nicht, weil die Regel dort nicht trägt. Bitte prüfe die lesbaren Spalten selbst.Unter 20 Zeilen: Seltene Werte werden nicht ersetzt, bitte selbst prüfen.
 - OK: klein.csv: Teil 2 gilt (Name, Klasse/Ganztag lesbar, Bemerkung ganz ersetzt) – Nachname=name, Vorname=name, Klasse=bisher, Ganztag=bisher, Bemerkung=ganz
 
 ## Sammelfrage und Schlusscheck

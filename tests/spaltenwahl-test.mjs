@@ -283,11 +283,11 @@ for (const f of ['stammdaten.xlsx', 'stammdaten.csv']) {
     log('');
     log(`Konflikte: ${p.filter((c) => c.conflict).map((c) => `„${c.header}“ (${c.groups.join(' + ')} → ${c.kind})`).join('; ') || 'keine'}`);
     const geb = ui.find((u) => /Geburtsdatum/.test(u.text));
-    check(`${f}: Zahl der gefüllten Zellen zählt auch Datums- und Zahlzellen (Geburtsdatum 60)`, !!geb && /60 Zellen gefüllt/.test(geb.text), geb ? geb.text : '');
+    check(`${f}: Zahl der gefüllten Zellen zählt auch Datums- und Zahlzellen (Geburtsdatum 60)`, !!geb && /60 Zellen( gefüllt)?(\s|$)/.test(geb.text), geb ? geb.text : '');
     const nRead = HEADERS.filter((hd) => EXPECT[hd] === 'bisher').length;
     check(`${f}: Personen-Tabelle: ersetzte Spalten oben, lesbare Spalten darunter NICHT eingeklappt, je mit ihren Werten`, await (async () => {
       const o = await openFile(path.join(FXW, f), 'person', { confirm: false });
-      const r = await o.page.evaluate(() => ({ top: [...document.querySelectorAll('#qcard > ul.collist:not(.lesbar) .colrow')].map((e) => e.querySelector('select').value),
+      const r = await o.page.evaluate(() => ({ top: [...document.querySelectorAll('#col-scroll > ul.collist:not(.lesbar) .colrow')].map((e) => e.querySelector('select').value),
         read: [...document.querySelectorAll('#qcard ul.collist.lesbar .colrow')].map((e) => ({ v: e.querySelector('select').value, vals: (e.querySelector('.colvals') || {}).textContent || '' })),
         details: document.querySelectorAll('#qcard details').length, rareOpt: !!document.querySelector('#col-rare:checked'), text: document.querySelector('#qcard').innerText }));
       await o.ctx.close();

@@ -126,13 +126,13 @@ for (const on of [true, false]) {
 }
 
 // ---------- 4. Oberfläche ----------
-out.push('', '## Oberfläche (Chromium, 1366×768)', '');
+out.push('', '## Oberfläche (Chromium, 1366×625)', '');
 let pw;
 try { pw = createRequire(import.meta.url)('playwright'); } catch { pw = createRequire('/opt/node22/lib/node_modules/')('playwright'); }
 const browser = await pw.chromium.launch();
 const requests = []; const errors = [];
 async function newPage(html = HTML) {
-  const ctx = await browser.newContext({ viewport: { width: 1366, height: 768 }, acceptDownloads: true, reducedMotion: 'reduce' });
+  const ctx = await browser.newContext({ viewport: { width: 1366, height: 625 }, acceptDownloads: true, reducedMotion: 'reduce' });
   const page = await ctx.newPage(); page.setDefaultTimeout(20000);
   page.on('request', (r) => { if (!/^(file|blob|data):/.test(r.url())) requests.push(r.url()); });
   page.on('pageerror', (e) => errors.push(e.message));

@@ -156,7 +156,7 @@ try { pw = createRequire(import.meta.url)('playwright'); } catch { pw = createRe
 const browser = await pw.chromium.launch();
 const requests = []; const errors = []; let seq = 0;
 async function newPage(html = HTML) {
-  const ctx = await browser.newContext({ viewport: { width: 1366, height: 768 }, acceptDownloads: true, reducedMotion: 'reduce' });
+  const ctx = await browser.newContext({ viewport: { width: 1366, height: 625 }, acceptDownloads: true, reducedMotion: 'reduce' });
   const page = await ctx.newPage();
   page.setDefaultTimeout(20000);
   page.on('request', (r) => { if (!/^(file|blob|data):/.test(r.url())) requests.push(r.url()); });
@@ -214,7 +214,8 @@ const unfold = async (page) => { if ((await page.getAttribute('#mit-open', 'aria
 const free = async (page, key) => { await unfold(page); await page.click(`.mitrow[data-key="${key}"] button`); await ready(page); };
 const back = async (page, key) => { await page.click(`.mitfree li[data-key="${key}"] button`); await ready(page); };
 const state = (page) => page.evaluate(() => { const A = window.__anon; const a = A.app; return JSON.stringify([a.result.hits.map((x) => [x.key, x.type, x.on, x.label, x.entity]), A.questions().map((q) => [q.id, A.answerOf(q)]), document.querySelector('#docview').innerText, document.querySelector('#a2-info').textContent, document.querySelector('#summary').textContent]); });
-const card = (page) => page.evaluate(() => document.querySelector('#qcard').innerText);
+// Fragekarte mit dem vollen Wortlaut lesen (seit 3.5.5 steht in niedrigen Fenstern eine kurze Fassung daneben): bei 900 px Höhe
+const card = async (page) => { const v = page.viewportSize(); await page.setViewportSize({ width: v.width, height: 900 }); await page.waitForTimeout(80); const t = await page.evaluate(() => document.querySelector('#qcard').innerText); await page.setViewportSize(v); await page.waitForTimeout(80); return t; };
 const textOut = (page) => page.evaluate(async () => (await window.__anon.buildOutput('txt')).text);
 const L1 = ['Jonas Zeugnis ist gut.', 'Das Zeugnis kommt am Freitag.', 'Heute hat Lena Geburtstag.', 'Lena lacht.', 'Heute kam Tannhofen.'];
 const cases = [];

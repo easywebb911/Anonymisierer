@@ -58,7 +58,7 @@
 - OK: Rückbau jetzt → 2.15.2 (XLSX, an): Schlüssel angenommen, Text genau wie das Original
 - OK: nie gezeigtes Wort kommt zurück: gilt nicht als gesehen (an)
 - OK: … „Kein Name dabei“ steht mit Hinweis nicht tiefer in der Karte als in 2.15.2 (an)
-- OK: 49 Wörter in der Liste, 1366×768 (an): Hinweis, Marke und Knopf ohne Überlauf; Klick zeigt die neue Stelle
+- OK: 49 Wörter in der Liste, 1366×625 (an): Hinweis, Marke und Knopf ohne Überlauf; Klick zeigt die neue Stelle
 - OK: 500 zufällige Schritte (TXT, an): Hinweis, Marken und Klickziel genau nach den nie gezeigten Stellen
 - OK: 500 zufällige Schritte (XLSX, an): Hinweis, Marken und Klickziel genau nach den nie gezeigten Stellen
 - OK: Fall A (TXT, aus): am Anfang kein Hinweis, keine Marke
@@ -110,7 +110,7 @@
 - OK: Rückbau jetzt → 2.15.2 (XLSX, aus): Schlüssel angenommen, Text genau wie das Original
 - OK: nie gezeigtes Wort kommt zurück: gilt nicht als gesehen (aus)
 - OK: … „Kein Name dabei“ steht mit Hinweis nicht tiefer in der Karte als in 2.15.2 (aus)
-- OK: 61 Wörter in der Liste, 1366×768 (aus): Hinweis, Marke und Knopf ohne Überlauf; Klick zeigt die neue Stelle
+- OK: 61 Wörter in der Liste, 1366×625 (aus): Hinweis, Marke und Knopf ohne Überlauf; Klick zeigt die neue Stelle
 - OK: 500 zufällige Schritte (TXT, aus): Hinweis, Marken und Klickziel genau nach den nie gezeigten Stellen
 - OK: 500 zufällige Schritte (XLSX, aus): Hinweis, Marken und Klickziel genau nach den nie gezeigten Stellen
 - OK: 0 Anfragen nach außen

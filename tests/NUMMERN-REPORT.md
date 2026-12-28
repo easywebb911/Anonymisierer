@@ -88,7 +88,7 @@
 - OK: stammdaten.xlsx, „Unsichere Treffer“ aus: Rückbau exakt – passend
 
 ## Anzeige
-- OK: Spalten-Übersicht, Modus reversible: „eigene Nummer je Zelle“ bei 18 Spalte(n) – 18: Eigene Nummer je Zelle: Gleiche Inhalte tragen verschiedene Nummern.
+- OK: Spalten-Übersicht, Modus reversible: „eigene Nummer je Zelle“ bei 18 Spalte(n) – 18: Eigene Nummer je Zelle: Gleiche Inhalte tragen verschiedene Nummern.eigene Nummern
 - OK: Hinweis für die KI, Modus reversible: Satz zu eigenen Nummern vorhanden; kein „null“/„undefined“ – halte gleich oder verschieden sind. Wenn du im Text noch echte Namen von Personen oder Einrichtungen, Adressen oder Kontaktdaten siehst, die nicht durch Platzhalter ersetzt sind, nenne sie mir zuerst.
 - OK: Spalten-Übersicht, Modus person: „eigene Nummer je Zelle“ bei 0 Spalte(n) – 0: 
 - OK: Hinweis für die KI, Modus person: Satz zu eigenen Nummern fehlt; kein „null“/„undefined“ – kennst du nicht, bitte nicht raten. Wenn du im Text noch echte Namen von Personen oder Einrichtungen, Adressen oder Kontaktdaten siehst, die nicht durch Platzhalter ersetzt sind, nenne sie mir zuerst.

@@ -79,6 +79,15 @@ function fill(el, ...kids) {
   el.replaceChildren(...kids.flat().filter((c) => c !== null && c !== undefined && c !== false));
   return el;
 }
+// Version 3.5.5: Erklärtext in zwei Längen; die kurze Fassung steht nur in niedrigen Fenstern (styles.css)
+const zweiTexte = (lang, kurz) => [h('span', { class: 'lang' }, lang), h('span', { class: 'kurz' }, kurz)];
+// Rollposition einer Liste in der Fragekarte über das Neuzeichnen hinweg behalten
+function keepScroll(sel, draw) {
+  const old = $(sel);
+  const top = old ? old.scrollTop : 0;
+  draw();
+  if (top && $(sel)) $(sel).scrollTop = top;
+}
 // Eingebettete Symbole (SVG, keine Bilddateien, keine Emojis)
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const ICONS = {
@@ -359,18 +368,19 @@ function renderColumns() {
   const box = $('#qcard');
   const tables = [...new Set(rows.map((c) => c.t))];
   const rowEl = (c) => h('li', { class: 'colrow' + (c.treat !== 'bisher' ? ' rep' : '') + (c.person && c.treat === 'bisher' ? ' lesbar' : ''), 'data-col': c.id },
-    h('span', { class: 'colh' }, h('strong', {}, c.header.replace(/\s+/g, ' ')), h('small', {}, `${c.filled} ${c.filled === 1 ? 'Zelle' : 'Zellen'} gefüllt${c.fromMemory ? ' · gemerkte Wahl' : ''}`),
+    h('span', { class: 'colh' }, h('strong', {}, c.header.replace(/\s+/g, ' ')), h('small', {}, `${c.filled} ${c.filled === 1 ? 'Zelle' : 'Zellen'}`, h('span', { class: 'lang' }, ' gefüllt'), `${c.fromMemory ? ' · gemerkte Wahl' : ''}`),
       // Version 2.11.0: lesbare Spalte einer Personen-Tabelle – ihre Werte und die ersetzten seltenen Werte
       c.person && c.treat === 'bisher' ? h('small', { class: 'colvals' }, 'Bleibt lesbar: ' + valuesText(c)) : null,
       c.person && c.treat === 'bisher' && c.rareValues ? h('small', { class: 'colrare' }, `${c.rareValues === 1 ? 'Ein seltener Wert wird' : c.rareValues + ' seltene Werte werden'} ersetzt.`) : null,
       // Version 2.11.1: heikle Spalte im Modus „rückbaufähig“
-      isReversible() && isPerCellColumn(c) ? h('small', { class: 'colpercell' }, 'Eigene Nummer je Zelle: Gleiche Inhalte tragen verschiedene Nummern.') : null),
+      isReversible() && isPerCellColumn(c) ? h('small', { class: 'colpercell' }, zweiTexte('Eigene Nummer je Zelle: Gleiche Inhalte tragen verschiedene Nummern.', 'eigene Nummern')) : null),
     h('span', { class: 'colsel' },
       h('select', { 'data-col': c.id, 'aria-label': `Behandlung der Spalte ${c.header}`, onchange: (e) => setColumn(c.id, e.target.value) },
         ...['name', 'ganz', 'bisher'].map((v) => { const o = h('option', { value: v }, TREAT_LABEL[v]); if (v === c.treat) o.selected = true; return o; })),
       h('small', { class: 'colkind' }, kindText(c))));
   const kids = [h('p', { class: 'qcount' }, 'Spalten'), h('p', { class: 'qask' }, 'So behandelt das Tool die Spalten.'),
-    h('p', { class: 'hint' }, '„Name“: Jede Zelle wird als Person ersetzt. „ganz ersetzen“: Jede Zelle wird ganz durch einen Platzhalter ersetzt. „wie bisher“: Das Tool sucht Namen im Text der Zelle.')];
+    h('p', { class: 'hint' }, zweiTexte('„Name“: Jede Zelle wird als Person ersetzt. „ganz ersetzen“: Jede Zelle wird ganz durch einen Platzhalter ersetzt. „wie bisher“: Das Tool sucht Namen im Text der Zelle.',
+      '„wie bisher“: Nur Namen im Text der Zelle werden ersetzt.'))];
   const anyPerson = rows.some((c) => c.person);
   if (anyPerson) {
     // Version 2.11.0: Schalter „Seltene Werte“ (Standard an)
@@ -385,8 +395,10 @@ function renderColumns() {
     const rest = own.filter((c) => c.treat === 'bisher');
     if (tables.length > 1 || t.startsWith('x|') || person) kids.push(h('p', { class: 'grouph' }, (t.startsWith('x|') ? `Blatt „${t.slice(2)}“` : 'Tabelle') + (person ? ' – Personen-Tabelle' : '')));
     if (person) {
-      kids.push(h('p', { class: 'hint' }, 'In einer Tabelle mit Namen ersetzt das Tool im Zweifel. Lesbar bleiben nur Spalten mit wenigen, sich wiederholenden Werten. Prüfe sie unten.'));
-      if (own[0].smallTable && app.state.colRare !== false) kids.push(h('p', { class: 'hint colsmall' }, 'Diese Tabelle hat weniger als 20 Zeilen. Hier ersetzt das Tool seltene Werte nicht, weil die Regel dort nicht trägt. Bitte prüfe die lesbaren Spalten selbst.'));
+      kids.push(h('p', { class: 'hint' }, zweiTexte('In einer Tabelle mit Namen ersetzt das Tool im Zweifel. Lesbar bleiben nur Spalten mit wenigen, sich wiederholenden Werten. Prüfe sie unten.',
+        'Prüfe unten, was lesbar bleibt.')));
+      if (own[0].smallTable && app.state.colRare !== false) kids.push(h('p', { class: 'hint colsmall' }, zweiTexte('Diese Tabelle hat weniger als 20 Zeilen. Hier ersetzt das Tool seltene Werte nicht, weil die Regel dort nicht trägt. Bitte prüfe die lesbaren Spalten selbst.',
+        'Unter 20 Zeilen: Seltene Werte werden nicht ersetzt, bitte selbst prüfen.')));
     }
     kids.push(h('ul', { class: 'collist' }, ...(rep.length ? rep.map(rowEl) : [h('li', { class: 'muted' }, 'Keine Spalte wird ersetzt.')])));
     if (rest.length && person) {
@@ -401,7 +413,8 @@ function renderColumns() {
   }
   kids.push(h('p', { class: 'hint' }, 'Ersetzte Spalten kann eine KI danach nicht mehr inhaltlich prüfen.'),
     h('div', { class: 'qbtns' }, h('button', { type: 'button', class: 'primary', id: 'col-ok', onclick: () => { app.colConfirmed = true; app.qShown = undefined; render(); focusA2(); } }, 'So übernehmen')));
-  fill(box, ...kids);
+  // Version 3.5.5: Überschrift und Knopf stehen fest, alles dazwischen rollt gemeinsam
+  keepScroll('#col-scroll', () => { fill(box, ...kids.slice(0, 2), h('div', { class: 'colscroll', id: 'col-scroll' }, ...kids.slice(2, -1)), kids[kids.length - 1]); platz(); });
 }
 // Zeile über den Fragen nach dem Bestätigen
 function renderColLine() {
@@ -921,7 +934,7 @@ function renderMit() {
   const nf = app.docFree.length;
   const lead = [n ? `${n} ${n === 1 ? 'normales Wort wurde' : 'normale Wörter wurden'} mit ersetzt.` : '', nf ? `${nf} ${nf === 1 ? 'Wort bleibt' : 'Wörter bleiben'} stehen.` : ''].filter(Boolean).join(' ');
   const kids = [h('div', { class: 'mitline' }, h('span', { id: 'mit-lead' }, lead), ' ',
-    n || nf ? h('button', { type: 'button', class: 'textlink', id: 'mit-open', 'aria-expanded': String(m.open), 'aria-controls': 'mit-list', onclick: () => { m.open = !m.open; m.show = m.open; renderMit(); $('#mit-open').focus(); } }, m.open ? 'Zuklappen' : 'Ansehen (freiwillig)') : null)];
+    n || nf ? h('button', { type: 'button', class: 'textlink', id: 'mit-open', 'aria-expanded': String(m.open), 'aria-controls': 'mit-list', onclick: () => { m.open = !m.open; m.show = m.open; app.openLast = 'mit'; renderMit(); platz(); batchCheckSeen(); $('#mit-open').focus(); } }, m.open ? 'Zuklappen' : 'Ansehen (freiwillig)') : null)];
   if (m.note) kids.push(h('p', { class: 'hint', id: 'mit-note', role: 'status' }, m.note));
   if (m.open) {
     const list = [];
@@ -966,6 +979,8 @@ async function probeAll(seq) {
   app.mit.probed = { ok, no };
   app.mit.busy = null;
   renderMit();
+  platz();
+  batchCheckSeen();
 }
 const placesSig = (list) => list.map((p) => `${p.unit}:${p.s}`).join(',');
 function mitFree(o) {
@@ -1127,8 +1142,8 @@ function batchApply() {
   app.batchSeen = seen; // dieselbe Liste noch einmal öffnen: schon gesehen; mit neuen Zeilen gilt sie als neu
   advanceAfter(BATCH_ID);
   refreshMarks();
-  renderQuestions();
   renderMit();
+  renderQuestions();
   renderA2Info();
 }
 // Klick auf einen Satz: Stelle im Text zeigen (Excel: vorher das Blatt wechseln)
@@ -1141,6 +1156,48 @@ function batchShow(it) {
 }
 // unterer Rand des sichtbaren Bereichs auf „Prüfen“: Oberkante der festen Leiste mit „Weiter zum Speichern“ (Version 3.3.0)
 function viewBottom() { return Math.min(window.innerHeight, $('#scr-a2 .navbar').getBoundingClientRect().top); }
+// Version 3.5.5: Platz in der rechten Spalte verteilen (breite Fenster ab 561 px Höhe). Die Frageliste behält immer mindestens 8rem (oder ihre
+// ganze Länge), Frage und Knopf stehen fest. Passt sie nicht ganz hinein, werden erst die Zeilen enger (eng), dann entfällt bei weiteren Zeilen
+// unter der Karte der Erklärsatz (knapp). Reicht der Platz nicht für „Liste zeigen“ und „Ansehen“, klappt die zuerst geöffnete Liste zu.
+function platz() {
+  if (app.screen !== 'a2') return;
+  const side = $('.side');
+  const card = $('#qcard');
+  const list = card.querySelector('.batchlist, .restlist, .colscroll');
+  const wide = window.matchMedia('(min-width: 901px) and (min-height: 561px)').matches;
+  const low = wide && window.innerHeight < 768;
+  const top = list ? list.scrollTop : 0;
+  const mode = (eng, voll, knapp) => { side.classList.toggle('eng', eng); side.classList.toggle('voll', voll); side.classList.toggle('knapp', knapp); if (wide && list) cardMin(card, list); };
+  const under = [$('#entities'), $('#mit-list')].filter((x) => x && x.offsetParent);
+  const fits = () => side.scrollHeight <= side.clientHeight + 1 && (!list || list.scrollHeight <= list.clientHeight + 1);
+  const small = () => under.some((x) => x.clientHeight < Math.min(x.scrollHeight, 80)); // aufgeklappte Liste zu klein geworden
+  card.style.removeProperty('--karte');
+  mode(low, false, false);
+  if (!wide) return;
+  if (list && !low && (!fits() || small())) mode(true, false, false);
+  if (list && !fits()) mode(true, true, under.length > 0 || !$('#merkline').hidden);
+  if (list) list.scrollTop = top;
+  if (under.length === 2 && !fits()) {
+    if (app.openLast === 'mit') setEntitiesOpen(false); else { app.mit.open = false; renderMit(); }
+    platz();
+  }
+}
+// Mindesthöhe der Karte: alles um die Frageliste herum (vom oberen Rand bis unter das letzte sichtbare Element) und die Mindesthöhe der Liste
+function cardMin(card, list) {
+  const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+  card.style.setProperty('--karte', '0px');
+  list.style.setProperty('--liste', '0px'); // sonst zählt eine alte Mindesthöhe als Länge der Liste mit
+  const min = Math.min(8 * rem, list.scrollHeight + list.offsetHeight - list.clientHeight);
+  list.style.setProperty('--liste', min + 'px');
+  const end = Math.max(...[...card.children].filter((x) => x.offsetParent).map((x) => x.getBoundingClientRect().bottom));
+  const edge = (parseFloat(getComputedStyle(card).paddingBottom) || 0) + card.offsetHeight - card.clientHeight;
+  card.style.setProperty('--karte', Math.ceil(end + edge + card.scrollTop - card.getBoundingClientRect().top - list.getBoundingClientRect().height + min) + 'px');
+}
+function setEntitiesOpen(on) {
+  $('#entities').hidden = !on;
+  $('#tgl-entities').setAttribute('aria-expanded', on ? 'true' : 'false');
+  $('#tgl-entities').textContent = on ? 'Liste ausblenden' : 'Liste zeigen';
+}
 const batchSig = (items) => items.map((it) => it.id).join('|');
 // „Übernehmen“ erst, wenn das Ende der Liste zu sehen war, damit kein Wort ungesehen als „kein Name“ gilt. Zählt nur, wenn
 // die Liste wirklich gezeigt wird (nicht auf einem verborgenen Bildschirm) und ihr Ende im Fenster liegt.
@@ -1175,21 +1232,27 @@ function renderBatch(box, q, idx, total, note) {
     const notes = [];
     const own = ownHit(it);
     if (own && own !== batchHit(it)) notes.push(`Gilt auch für „${hitText(own)}“.`);
-    if (it.kind === 'word' && it.hits.length > 1) notes.push(`Gilt für ${it.hits.length} Stellen.`);
+    const many = it.kind === 'word' && it.hits.length > 1 ? it.hits.length : 0;
+    const kurz = [own ? 'aus deiner Liste' : '', notes.length ? `gilt auch für „${hitText(own)}“` : '', many ? `${many} Stellen` : ''];
+    if (many) notes.push(`Gilt für ${many} Stellen.`);
     const sk = it.kind === 'word' && it.hits.length ? it.neinHits.length - it.hits.length : it.kind === 'word' && it.neinHits.length > 1 ? it.neinHits.length : 0;
-    if (it.kind === 'place' && it.hit.capsManual && !it.hit.on) notes.push('Bleibt im Moment stehen.');
-    if (sk > 0 && !app.answers.get(it.id)) notes.push(`${sk === 1 ? 'Eine Stelle' : sk + ' Stellen'} wie „im Winter“ oder „die Rosen“ ${sk === 1 ? 'wird' : 'werden'} danach einzeln gefragt.`);
+    if (it.kind === 'place' && it.hit.capsManual && !it.hit.on) { notes.push('Bleibt im Moment stehen.'); kurz.push('bleibt im Moment stehen'); }
+    if (sk > 0 && !app.answers.get(it.id)) { kurz.push(`${sk === 1 ? 'eine Stelle' : sk + ' Stellen'} danach einzeln gefragt`); notes.push(`${sk === 1 ? 'Eine Stelle' : sk + ' Stellen'} wie „im Winter“ oder „die Rosen“ ${sk === 1 ? 'wird' : 'werden'} danach einzeln gefragt.`); }
+    // Version 3.5.5: im niedrigen Fenster stehen die Hinweise kurz direkt hinter dem Satz (styles.css)
+    if (kurz.some(Boolean)) ctx.setAttribute('data-kurz', kurz.filter(Boolean).join(' · '));
     return h('li', { class: 'batchrow' + (it === sel ? ' sel' : '') + (cb.checked ? ' on' : ''), 'data-id': it.id }, h('label', { class: 'batchpick', title: 'Name' }, cb),
-      h('div', {}, ctx, own ? h('small', { class: 'batchnote batchown' }, 'aus deiner Liste') : null, notes.length ? h('small', { class: 'batchnote' }, notes.join(' ')) : null));
+      h('div', {}, ctx, own ? h('small', { class: 'batchnote batchown lang' }, 'aus deiner Liste') : null, notes.length ? h('small', { class: 'batchnote lang' }, notes.join(' ')) : null));
   };
   const kids = [qHead(`Frage ${idx + 1} von ${total}`, idx > 0, !likely.length && !art.length), note,
     h('p', { class: 'qask' }, 'Welche dieser Wörter sind Namen?'),
-    h('p', { class: 'hint' }, 'Hake nur die Namen an. Alles andere bleibt stehen. Klick auf einen Satz zeigt die Stelle.')];
+  ];
+  const bar = [h('p', { class: 'hint' }, zweiTexte('Hake nur die Namen an. Alles andere bleibt stehen. Klick auf einen Satz zeigt die Stelle.', 'Nur Namen anhaken, der Rest bleibt stehen. Klick zeigt die Stelle.'))];
   // „Alle anhaken“ (ab drei Zeilen): für Listen, in denen fast alles Namen sind; gilt nicht für die Zeilen nach einem Artikel
   if (likely.length >= 3) {
     const allOn = likely.every(batchState);
-    kids.push(h('button', { type: 'button', class: 'textlink', id: 'batch-all', onclick: () => { for (const it of likely) batchPickSet(q.items, it, !allOn); renderQuestions(); } }, allOn ? 'Alle Haken entfernen' : `Alle ${likely.length} anhaken`));
+    bar.push(h('button', { type: 'button', class: 'textlink', id: 'batch-all', onclick: () => { for (const it of likely) batchPickSet(q.items, it, !allOn); renderQuestions(); } }, allOn ? 'Alle Haken entfernen' : `Alle ${likely.length} anhaken`));
   }
+  kids.push(h('div', { class: 'batchbar' }, ...bar));
   const list = h('ul', { class: 'batchlist', id: 'batch-list', 'data-sig': batchSig(q.items) });
   if (likely.length) list.append(...likely.map(row));
   if (art.length) list.append(h('li', { class: 'batchsep' }, 'Nach „der“, „die“, „im“ … (fast nie ein Name)'), ...art.map(row));
@@ -1201,6 +1264,7 @@ function renderBatch(box, q, idx, total, note) {
       names ? `Übernehmen: ${names} ${names === 1 ? 'Name' : 'Namen'}, ${q.items.length - names} kein Name` : 'Kein Name dabei')),
     h('p', { class: 'qkeys' }, 'Tasten: N = übernehmen, ← vorige, → nächste Frage'));
   fill(box, ...kids);
+  platz();
   // Rollposition und Fokus bleiben beim Anhaken erhalten
   list.scrollTop = app.batchTop;
   list.addEventListener('scroll', () => { if (list.isConnected) { app.batchTop = list.scrollTop; batchCheckSeen(); } });
@@ -1461,11 +1525,12 @@ function renderQuestions() {
   const box = $('#qcard');
   const { qs, idx } = shownQuestion();
   const note = app.qNote ? h('p', { class: 'hint qnote', id: 'q-note' }, 'Du hast eine Einstellung geändert. Die Fragen sind wieder offen.') : null;
-  if (!qs.length) { fill(box, h('p', { class: 'qcount' }, 'Keine Fragen'), h('p', {}, 'Es gibt nichts zu entscheiden.')); noteShown(null); return; }
+  if (!qs.length) { fill(box, h('p', { class: 'qcount' }, 'Keine Fragen'), h('p', {}, 'Es gibt nichts zu entscheiden.')); platz(); noteShown(null); return; }
   if (idx < 0) {
     app.qCurrent = '';
     fill(box, qHead(`${qs.length} von ${qs.length} Fragen`, true, false), h('p', { class: 'qask' }, 'Alle Fragen beantwortet'), note,
       h('button', { type: 'button', class: 'secondary small', id: 'q-again', onclick: () => { app.qCurrent = qs[0].id; refreshMarks(); renderQuestions(); } }, 'Fragen noch einmal zeigen'));
+    platz();
     noteShown(null);
     return;
   }
@@ -1495,9 +1560,9 @@ function renderQuestions() {
     const newMark = (w) => { const n = restNew(w).length; return n ? h('small', { class: 'restneu' }, n === w.count ? 'neu' : `${n} neu`) : null; };
     kids.push(h('p', { class: 'qask' }, 'Diese Wörter bleiben stehen. Ist ein Name dabei?'),
       neu ? h('p', { class: 'hint restnewhint', id: 'rest-new' }, neu === 1
-        ? 'Seit deiner Antwort ist eine Stelle dazugekommen. Sie ist mit „neu“ gekennzeichnet, ein Klick auf das Wort zeigt sie.'
-        : `Seit deiner Antwort sind ${neu} Stellen dazugekommen. Sie sind mit „neu“ gekennzeichnet, ein Klick auf das Wort zeigt sie.`) : null,
-      h('p', { class: 'hint' }, 'Sie stehen in keiner Liste gewöhnlicher deutscher Wörter oder sind auch häufige Namen. Klick auf ein Wort zeigt seine erste Stelle.'),
+        ? zweiTexte('Seit deiner Antwort ist eine Stelle dazugekommen. Sie ist mit „neu“ gekennzeichnet, ein Klick auf das Wort zeigt sie.', 'Seit deiner Antwort ist eine Stelle dazugekommen („neu“).')
+        : zweiTexte(`Seit deiner Antwort sind ${neu} Stellen dazugekommen. Sie sind mit „neu“ gekennzeichnet, ein Klick auf das Wort zeigt sie.`, `Seit deiner Antwort sind ${neu} Stellen dazugekommen („neu“).`)) : null,
+      h('p', { class: 'hint' }, zweiTexte('Sie stehen in keiner Liste gewöhnlicher deutscher Wörter oder sind auch häufige Namen. Klick auf ein Wort zeigt seine erste Stelle.', 'Klick auf ein Wort zeigt seine erste Stelle.')),
       h('ul', { class: 'restlist' + (q.words.length > 40 ? ' scroll' : ''), id: 'rest-list' }, ...q.words.map((w) => h('li', { class: 'restrow' + (app.restSel === w.key ? ' sel' : ''), 'data-key': w.key },
         h('span', { class: 'restw' }, h('button', { type: 'button', class: 'restword', title: restNew(w).length ? 'Erste neue Stelle zeigen' : 'Erste Stelle zeigen', onclick: () => showRest(w) }, w.word),
           h('small', { class: 'restn' }, w.count === 1 ? '1 Stelle' : w.count + ' Stellen'), newMark(w)),
@@ -1506,10 +1571,10 @@ function renderQuestions() {
           h('button', { type: 'button', class: 'secondary small', 'data-act': 'einr', onclick: () => restTake(w, 'einr') }, 'Einrichtung'),
           // nicht anbieten, wenn das Wort an anderer Stelle ersetzt wird (eine Ausnahme würde dort die Ersetzung aufheben)
           w.replacedElsewhere ? null : h('button', { type: 'button', class: 'restkeep', 'data-act': 'immer', onclick: () => restTake(w, 'immer') }, 'bleibt immer stehen'))))));
-    if (prev) kids.push(h('p', { class: 'hint' }, 'Bisherige Antwort: Kein Name dabei'));
+    if (prev) kids.push(h('p', { class: 'hint prevhint' }, 'Bisherige Antwort: Kein Name dabei'));
     kids.push(h('div', { class: 'qbtns' }, h('button', { type: 'button', class: 'secondary', id: 'q-no', onclick: () => answer(q, false) }, 'Kein Name dabei')),
       h('p', { class: 'qkeys' }, 'Tasten: N = Kein Name dabei, ← vorige, → nächste Frage'));
-    fill(box, ...kids);
+    keepScroll('#rest-list', () => { fill(box, ...kids); platz(); });
     noteShown(q);
     return;
   } else {
@@ -1523,6 +1588,7 @@ function renderQuestions() {
     h('button', { type: 'button', class: 'secondary', id: 'q-no', onclick: () => answer(q, false) }, 'Nein')),
   h('p', { class: 'qkeys' }, 'Tasten: J = Ja, N = Nein, ← vorige, → nächste Frage'));
   fill(box, ...kids);
+  platz();
   noteShown(q);
 }
 // Version 2.6.1: Wechselt die gezeigte Frage, zur ersten Stelle dieser Frage rollen (Excel: vorher das Blatt wechseln)
@@ -1637,9 +1703,9 @@ function render() {
   renderDoc();
   renderEntities();
   renderColLine();
+  renderMit(); // Version 3.5.5: vor der Fragekarte, denn sie bekommt den Platz, der übrig bleibt („Ende der Liste gesehen“ zählt erst dann)
   renderQuestions();
   renderA2Info();
-  renderMit();
   if (app.screen === 'a3') renderSave();
 }
 
@@ -1700,9 +1766,9 @@ function setHits(list, on) {
   refreshMarks();
   renderSummary();
   renderEntities();
+  renderMit();
   renderQuestions();
   renderA2Info();
-  renderMit();
   if (app.screen === 'a3') renderSave();
 }
 
@@ -1887,7 +1953,7 @@ function renderEntities() {
       h('label', { class: 'switch', title: fixed ? 'Aus einer Spalte „ganz ersetzen“. Ändern in der Spalten-Übersicht.' : null }, h('input', { type: 'checkbox', checked: active > 0, disabled: fixed, 'aria-label': `${en.display} an/aus`, onchange: (e) => setHits(e.target.checked ? en.hits.filter((x) => !x.capsManual) : en.hits, e.target.checked) })),
       h('span', { class: 'ename', title: en.label }, h('strong', {}, en.display), ' ', h('small', {}, en.label)),
       h('span', { class: 'count', title: 'Stellen (ersetzt / gesamt)' }, `${active}/${en.count}`),
-      h('button', { type: 'button', class: 'menubtn', 'aria-label': `Mehr zu ${en.display}`, 'aria-expanded': open ? 'true' : 'false', onclick: () => { app.openMenu = open ? null : en.key; renderEntities(); } }, icon('dots')));
+      h('button', { type: 'button', class: 'menubtn', 'aria-label': `Mehr zu ${en.display}`, 'aria-expanded': open ? 'true' : 'false', onclick: () => { app.openMenu = open ? null : en.key; renderEntities(); menuShow(); } }, icon('dots')));
     if (open) row.append(entityMenu(en, en.org ? orgs : ents));
     return row;
   });
@@ -1896,6 +1962,14 @@ function renderEntities() {
   kids.push(h('p', { class: 'grouph', id: 'orgs-h' }, 'Einrichtungen'),
     h('div', { id: 'orgs' }, ...(orgs.length ? rowsOf(orgs) : [h('p', { class: 'muted entity' }, 'Keine. Eine Bezeichnung markieren und „Als Einrichtung markieren“ wählen.')])));
   fill(list, ...kids);
+}
+// Version 3.5.5: Rollt die Liste selbst, die Person mit dem offenen Menü nach oben holen, damit das Menü darunter zu sehen ist
+function menuShow() {
+  platz();
+  const box = $('#entities');
+  const menu = box.querySelector('.emenu');
+  if (menu && box.scrollHeight > box.clientHeight + 1 && menu.getBoundingClientRect().bottom > box.getBoundingClientRect().bottom) box.scrollTop += menu.closest('.entity').getBoundingClientRect().top - box.getBoundingClientRect().top;
+  batchCheckSeen();
 }
 function entityMenu(en, ents) {
   const r = app.result;
@@ -2818,13 +2892,13 @@ function init() {
   $('#btn-mark-cancel').addEventListener('click', () => showMarkBar(null));
   $('#a2-next').addEventListener('click', () => show('a3'));
   $('#tgl-entities').addEventListener('click', () => {
-    const el = $('#entities');
-    el.hidden = !el.hidden;
-    $('#tgl-entities').setAttribute('aria-expanded', el.hidden ? 'false' : 'true');
-    $('#tgl-entities').textContent = el.hidden ? 'Liste zeigen' : 'Liste ausblenden';
+    app.openLast = 'liste';
+    setEntitiesOpen($('#entities').hidden);
+    platz();
+    batchCheckSeen();
   });
   document.addEventListener('scroll', batchCheckSeen, { passive: true, capture: true }); // auch das Rollen der rechten Spalte
-  window.addEventListener('resize', batchCheckSeen);
+  window.addEventListener('resize', () => { platz(); batchCheckSeen(); });
   // Tasten J/N: nur auf dem Prüfen-Bildschirm und nur, wenn kein Eingabefeld den Fokus hat
   document.addEventListener('keydown', (e) => {
     if (app.screen !== 'a2' || e.ctrlKey || e.metaKey || e.altKey) return;

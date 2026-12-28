@@ -24,7 +24,7 @@ const browser = await chromium.launch(); const errors = []; const requests = [];
 const TEXT = 'Frau Lena Winter kam um neun Uhr. Herr Mehmet Yılmaz rief an.\nDie Gruppe war im Garten. Quendelin half beim Aufräumen.\nDer Verein Sonnenhof lädt ein. Zwirbelkraut wächst am Zaun.';
 const TEXT2 = 'Frau Mia Hammer kam. Quendelin war auch da. Der Ausflug war schön.';
 
-async function open(html, unsure, { w = 1366, h = 768 } = {}) {
+async function open(html, unsure, { w = 1366, h = 625 } = {}) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h } }); const page = await ctx.newPage(); page.setDefaultTimeout(15000);
   page.on('pageerror', (e) => errors.push(e.message)); page.on('request', (r) => { if (!/^(file|blob|data):/.test(r.url())) requests.push(r.url()); });
   page.asked = []; page.say = true;
@@ -121,7 +121,7 @@ async function question(unsure) { // Vorschlag aus den Angaben zur Datei: „Ja�
   check(`${u}: Frage mit „Ja, Name“ (Vorschlag aus den Angaben zur Datei): Zeile; Antwort auf „Nein“ geändert: Zeile weg`, !!seen && seen[1] === says(seen[0]) && seen[2] === null, JSON.stringify(seen)); await ctx.close();
 }
 async function layout() {
-  for (const [w, h] of [[1366, 768], [1463, 635], [1771, 918], [1920, 1080]]) {
+  for (const [w, h] of [[1366, 625], [1280, 600], [1536, 730], [1920, 1080]]) {
     const { ctx, page } = await open(NEW, true, { w, h }); await text(page, Array.from({ length: 30 }, (_, i) => `Absatz ${i}: Die Gruppe mit ${`${['Otto', 'Jan', 'Ida', 'Ben', 'Max', 'Tom'][i % 6]} ${['Kurz', 'Sturm', 'Wolf', 'Lang', 'Klein'][i % 5]}`} plant ein Fest. Quendelin half. Zwirbelkraut${'abcdefghijklmnopqrstuvwxyz'[i % 26]} blüht.`).join('\n')); await mark(page, 'Fest');
     const m = await page.evaluate(() => { const f = (s) => document.querySelector(s).getBoundingClientRect(); const q = f('#qcard'); const z = f('#merkline'); const n = f('#scr-a2 .navbar'); const l = f('.listline'); return { q: q.bottom, z: [z.top, z.bottom], l: [l.top, l.bottom], n: n.top, karte: Math.round(q.height), platz: innerHeight - 340, quer: document.documentElement.scrollWidth - innerWidth }; });
     check(`${w}×${h}: Zeile unter der Karte und über der unteren Leiste sichtbar, nichts überdeckt`, m.z[0] >= m.q && m.z[1] <= m.l[0] + 1 && m.l[1] <= m.n + 1 && m.quer <= 0, JSON.stringify(m));
