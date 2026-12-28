@@ -1,0 +1,71 @@
+# Merken anbieten (Version 3.5.4 gegen 3.5.3)
+
+Alle Namen erfunden. Chromium.
+
+**65/65 Prüfungen bestanden.**
+
+- OK: 1366×768: Zeile unter der Karte und über der unteren Leiste sichtbar, nichts überdeckt
+- OK: 1366×768: Probe mit voller Karte (Namensliste rollt)
+- OK: Unsichere an: Markieren „Als Name“: vorher keine Zeile, danach die Zeile mit „Garten“
+- OK: Unsichere an: Markieren „Als Name“: nichts gespeichert, keine Nachfrage, Listen und Ergebnis wie 3.5.3
+- OK: Unsichere aus: Markieren „Als Name“: vorher keine Zeile, danach die Zeile mit „Garten“
+- OK: Unsichere aus: Markieren „Als Name“: nichts gespeichert, keine Nachfrage, Listen und Ergebnis wie 3.5.3
+- OK: 1463×635: Zeile unter der Karte und über der unteren Leiste sichtbar, nichts überdeckt
+- OK: 1463×635: Probe mit voller Karte (Namensliste rollt)
+- OK: Unsichere an: Markieren „Als Einrichtung“: vorher keine Zeile, danach die Zeile mit „Garten“
+- OK: Unsichere an: Markieren „Als Einrichtung“: nichts gespeichert, keine Nachfrage, Listen und Ergebnis wie 3.5.3
+- OK: Unsichere aus: Markieren „Als Einrichtung“: vorher keine Zeile, danach die Zeile mit „Garten“
+- OK: Unsichere aus: Markieren „Als Einrichtung“: nichts gespeichert, keine Nachfrage, Listen und Ergebnis wie 3.5.3
+- OK: 1771×918: Zeile unter der Karte und über der unteren Leiste sichtbar, nichts überdeckt
+- OK: Unsichere an: Sammelfrage „Name“: vorher keine Zeile, danach die Zeile mit „Zwirbelkraut“
+- OK: Unsichere an: Sammelfrage „Name“: nichts gespeichert, keine Nachfrage, Listen und Ergebnis wie 3.5.3
+- OK: Unsichere aus: Sammelfrage „Name“: vorher keine Zeile, danach die Zeile mit „Zwirbelkraut“
+- OK: Unsichere aus: Sammelfrage „Name“: nichts gespeichert, keine Nachfrage, Listen und Ergebnis wie 3.5.3
+- OK: 1920×1080: Zeile unter der Karte und über der unteren Leiste sichtbar, nichts überdeckt
+- OK: Unsichere an: Sammelfrage „Einrichtung“: vorher keine Zeile, danach die Zeile mit „Zwirbelkraut“
+- OK: Unsichere an: Sammelfrage „Einrichtung“: nichts gespeichert, keine Nachfrage, Listen und Ergebnis wie 3.5.3
+- OK: Unsichere aus: Sammelfrage „Einrichtung“: vorher keine Zeile, danach die Zeile mit „Zwirbelkraut“
+- OK: Unsichere aus: Sammelfrage „Einrichtung“: nichts gespeichert, keine Nachfrage, Listen und Ergebnis wie 3.5.3
+- OK: Unsichere an: Sammelfrage „bleibt immer stehen“ (Ausnahmen): vorher keine Zeile, danach die Zeile mit „Zwirbelkraut“
+- OK: Unsichere an: Sammelfrage „bleibt immer stehen“ (Ausnahmen): nichts gespeichert, keine Nachfrage, Listen und Ergebnis wie 3.5.3
+- OK: Unsichere aus: Sammelfrage „bleibt immer stehen“ (Ausnahmen): vorher keine Zeile, danach die Zeile mit „Zwirbelkraut“
+- OK: Unsichere aus: Sammelfrage „bleibt immer stehen“ (Ausnahmen): nichts gespeichert, keine Nachfrage, Listen und Ergebnis wie 3.5.3
+- OK: Unsichere an: Personenliste „für nächstes Mal merken“: vorher keine Zeile, danach die Zeile mit „Lena Winter“
+- OK: Unsichere an: Personenliste „für nächstes Mal merken“: nichts gespeichert, keine Nachfrage, Listen und Ergebnis wie 3.5.3
+- OK: Unsichere aus: Personenliste „für nächstes Mal merken“: vorher keine Zeile, danach die Zeile mit „Lena Winter“
+- OK: Unsichere aus: Personenliste „für nächstes Mal merken“: nichts gespeichert, keine Nachfrage, Listen und Ergebnis wie 3.5.3
+- OK: Unsichere an: Personenliste „nie anonymisieren“ (Ausnahmen): vorher keine Zeile, danach die Zeile mit „Lena“
+- OK: Unsichere an: Personenliste „nie anonymisieren“ (Ausnahmen): nichts gespeichert, keine Nachfrage, Listen und Ergebnis wie 3.5.3
+- OK: Unsichere aus: Personenliste „nie anonymisieren“ (Ausnahmen): vorher keine Zeile, danach die Zeile mit „Lena“
+- OK: Unsichere aus: Personenliste „nie anonymisieren“ (Ausnahmen): nichts gespeichert, keine Nachfrage, Listen und Ergebnis wie 3.5.3
+- OK: Unsichere an: Personenliste „ist eine Einrichtung“: vorher keine Zeile, danach die Zeile mit „Lena Winter“
+- OK: Unsichere an: Personenliste „ist eine Einrichtung“: nichts gespeichert, keine Nachfrage, Listen und Ergebnis wie 3.5.3
+- OK: Unsichere aus: Personenliste „ist eine Einrichtung“: vorher keine Zeile, danach die Zeile mit „Lena Winter“
+- OK: Unsichere aus: Personenliste „ist eine Einrichtung“: nichts gespeichert, keine Nachfrage, Listen und Ergebnis wie 3.5.3
+- OK: Unsichere an: Ein zweites Wort bringt keine zweite Zeile
+- OK: Unsichere an: Nach dem Verlassen kommt die Zeile nicht wieder (Zurück, neues Wort, nächstes Dokument)
+- OK: Unsichere aus: Ein zweites Wort bringt keine zweite Zeile
+- OK: Unsichere aus: Nach dem Verlassen kommt die Zeile nicht wieder (Zurück, neues Wort, nächstes Dokument)
+- OK: Unsichere an: Seite neu geöffnet: nichts gemerkt, beim nächsten Wort wieder die Zeile
+- OK: Unsichere aus: Seite neu geöffnet: nichts gemerkt, beim nächsten Wort wieder die Zeile
+- OK: Unsichere an: Knopf, Nachfrage abgebrochen: nichts gespeichert, Zeile bleibt
+- OK: Unsichere aus: Knopf, Nachfrage abgebrochen: nichts gespeichert, Zeile bleibt
+- OK: Unsichere an: Knopf, bestätigt: Zeile weg, Speicherinhalt genau wie mit dem Schalter in 3.5.3
+- OK: Unsichere an: Dieselbe Nachfrage wie beim Schalter
+- OK: Unsichere an: Danach: Schalter in den Einstellungen an, weitere Wörter gespeichert, keine Zeile
+- OK: Unsichere an: Schalter aus löscht den Speicher wie bisher
+- OK: Unsichere aus: Knopf, bestätigt: Zeile weg, Speicherinhalt genau wie mit dem Schalter in 3.5.3
+- OK: Unsichere aus: Dieselbe Nachfrage wie beim Schalter
+- OK: Unsichere aus: Danach: Schalter in den Einstellungen an, weitere Wörter gespeichert, keine Zeile
+- OK: Unsichere aus: Schalter aus löscht den Speicher wie bisher
+- OK: Unsichere an: Speichern ist schon an: keine Zeile
+- OK: Unsichere an: Schalter steht am Anfang auf aus
+- OK: Unsichere aus: Speichern ist schon an: keine Zeile
+- OK: Unsichere an: In den Einstellungen eingetragen, Stelle umgeschaltet, „Kein Name dabei“: keine Zeile
+- OK: Unsichere aus: Schalter steht am Anfang auf aus
+- OK: Unsichere an: Wort zurückgenommen: Zeile weg; beim nächsten gemerkten Wort wieder da
+- OK: Unsichere aus: In den Einstellungen eingetragen, Stelle umgeschaltet, „Kein Name dabei“: keine Zeile
+- OK: Unsichere an: Frage mit „Ja, Name“ (Vorschlag aus den Angaben zur Datei): Zeile; Antwort auf „Nein“ geändert: Zeile weg
+- OK: Unsichere aus: Wort zurückgenommen: Zeile weg; beim nächsten gemerkten Wort wieder da
+- OK: Unsichere aus: Frage mit „Ja, Name“ (Vorschlag aus den Angaben zur Datei): Zeile; Antwort auf „Nein“ geändert: Zeile weg
+- OK: Keine Fehler auf der Seite, keine Anfragen ins Netz

@@ -266,6 +266,7 @@ Steht ein gewöhnliches Wort direkt hinter einem Vornamen, ersetzt das Tool es m
   - **Achtung: Die Liste enthält echte Namen.**
   - Sie bleibt auch nach „Nächstes Dokument“ bestehen, und zwar so lange, bis du den Tab (bzw. den Browser) schließt oder sie löschst („Merkliste löschen“ oder einzelne Namen mit „×“ entfernen).
   - Nur wenn du den Schalter „im Browser speichern“ einschaltest, bleibt sie auch nach dem Schließen erhalten, bis du sie löschst.
+  - Seit 3.5.4 bietet das auch „Namen prüfen“ an: Beim ersten Wort, das dort in „Eigene Namen“ oder „Ausnahmen“ kommt, steht unter der Fragekarte „**… ist gemerkt, aber nur bis du die Seite schließt.**“ mit dem Knopf „Dauerhaft in diesem Browser speichern“. Er macht dasselbe wie der Schalter, mit derselben Nachfrage. Die Zeile kommt nur einmal, bis du die Seite schließt.
 - **Ausnahmen:** Wörter, die nie ersetzt werden sollen (z. B. ein Firmenname).
 - **Gespeichert wird nur auf ausdrücklichen Wunsch:** als Datei („Merkliste als Datei speichern“) oder im Browser (Schalter, **Standard: aus**). Die Liste **enthält echte Namen**. „Merkliste löschen“ entfernt alles, auch aus dem Browser.
 
@@ -629,15 +630,17 @@ Die Datei muss in einem Browser geöffnet werden (z. B. über „Teilen → in S
 
 ## Version und Prüfsumme
 
-Version **3.5.3**, Stand 2026-12-26 (steht auch im Fußbereich des Tools).
+Version **3.5.4**, Stand 2026-12-28 (steht auch im Fußbereich des Tools).
 
 SHA-256 der `index.html` dieser Version:
 
 ```
-98603259659398557658c6a154dce087618ed26493db824032efe1619b9c83fd
+ed4e5a7c7c34c12a338d88fae435330f2408073ede9d7b834414b25aa099d876
 ```
 
 Seit 2.9.0 ist die Datei rund 8 MB groß (vorher 3,7 MB): Sie enthält die gepackte Wortliste für „Diese Wörter bleiben stehen“. Seit 2.12.0 kommt die eingebettete Schrift Inter dazu (rund 0,3 MB, zusammen 8,3 MB bzw. 8,75 Millionen Bytes), seit 2.13.0 die Zusatzliste Namen (rund 0,3 MB, zusammen 8,6 MB bzw. 9,05 Millionen Bytes).
+
+**Version 3.5.4 „Merken anbieten, wo man Namen bestätigt“:** Kommt bei „Namen prüfen“ ein Wort in „Eigene Namen“ oder „Ausnahmen“ und wird die Liste nicht im Browser gespeichert, steht dort einmal eine Zeile mit dem Knopf „Dauerhaft in diesem Browser speichern“. Standard bleibt: nicht speichern. Was gemerkt wird, die Erkennung und die Schlüsseldatei sind wie in 3.5.3.
 
 **Version 3.5.3 „Mouse-over stärker“:** Die zwei Karten der Startseite ändern ihre Farbe unter der Maus deutlicher. Alles andere ist wie in 3.5.2.
 
@@ -749,6 +752,7 @@ node tests/mitersetzt-test.mjs <src-Ordner 3.1.0> <index.html-3.1.0>  # Mit erse
 node tests/richtung-test.mjs <src-3.3.0> <index.html-3.3.0>  # Sichere Richtung: nur dazu, Fälle, Kosten, Oberfläche (seit 3.4.0) → tests/RICHTUNG-REPORT.md
 node tests/wortnamen-test.mjs <src-3.4.0> <index.html-3.4.0>  # Nachnamen, die auch Wörter sind: nur dazu, Fälle, Kosten, Oberfläche (seit 3.5.0) → tests/WORTNAMEN-REPORT.md
 node tests/start-test.mjs <index.html-3.5.0> <index.html-3.5.1>  # Startbildschirm: Maße bei vier Fenstergrößen, Streifen, Karten unter der Maus, kein Rahmen an den Überschriften, alles andere Bildpunkt für Bildpunkt wie 3.5.0 (seit 3.5.1) → tests/START-REPORT.md
+node tests/merken-test.mjs <index.html-3.5.3>  # Speichern anbieten bei „Namen prüfen“: jeder Weg, einmal, Knopf wie der Schalter, Listen wie 3.5.3 (seit 3.5.4) → tests/MERKEN-REPORT.md
 node tests/oberflaeche-test.mjs <index.html-3.2.0>  # Oberfläche: Prüfen bei 1366×768, Rückbau, Texte, ganzer Satz; Ausgabe und Schlüsseldatei wie 3.2.0 (seit 3.3.0) → tests/OBERFLAECHE-REPORT.md
 node tests/vorversion-test.mjs <src-Ordner 2.14.0>  # nichts schwächer als 2.14.0, Länge der Sammelfrage, Rückbau (seit 2.13.2) → tests/VORVERSION-REPORT.md
 node tests/schwaecher-test.mjs <src-Ordner 2.12.1>  # nichts schwächer als die Vorversion, Einrichtungen und Fragen gleich → tests/SCHWAECHER-REPORT.md
