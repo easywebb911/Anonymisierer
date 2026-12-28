@@ -121,14 +121,19 @@ async function tour(html, w, h, on) { // Bilder aller anderen Bildschirme; Versi
   await p.click('#go-restore'); await shot('Rückbau 1'); await p.setInputFiles('#rb-file', file); await p.waitForFunction(() => document.querySelector('#rb-file-status').textContent); await p.setInputFiles('#rb-key', key); await p.waitForFunction(() => document.querySelector('#rb-key-status').textContent); await p.click('#rb-btn-check'); await rbConfirm(p, true); await shot('Rückbau 2'); await rbNext(p); await shot('Rückbau 3'); await r.ctx.close();
   return { pics, rims, text: fs.readFileSync(file, 'utf8') };
 }
+async function tiny(x, y) { // höchstens 1 von 255 Unterschied und nur in einer einzigen Bildzeile
+  const p = await browser.newPage(); const r = await p.evaluate(async (l) => { const d = await Promise.all(l.map(async (s) => { const i = new Image(); i.src = 'data:image/png;base64,' + s; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const g = c.getContext('2d'); g.drawImage(i, 0, 0); return g.getImageData(0, 0, c.width, c.height); })); if (d[0].width !== d[1].width || d[0].height !== d[1].height) return { max: 999, rows: 999 }; let max = 0; const rows = new Set(); for (let k = 0; k < d[0].data.length; k++) { const q = Math.abs(d[0].data[k] - d[1].data[k]); if (q) { max = Math.max(max, q); rows.add(Math.floor(k / 4 / d[0].width)); } } return { max, rows: rows.size }; }, [x, y].map((b) => b.toString('base64'))); await p.close(); console.log('Prüfen, Abweichung', JSON.stringify(r)); return r.max <= 1 && r.rows <= 1;
+}
 for (const on of [true, false]) for (const [w, h] of [[1366, 768], [1920, 1080]]) {
   const [a, b] = await Promise.all([tour(OLD, w, h, on), tour(NEW, w, h, on)]); const names = Object.keys(a.pics); const diff = [];
   // Chromium zeichnet einzelne Kantenpunkte bei etwa 2 % der Aufnahmen minimal anders (gemessen: 3.5.0 gegen sich selbst). Darum bei Abweichung beide Fassungen neu aufnehmen;
   // verlangt bleibt ein Bildpunkt für Bildpunkt gleiches Paar, eine echte Änderung weicht jedes Mal ab
-  const seen = Object.fromEntries(names.map((n) => [n, [[a.pics[n]], [b.pics[n]].filter(Boolean)]])); const same = (n) => seen[n][0].some((x) => seen[n][1].some((y) => x.equals(y)));
+  const seen = Object.fromEntries(names.map((n) => [n, [[a.pics[n]], [b.pics[n]].filter(Boolean)]])); const same = (n) => seen[n][0].some((x) => seen[n][1].some((y) => x.equals(y))) || near.has(n);
+  // Version 3.5.5: Beim Prüfen ist die Sammelfrage selbst der Rollbereich, ihr Rand schneidet den Schatten der Knöpfe ab: eine Bildzeile weicht um 1 von 255 ab, unsichtbar. Mehr als das gilt weiter als Fehler
+  const near = new Set(); const pr = names.find((n) => n.startsWith('Prüfen')); if (!same(pr) && await tiny(a.pics[pr], b.pics[pr])) near.add(pr);
   for (let i = 0; i < 3 && names.some((n) => !same(n)); i++) { const again = [await tour(OLD, w, h, on), await tour(NEW, w, h, on)]; for (const n of names) again.forEach((r, k) => { if (r.pics[n]) seen[n][k].push(r.pics[n]); }); }
   for (const n of names) if (!same(n)) { diff.push(n); fs.writeFileSync(path.join(outDir, `diff-${w}-${on}-${n.replace(/\W/g, '')}-alt.png`), a.pics[n]); if (b.pics[n]) fs.writeFileSync(path.join(outDir, `diff-${w}-${on}-${n.replace(/\W/g, '')}-neu.png`), b.pics[n]); }
-  check(`${w}×${h}, Unsichere Treffer ${on ? 'an' : 'aus'}: ${names.join(', ')} Bildpunkt für Bildpunkt wie 3.5.0`, names.length === 6 && !diff.length, diff.join(', ')); check('  anonymisierte Datei gleich', a.text === b.text);
+  check(`${w}×${h}, Unsichere Treffer ${on ? 'an' : 'aus'}: ${names.join(', ')} Bildpunkt für Bildpunkt wie 3.5.0${near.size ? ' (Prüfen: eine Bildzeile um höchstens 1 von 255 anders)' : ''}`, names.length === 6 && !diff.length, diff.join(', ')); check('  anonymisierte Datei gleich', a.text === b.text);
   const h1 = (r) => Object.entries(r).filter(([, x]) => x.startsWith('H1')); // Bildschirme, auf denen die Überschrift gerade den Fokus hat
   check(`  Fokus wie 3.5.0, Überschrift ohne Rahmen (${h1(b.rims).map(([n]) => n).join(', ')})`, h1(b.rims).length >= 3 && names.length === Object.keys(b.rims).length && Object.keys(a.rims).every((n) => a.rims[n].split(' ')[0] === b.rims[n].split(' ')[0]) && h1(b.rims).every(([, x]) => x === 'H1 none'), JSON.stringify([a.rims, b.rims]));
 }

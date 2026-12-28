@@ -135,7 +135,7 @@ Ohne Vornamen gefragt: Adler, Baum, Becher, Bischof, Bond, Burg, Cross, Dick, Di
 - OK: 110 gewöhnliche Sätze mit diesen Wörtern (Unsichere Stellen aus): 13 zusätzliche Fragen (Sturm, Hammer, Herbst, Frost, Rauch, Kohl, Becher, Wild), höchstens 13
 - OK: 35 Sätze mit solchen Nachnamen (Unsichere Stellen aus): 23 neu gefragt, mindestens 23
 
-## Oberfläche (Chromium, 1366×768)
+## Oberfläche (Chromium, 1366×625)
 
 - OK: Sammelfrage (Unsichere Stellen an): vier Wörter, „Sturm“ mit beiden Stellen
 - OK:   offen beim Speichern: eigener Punkt

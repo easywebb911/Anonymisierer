@@ -83,16 +83,16 @@ Alle Namen erfunden. Chromium.
 
 ## Andere Bildschirme
 
-- OK: 1366×768, Unsichere Treffer an: Datei (a1), Prüfen (a2), Speichern (a3), Rückbau 1 (r1), Rückbau 2 (r3), Rückbau 3 (r3) Bildpunkt für Bildpunkt wie 3.5.0
+- OK: 1366×768, Unsichere Treffer an: Datei (a1), Prüfen (a2), Speichern (a3), Rückbau 1 (r1), Rückbau 2 (r3), Rückbau 3 (r3) Bildpunkt für Bildpunkt wie 3.5.0 (Prüfen: eine Bildzeile um höchstens 1 von 255 anders)
 - OK:   anonymisierte Datei gleich
 - OK:   Fokus wie 3.5.0, Überschrift ohne Rahmen (Prüfen, Speichern, Rückbau 1, Rückbau 2, Rückbau 3)
-- OK: 1920×1080, Unsichere Treffer an: Datei (a1), Prüfen (a2), Speichern (a3), Rückbau 1 (r1), Rückbau 2 (r3), Rückbau 3 (r3) Bildpunkt für Bildpunkt wie 3.5.0
+- OK: 1920×1080, Unsichere Treffer an: Datei (a1), Prüfen (a2), Speichern (a3), Rückbau 1 (r1), Rückbau 2 (r3), Rückbau 3 (r3) Bildpunkt für Bildpunkt wie 3.5.0 (Prüfen: eine Bildzeile um höchstens 1 von 255 anders)
 - OK:   anonymisierte Datei gleich
 - OK:   Fokus wie 3.5.0, Überschrift ohne Rahmen (Prüfen, Speichern, Rückbau 1, Rückbau 2, Rückbau 3)
-- OK: 1366×768, Unsichere Treffer aus: Datei (a1), Prüfen (a2), Speichern (a3), Rückbau 1 (r1), Rückbau 2 (r3), Rückbau 3 (r3) Bildpunkt für Bildpunkt wie 3.5.0
+- OK: 1366×768, Unsichere Treffer aus: Datei (a1), Prüfen (a2), Speichern (a3), Rückbau 1 (r1), Rückbau 2 (r3), Rückbau 3 (r3) Bildpunkt für Bildpunkt wie 3.5.0 (Prüfen: eine Bildzeile um höchstens 1 von 255 anders)
 - OK:   anonymisierte Datei gleich
 - OK:   Fokus wie 3.5.0, Überschrift ohne Rahmen (Prüfen, Speichern, Rückbau 1, Rückbau 2, Rückbau 3)
-- OK: 1920×1080, Unsichere Treffer aus: Datei (a1), Prüfen (a2), Speichern (a3), Rückbau 1 (r1), Rückbau 2 (r3), Rückbau 3 (r3) Bildpunkt für Bildpunkt wie 3.5.0
+- OK: 1920×1080, Unsichere Treffer aus: Datei (a1), Prüfen (a2), Speichern (a3), Rückbau 1 (r1), Rückbau 2 (r3), Rückbau 3 (r3) Bildpunkt für Bildpunkt wie 3.5.0 (Prüfen: eine Bildzeile um höchstens 1 von 255 anders)
 - OK:   anonymisierte Datei gleich
 - OK:   Fokus wie 3.5.0, Überschrift ohne Rahmen (Prüfen, Speichern, Rückbau 1, Rückbau 2, Rückbau 3)
 - OK: Knöpfe, Karten und Felder: Rahmen wie 3.5.0 (38 Halte mit der Tabulatortaste)

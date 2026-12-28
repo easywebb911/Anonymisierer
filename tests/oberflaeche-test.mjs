@@ -1,5 +1,5 @@
 // Version 3.3.0 „Oberfläche“ gegen 3.2.0
-// A Prüfen bei 1366×768: Karte ganz im Bild, mehr Zeilen in der Namensliste, „Weiter zum Speichern“ immer sichtbar,
+// A Prüfen bei 1366×625: Karte ganz im Bild, mehr Zeilen in der Namensliste, „Weiter zum Speichern“ immer sichtbar,
 //   verdeckte Zeilen gelten nicht als gesehen
 // B Rückbau: falsche Schlüsseldatei rot und oben, ohne Punkte kein Klick, Sperre mit Punkten, kein Browser-Dialog
 // C Texte: Schlüsseldatei, Stelle; „Mit ersetzte Wörter“ mit ganzem Satz
@@ -22,13 +22,13 @@ fs.mkdirSync(outDir, { recursive: true });
 let pw;
 try { pw = createRequire(import.meta.url)('playwright'); } catch { pw = createRequire('/opt/node22/lib/node_modules/')('playwright'); }
 const browser = await pw.chromium.launch();
-const out = ['# Oberfläche (Version 3.3.0 gegen 3.2.0)', '', 'Alle Namen erfunden. Chromium, 1366×768.', ''];
+const out = ['# Oberfläche (Version 3.3.0 gegen 3.2.0)', '', 'Alle Namen erfunden. Chromium, 1366×625.', ''];
 let good = 0; let bad = 0; const errors = []; const requests = [];
 const lines = new AsyncLocalStorage(); // je Teil eigene Zeilen, die Teile laufen gleichzeitig
 const say = (...l) => (lines.getStore() || out).push(...l);
 const check = (n, ok, d = '') => { if (ok) good++; else bad++; say(`- ${ok ? 'OK' : '**FEHLER**'} ${n}${d ? ` (${d})` : ''}`); };
 
-async function newPage(html = NEW, viewport = { width: 1366, height: 768 }) {
+async function newPage(html = NEW, viewport = { width: 1366, height: 625 }) {
   const ctx = await browser.newContext({ viewport, acceptDownloads: true, reducedMotion: 'reduce' });
   const page = await ctx.newPage();
   page.setDefaultTimeout(20000);
@@ -107,19 +107,19 @@ const partA = async () => {
       await n.ctx.close();
     }
   }
-  // „Kein Name dabei“ und „So übernehmen“ sind ohne Rollen nie zu sehen, wo sie es in 3.2.0 nicht waren
+  // Version 3.5.5 (Auftrag): „Kein Name dabei“ und „So übernehmen“ sind immer ganz zu sehen, nur die Liste rollt (vorher: nicht früher als in 3.2.0)
   const kurz = write('sammel41.txt', fs.readFileSync(sammel, 'utf8').split('\n').slice(0, 41).join('\n') + '\n');
-  for (const [w, he] of [[1366, 565], [1366, 625], [1280, 640], [1366, 680], [1366, 720], [1366, 767], [1366, 768], [1000, 700], [1920, 1000]]) {
+  for (const [w, he] of [[1366, 565], [1366, 625], [1280, 600], [1536, 730], [1366, 720], [1366, 767], [1366, 768], [1000, 700], [1920, 1000]]) {
     const res = [];
-    for (const [f, b] of [[sammel, '#q-no'], [kurz, '#q-no'], [spalten, '#col-ok']]) for (const html of [OLD, NEW]) {
-      const x = await open(f, true, { html, viewport: { width: w, height: he } });
-      res.push(await x.page.evaluate((q) => { const e = document.querySelector(q); if (!e) return null; const c = e.getBoundingClientRect(); const at = document.elementFromPoint(c.left + c.width / 2, c.top + 3); return c.top + 3 < innerHeight && !!at && (at === e || e.contains(at)); }, b));
+    for (const [f, b] of [[sammel, '#q-no'], [kurz, '#q-no'], [spalten, '#col-ok']]) {
+      const x = await open(f, true, { viewport: { width: w, height: he } });
+      res.push(await x.page.evaluate((q) => { const e = document.querySelector(q); if (!e) return null; const c = e.getBoundingClientRect(); return [c.top + 2, c.bottom - 2].every((y) => { const at = document.elementFromPoint(c.left + c.width / 2, y); return !!at && (at === e || e.contains(at)); }); }, b));
       await x.ctx.close();
     }
-    check(`Knopf ${w}×${he} (55 Wörter, 41 Wörter, Spalten): nicht früher zu sehen als in 3.2.0`, !res.includes(null) && [0, 2, 4].every((i) => res[i] || !res[i + 1]), res.map((v, i) => `${i % 2 ? 'neu' : 'alt'} ${v ? 'ja' : 'nein'}`).join(', '));
+    check(`Knopf ${w}×${he} (55 Wörter, 41 Wörter, Spalten): ganz zu sehen`, res.every((v) => v === true), res.join(', '));
   }
   // Sperre der Namensliste: jede Zeile muss wirklich zu sehen gewesen sein, auch bei flachem Fenster
-  for (const viewport of [{ width: 1366, height: 768 }, { width: 1366, height: 625 }, { width: 1000, height: 570 }, { width: 1100, height: 520 }, { width: 1366, height: 430 }, { width: 390, height: 844 }]) {
+  for (const viewport of [{ width: 1280, height: 600 }, { width: 1536, height: 730 }, { width: 1366, height: 625 }, { width: 1000, height: 570 }, { width: 1100, height: 520 }, { width: 1366, height: 430 }, { width: 390, height: 844 }]) {
     const n = await open(liste, true, { viewport });
     const label = `${viewport.width}×${viewport.height}`;
     const before = await n.page.isDisabled('#q-batch');

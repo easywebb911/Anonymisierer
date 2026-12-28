@@ -24,7 +24,7 @@ Testdokumente: tests/make-bedienung.mjs -> tests/fixtures-bedienung/ (alles erfu
 - OK: bedienung.docx: „Nein“ je Stelle: „im Winter“ und „Rosen“ bleiben unverändert
 - OK: bedienung.docx: ohne Antwort und nach „Ja“ bei Wort-Fragen bleibt „Rosen“ wie heute ersetzt (Entscheidung Variante a)
 - OK: bedienung.docx: keine Frage und keine Markierung für „Montag“ und „Do 13:30“
-- OK: bedienung.docx: GROSS-Form „WITTEKINDHORNS“ des übernommenen Namens wird je Stelle gefragt; Fragekarte zeigt „Bleibt im Moment stehen.“ – Frage 1 von 3←→Welche dieser Wörter sind Namen?Hake nur die Namen an. Alles andere bleibt stehen. Klick auf einen Satz zeigt die Stelle.Alle 3 anhakenWITTEKINDHORNS Neffe hilft beim Aufbau.aus deiner 
+- OK: bedienung.docx: GROSS-Form „WITTEKINDHORNS“ des übernommenen Namens wird je Stelle gefragt; Fragekarte zeigt „Bleibt im Moment stehen.“ – Frage 1 von 3←→Welche dieser Wörter sind Namen?Hake nur die Namen an. Alles andere bleibt stehen. Klick auf einen Satz zeigt die Stelle.Nur Namen anhaken, der Rest bleibt stehen. Klick zeigt die Stell
 
 ### bedienung.xlsx
 
@@ -47,7 +47,7 @@ Testdokumente: tests/make-bedienung.mjs -> tests/fixtures-bedienung/ (alles erfu
 - OK: bedienung.xlsx: „Nein“ je Stelle: „im Winter“ und „Rosen“ bleiben unverändert
 - OK: bedienung.xlsx: ohne Antwort und nach „Ja“ bei Wort-Fragen bleibt „Rosen“ wie heute ersetzt (Entscheidung Variante a)
 - OK: bedienung.xlsx: keine Frage und keine Markierung für „Montag“ und „Do 13:30“
-- OK: bedienung.xlsx: GROSS-Form „WITTEKINDHORNS“ des übernommenen Namens wird je Stelle gefragt; Fragekarte zeigt „Bleibt im Moment stehen.“ – Frage 1 von 3←→Welche dieser Wörter sind Namen?Hake nur die Namen an. Alles andere bleibt stehen. Klick auf einen Satz zeigt die Stelle.Alle 3 anhakenWITTEKINDHORNS Neffe hilft beim Aufbau.aus deiner 
+- OK: bedienung.xlsx: GROSS-Form „WITTEKINDHORNS“ des übernommenen Namens wird je Stelle gefragt; Fragekarte zeigt „Bleibt im Moment stehen.“ – Frage 1 von 3←→Welche dieser Wörter sind Namen?Hake nur die Namen an. Alles andere bleibt stehen. Klick auf einen Satz zeigt die Stelle.Nur Namen anhaken, der Rest bleibt stehen. Klick zeigt die Stell
 
 ### bedienung.txt
 
@@ -70,7 +70,7 @@ Testdokumente: tests/make-bedienung.mjs -> tests/fixtures-bedienung/ (alles erfu
 - OK: bedienung.txt: „Nein“ je Stelle: „im Winter“ und „Rosen“ bleiben unverändert
 - OK: bedienung.txt: ohne Antwort und nach „Ja“ bei Wort-Fragen bleibt „Rosen“ wie heute ersetzt (Entscheidung Variante a)
 - OK: bedienung.txt: keine Frage und keine Markierung für „Montag“ und „Do 13:30“
-- OK: bedienung.txt: GROSS-Form „WITTEKINDHORNS“ des übernommenen Namens wird je Stelle gefragt; Fragekarte zeigt „Bleibt im Moment stehen.“ – Frage 1 von 2←→Welche dieser Wörter sind Namen?Hake nur die Namen an. Alles andere bleibt stehen. Klick auf einen Satz zeigt die Stelle.Alle 3 anhakenWITTEKINDHORNS Neffe hilft beim Aufbau.aus deiner 
+- OK: bedienung.txt: GROSS-Form „WITTEKINDHORNS“ des übernommenen Namens wird je Stelle gefragt; Fragekarte zeigt „Bleibt im Moment stehen.“ – Frage 1 von 2←→Welche dieser Wörter sind Namen?Hake nur die Namen an. Alles andere bleibt stehen. Klick auf einen Satz zeigt die Stelle.Nur Namen anhaken, der Rest bleibt stehen. Klick zeigt die Stell
 
 ## 2. Beweis D.5: jede stehen gebliebene Stelle eines bestätigten Namens genau einmal
 

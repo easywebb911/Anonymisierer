@@ -27,7 +27,7 @@ const requests = [];
 const messages = [];
 let view = '';
 async function newPage(html) {
-  const ctx = await browser.newContext({ acceptDownloads: true, viewport: { width: 1366, height: 768 } });
+  const ctx = await browser.newContext({ acceptDownloads: true, viewport: { width: 1366, height: 625 } });
   const page = await ctx.newPage();
   page.on('request', (r) => requests.push(r.url()));
   page.on('pageerror', (e) => messages.push(`${view}: ${e.message}`));

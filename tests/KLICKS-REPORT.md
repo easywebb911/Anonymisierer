@@ -204,9 +204,9 @@ Fünf Dokumente mit den meisten Klicks für Namensfragen nachher: 1-tabelle 3 �
 - OK: … „Beantworten“ führt zur Liste
 - OK: … nicht übernommene Haken stehen als eigener Punkt da – In dieser Datei wird nichts ersetzt. Bitte prüfe Namen, Schulname, Firma, Webadresse und Konto und markiere sie von Hand. Prüfen | 2 Fragen sind noch offen. Ohne Antwort bleibt jede Stelle so, wie sie im Moment ist. Beantworten | Ein Haken ist in der Namensliste noch nicht übernommen. Ohne „Übernehmen“ hat das keine Wirkung. Ansehen
 - OK: … „Ansehen“ führt zur Liste, Haken noch da
-- OK: 1366×768, protokoll.docx: Liste und Knopf ohne Rollen der Seite erreichbar – Liste 291–538, Knopf bis 607 px
-- OK: 1366×768, protokoll.pdf: Liste und Knopf ohne Rollen der Seite erreichbar – Liste 291–538, Knopf bis 607 px
-- OK: 1366×768, kurse.docx: Liste und Knopf ohne Rollen der Seite erreichbar – Liste 291–538, Knopf bis 607 px
+- OK: 1366×625, protokoll.docx: Liste und Knopf ohne Rollen der Seite erreichbar – Liste 192–472, Knopf bis 529 px
+- OK: 1366×625, protokoll.pdf: Liste und Knopf ohne Rollen der Seite erreichbar – Liste 192–472, Knopf bis 529 px
+- OK: 1366×625, kurse.docx: Liste und Knopf ohne Rollen der Seite erreichbar – Liste 192–428, Knopf bis 485 px
 - OK: Tastatur: Haken mit Tab und Leertaste (Zeile 1 und 3), J ohne Wirkung – Bauer an, Koch aus, Fuchs an
 - OK: Tastatur: N übernimmt – ja,nein,ja
 - OK: Ohne Antwort zum Rückbau: nach dem Laden bleibt „Datei wählen“
